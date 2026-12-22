@@ -242,6 +242,37 @@ nummer()})();</script>';
         return $h . '</ul></div>';
     }
 
+    /** Bestandsnaam van de meegeleverde tekening bij een stap (of 'kop' bij een tipsartikel). */
+    public static function tekeningNaam(string $slug, string $titel): string
+    {
+        return $slug . '--' . sanitize_title($titel) . '.svg';
+    }
+
+    /** Meegeleverde bewegende tekening; leeg als er geen is. Een eigen foto bij de stap gaat voor. */
+    private static function tekening(string $slug, string $titel, string $alt): string
+    {
+        $naam = self::tekeningNaam($slug, $titel);
+        $pad = dirname(__DIR__) . '/illustraties/' . $naam;
+        if (!is_file($pad)) {
+            return '';
+        }
+        $url = add_query_arg('ver', (string) filemtime($pad), plugins_url('illustraties/' . $naam, dirname(__DIR__) . '/klusmaat-blog.php'));
+        return '<figure class="km-stapbeeld"><img class="km-tekening" src="' . esc_url($url) . '" width="600" height="400" loading="lazy" decoding="async" alt="' . esc_attr($alt) . '"></figure>';
+    }
+
+    /** Knop om alle tekeningen stil te zetten (en weer aan). */
+    private static function stilKnop(): string
+    {
+        return '<p><button type="button" class="km-stil" aria-pressed="false" hidden>Beweging stilzetten</button></p>'
+            . '<script>(function(){var k=document.currentScript.previousElementSibling.firstChild;k.hidden=false;'
+            . 'k.addEventListener("click",function(){var uit=k.getAttribute("aria-pressed")!=="true";k.setAttribute("aria-pressed",uit);'
+            . 'k.textContent=uit?"Beweging weer aan":"Beweging stilzetten";'
+            . 'document.querySelectorAll("img.km-tekening").forEach(function(i){i.dataset.bron=i.dataset.bron||i.src;'
+            . 'if(!uit){i.src=i.dataset.bron;return;}var stil=function(t){i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t.replace("</style>","*{animation:none!important}</style>"));};'
+            . 'var b=i.dataset.bron;if(b.indexOf("data:")===0){stil(new TextDecoder().decode(Uint8Array.from(atob(b.split(",")[1]),function(c){return c.charCodeAt(0);})));}'
+            . 'else{fetch(b).then(function(r){return r.text();}).then(stil);}});});})();</script>';
+    }
+
     public static function inhoud(string $inhoud): string
     {
         if (!is_singular(self::TYPE) || !in_the_loop() || !is_main_query()) {
@@ -267,12 +298,19 @@ nummer()})();</script>';
             }
         }
         $h .= '</dl>';
+        $slug = (string) get_post_field('post_name', $id);
+        if (!$stap) {
+            $kop = self::tekening($slug, 'kop', 'Tekening bij ' . get_the_title($id));
+            if ($kop !== '') {
+                $h .= $kop . self::stilKnop();
+            }
+        }
         $h .= '<div class="km-artikel-tekst">' . $inhoud . '</div>';
         if ($stap && ($g['gereedschap'] !== [] || $g['materiaal'] !== [])) {
             $h .= '<section class="km-artikel-sectie"><h2>Dit heb je nodig</h2><div class="km-benodigd">' . self::lijst('Gereedschap', $g['gereedschap']) . self::lijst('Materiaal', $g['materiaal']) . '</div></section>';
         }
         if ($stap && $g['stappen'] !== []) {
-            $h .= '<section class="km-artikel-sectie"><h2>Stap voor stap</h2><ol class="km-artikel-stappen">';
+            $h .= '<section class="km-artikel-sectie"><h2>Stap voor stap</h2>' . self::stilKnop() . '<ol class="km-artikel-stappen">';
             foreach ($g['stappen'] as $n => $s) {
                 $h .= '<li id="stap-' . ($n + 1) . '"><span class="km-cijfer" aria-hidden="true">' . ($n + 1) . '</span><div class="km-stap-inhoud">';
                 $h .= '<h3><span class="screen-reader-text">Stap ' . ($n + 1) . ': </span>' . esc_html($s['titel']) . '</h3>';
@@ -282,6 +320,8 @@ nummer()})();</script>';
                 if ($s['afbeelding'] > 0) {
                     $img = wp_get_attachment_image($s['afbeelding'], 'large', false, ['loading' => 'lazy', 'alt' => $s['alt']]);
                     $h .= $img !== '' ? '<figure class="km-stapbeeld">' . $img . '</figure>' : '';
+                } else {
+                    $h .= self::tekening($slug, $s['titel'], 'Tekening van de stap: ' . $s['titel']);
                 }
                 $h .= '</div></li>';
             }

@@ -95,3 +95,10 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Onderwerpen gekozen op wat grote klussites en forums behandelen. Er zijn geen zoekvolumes gemeten.
 - Feitencontrole per artikel: docs/blog-controle.md. Niet alles is met een bron bevestigd.
 - Nog geen stapafbeeldingen. Eigen foto's per stap maken de artikelen sterker.
+
+## 14. Tekeningen bij het blog (klusmaat-blog 0.3.0)
+- 69 bewegende SVG-tekeningen in plugins/klusmaat-blog/illustraties/: één per stap, en één per tipsartikel.
+- Ze staan op de pagina zolang een stap geen eigen foto heeft. Een eigen foto gaat voor.
+- Bezoekers kunnen de beweging stilzetten. Wie minder beweging heeft ingesteld, ziet stilstaande beelden.
+- Aanpassen: tools/illustraties_stappen.py, daarna python3 illustraties.py. Verander je een staptitel, maak dan de tekeningen opnieuw.
+- Het zijn schematische tekeningen. Laat een vakman ze nakijken samen met de teksten.
