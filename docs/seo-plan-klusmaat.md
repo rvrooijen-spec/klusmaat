@@ -108,3 +108,15 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Beheer: Klusmaat > Winkel. Per artikel een eigen zoekwoord of productlink. De winkel kan worden gewisseld, ook naar een eigen webshop.
 - Affiliate: Praxis heeft een programma via Awin (adverteerder 12222). Vul na toelating de affiliatelink in. Dan krijgen de links rel="sponsored" en staat er een advertentiemelding bij.
 - De zoeklink (praxis.nl/search?text=) is door Co getest op 22-12-2026 en werkt.
+
+## 16. AI-zoekmachines (plugin klusmaat-ai 0.1.0)
+- AI-zoekmachines (ChatGPT, Claude, Perplexity, AI-overzichten van Google) lezen dezelfde signalen als Google. Er is geen aparte AI-tag.
+- `/llms.txt` geeft in platte tekst de vaste feiten (werkgebied, gratis, geen registratie, maximum aantal klussers, wie wat ziet), alle indexeerbare pagina's met een regel uitleg en de veelgestelde vragen. Pagina's met noindex staan er niet in. Het maximum komt uit de instellingen.
+- Indexeerbare pagina's krijgen `max-snippet:-1`, zodat ze volledig geciteerd mogen worden.
+- Klusmaat > AI: AI-training blokkeren (GPTBot, ClaudeBot, Google-Extended en andere). Staat uit. Zoek-bots van AI worden nooit geblokkeerd. Werkt niet als er een los robots.txt-bestand op de server staat.
+- llms.txt is geen officiële standaard. Het kost niets en schaadt niet.
+
+## 17. Controle op een echte WordPress (22 december 2026)
+- Alles getest in WordPress 6.9.1 met MariaDB: `wordpress/tests/site/opzetten.sh` en `controle.py`.
+- Hersteld: dubbele, verborgen H1 ("Lokaal", "Hulp") op plugin-pagina's; dubbele kop- en voet-landmarks; homepage had dezelfde titel als /klusser/ (nu "Klus laten doen in Roosendaal en Bergen op Zoom | Klusmaat"); Contact, Privacy en Voorwaarden hadden geen beschrijving.
+- "Maximaal drie" stond vast in de teksten terwijl het maximum instelbaar is. Nu volgt elke tekst de instelling.

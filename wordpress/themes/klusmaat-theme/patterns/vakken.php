@@ -18,7 +18,7 @@ if (function_exists('klusmaat_foto')) {
         if ($img === '') {
             continue;
         }
-        $km_tegels .= '<a class="km-tegel" href="' . esc_url(home_url('/werkbon/?klus=' . $slug)) . '"><figure>' . $img
+        $km_tegels .= '<a class="km-tegel" href="' . esc_url(add_query_arg('klus', $slug, home_url('/werkbon/'))) . '"><figure>' . $img
             . '</figure><span class="km-tegel-strook"><span class="km-tegel-naam">' . esc_html($naam) . '</span><span class="km-tegel-hulp">' . esc_html($hulp) . '</span></span></a>';
     }
 }
@@ -26,7 +26,7 @@ if ($km_tegels !== '') : ?>
 <!-- wp:group {"className":"km-sectie"} -->
 <div class="wp-block-group km-sectie"><!-- wp:group {"className":"km-breed"} -->
 <div class="wp-block-group km-breed"><!-- wp:heading {"className":"km-sectiekop"} -->
-<h2 class="wp-block-heading km-sectiekop">Waar heb je hulp bij nodig?</h2>
+<h2 class="wp-block-heading km-sectiekop">Of kies een vak</h2>
 <!-- /wp:heading -->
 
 <!-- wp:html -->

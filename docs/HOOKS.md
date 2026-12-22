@@ -12,6 +12,9 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_controle_mislukt | actie | $meldingen |
 | klusmaat_dagelijks | cron | - |
 | klusmaat_dashboard_blokken | filter | $html, $userId; geeft html terug |
+| klusmaat_max_klussers | filter | geeft het maximum aantal klussers per klus uit de instellingen; thema en klusmaat-ai tonen het in hun teksten |
+| klusmaat_hoofdplaatsen | filter (thema) | slugs van de plaatsen die op de home groot staan; standaard roosendaal en bergen-op-zoom |
+| klusmaat_llms_regels / klusmaat_llms_vragen | filter (klusmaat-ai) | regels en veelgestelde vragen van /llms.txt aanpassen |
 
 Bruikbare hulpen: `Klusmaat\Core\Wp\Plugin::url($sleutel, $args)`, `Plugin::kern()` (aanvragen, credits, klussers), `WpCatalogus::plaatsen()/soorten()/categorieen()/soortVan()/metKinderen()`.
 Contactgegevens van klanten gaan nooit naar een klusser buiten het dashboard.

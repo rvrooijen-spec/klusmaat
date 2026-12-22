@@ -1,27 +1,43 @@
 # Klusmaat (werknaam)
 
-Fase 1, stap 1: database. De Next.js-app volgt in stap 2.
+Klusplatform voor Roosendaal, Bergen op Zoom en de dorpen tot ongeveer 10 km eromheen. Alleen Nederland.
+Klanten zetten hun klus zonder te registreren op een werkbon. Goedgekeurde klussers pakken hem op en nemen contact op.
 
-## Opzetten
-1. Maak een Supabase-project aan in een EU-regio.
-2. Voer in de SQL-editor in volgorde uit: `supabase/migrations/001_basis.sql`, `002_voorbereid_fase2_3.sql`, `supabase/seed.sql`.
-3. Maak jezelf beheerder: registreer een account en voer uit
-   `insert into beheerders (user_id) select id from auth.users where email = 'jouw@mail.nl';`
-4. Maak twee private storage-buckets: `logos` en `klusfotos`. Foto's van klanten worden alleen via signed URLs getoond, na een geslaagde ontgrendeling.
+**Stand (december 2026):** gebouwd op WordPress, tak `wordpress-kern`. De oude versie op Supabase en Vercel (map `supabase/`, `public/`, `vercel.json`, tak `main`) wordt niet meer gebruikt en blijft alleen als archief staan.
 
-## Uitgangspunten
-- Klanten hebben geen account. Aanvragen worden alleen door de server aangemaakt (service role) na spamcontrole, de chattoken wordt als hash opgeslagen.
-- Klussers zien enkel stad, categorie, type en omschrijving (`klussen_overzicht()`). Contactgegevens komen pas na `ontgrendel_aanvraag()`, die in één transactie het maximum aantal klussers en het saldo bewaakt.
-- Credits zijn een grootboek (`credit_transacties`). Het saldo is de som, nooit een los veld.
-- Betaalmodel uit (`betaalmodel_aan = false`): ontgrendelen kost 0 credits.
-- Niet getest: er was geen Postgres beschikbaar om dit uit te voeren. Draai de SQL eerst in een leeg testproject.
+## Onderdelen
 
-## Migraties in volgorde
-`001_basis.sql`, `002_voorbereid_fase2_3.sql`, `003_logboek.sql`, `004_beveiliging.sql`, `005_aanvraag_indienen.sql`, `005_aanvraag_en_portfolio_publiek.sql`, `006_chat_reviews_kwaliteit.sql`, `007_mailwachtrij.sql`, `008_blog_faq.sql`, `009_meer_artikelen.sql`, `010_beveiliging_rechten_expertise.sql`, `011_search_path_blog.sql`, `012_storage_afbeeldingen.sql`, daarna `seed.sql`. Zie `UPDATES.md` voor werken na livegang.
+Alles staat in `wordpress/`. Eén kernplugin, losse child-plugins die elk zonder de andere kunnen (behalve de kern), en een thema.
 
-## Testomgeving
-Supabase-project `klusmaat-test` (eu-west-1) bevat 001 t/m 012 en de seed (de twee 005-bestanden zijn beide toegepast, in de volgorde van de lijst). De twee views `klusser_publiek` en `klusser_plaatsen_publiek` draaien bewust met eigenaarsrechten: ze tonen alleen openbare kolommen van goedgekeurde klussers.
+| Map | Wat |
+|---|---|
+| `themes/klusmaat-theme` | Blokthema in huisstijl D (Werkbon): homepage, kop, voet, foto's, lettertypen |
+| `plugins/klusmaat-core` | Werkbon, persoonlijke link, klusser aanmelden en goedkeuren, oppakken met credits, beheer, privacy |
+| `plugins/klusmaat-mail` | Twaalf soorten mail, meldingen voor klussers, afmelden, log |
+| `plugins/klusmaat-lokaal` | Vakpagina's (`/schilder/`) en vak-in-plaatspagina's (`/schilder/roosendaal/`) met indexregel |
+| `plugins/klusmaat-hulp` | Pagina's per klusvraag (`/hulp/lekkage/`) en de zoekbalk |
+| `plugins/klusmaat-blog` | Stappenplannen en tips (`/blog/`), met tekeningen per stap |
+| `plugins/klusmaat-delen` | Deelknoppen, deelplaatjes, titel en beschrijving, Open Graph en schema |
+| `plugins/klusmaat-winkel` | Gereedschap in de artikelen linkt naar een webwinkel (nu Praxis) |
+| `plugins/klusmaat-ai` | `/llms.txt`, volledige citeerbaarheid voor AI-zoekmachines, keuze om AI-training te blokkeren |
 
-## Uitrol via GitHub en Vercel
-De website staat in `public/`; Vercel publiceert alleen die map (`vercel.json`). De map `supabase/` met de migraties wordt dus niet openbaar geserveerd.
-Elke push naar `main` rolt automatisch uit. Databasewijzigingen komen als nieuwe migratie in `supabase/migrations/` (volgende is 013) en worden apart in Supabase toegepast.
+Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-richting-d-werkbon.md`. Vindbaarheid: `docs/seo-plan-klusmaat.md`.
+
+## Testen
+
+- **Kernlogica:** `php wordpress/tests/run.php` (38 tests, zonder WordPress).
+- **Echte site:** `bash wordpress/tests/site/opzetten.sh /tmp/km-test` zet WordPress 6.9.1 met MariaDB op, met het thema en alle plugins. Daarna doorloopt `python3 wordpress/tests/site/controle.py http://localhost:8099 /tmp/km-test/wp/wp-content/debug.log` alle pagina's op kapotte links, PHP-meldingen, titels, koppen, beschrijvingen en alt-teksten.
+- Op 22 december 2026 zo getest: alle pagina's laden zonder PHP-meldingen en zonder problemen in de controle. Werkbon versturen, persoonlijke link, klusser aanmelden, goedkeuren, inloggen en oppakken (met controle van de kosten) werken op MariaDB. Toegankelijkheid gecontroleerd met axe op telefoon-breedte: geen meldingen.
+
+## Installeren op de echte site
+
+1. Upload het thema (`klusmaat-theme.zip` uit een GitHub-release, of de map) en activeer het.
+2. Upload de plugins en activeer eerst `klusmaat-core`, daarna de rest.
+3. Verwijder de voorbeeldpagina's van WordPress ("Sample Page", "Hello world!").
+4. Stel in onder Klusmaat: instellingen (credits, maximaal aantal klussers, contactadres), Lokaal (teksten controleren), Winkel, AI.
+5. Vul Privacy, Voorwaarden en Contact in. Nu staat daar een tijdelijke tekst.
+6. Installeer één SEO-plugin (Rank Math) en kies één sitemap. Koppel Search Console en dien de sitemap in.
+
+## Updates
+
+Het thema werkt bij via GitHub-releases: maak een tag `theme-v0.2.0` en WordPress toont "Nu bijwerken". Zie `wordpress/themes/klusmaat-theme/README.md`. Werken na livegang: `UPDATES.md` (nog geschreven voor de oude versie op Supabase; de regels over staging, back-ups en de smoke-test gelden ook voor WordPress).

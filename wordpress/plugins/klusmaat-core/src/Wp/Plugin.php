@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.2.1';
+    public const VERSIE = '0.2.2';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -43,6 +43,8 @@ final class Plugin
         add_action('admin_init', [self::class, 'houKlussersUitBeheer']);
         add_action('klusmaat_dagelijks', [self::class, 'dagelijks']);
         add_action('wp_enqueue_scripts', [self::class, 'scripts']);
+        // Het thema en andere plugins tonen in hun teksten hoeveel klussers een klus mogen oppakken.
+        add_filter('klusmaat_max_klussers', static fn (): int => (int) Instellingen::alle()['max_klussers']);
         Privacy::haken();
         if (is_admin()) {
             Beheer::haken();
@@ -83,8 +85,9 @@ final class Plugin
     /** Pagina's met een eigen kop in de inhoud krijgen een klasse, zodat het thema de paginatitel niet dubbel toont. */
     public static function lichaamsklasse(array $klassen): array
     {
+        // Privépagina's en Klusser worden zetten hun eigen H1 in de inhoud.
         foreach (array_keys(self::PAGINAS) as $sleutel) {
-            if (in_array($sleutel, self::PRIVE, true) && self::isPagina($sleutel)) {
+            if ((in_array($sleutel, self::PRIVE, true) || $sleutel === 'klusser_worden') && self::isPagina($sleutel)) {
                 $klassen[] = 'klusmaat-pagina';
                 break;
             }

@@ -113,6 +113,44 @@ add_action('init', static function (): void {
 });
 
 /*
+ * Pagina's van de Klusmaat-plugins (werkbon, vak- en plaatspagina's, hulp, blogoverzicht) hebben hun eigen kop.
+ * De paginatitel uit het sjabloon ("Lokaal", "Hulp") zou dan een tweede, verborgen H1 zijn. Die laten we weg.
+ */
+add_filter('render_block_core/post-title', static function (string $html, array $blok): string {
+    if (($blok['attrs']['level'] ?? 2) === 1 && is_page() && in_array('klusmaat-pagina', get_body_class(), true)) {
+        return '';
+    }
+    return $html;
+}, 10, 2);
+
+/*
+ * Ingelogd: "Inloggen" in het menu wordt "Mijn klussen", met "Uitloggen" ernaast.
+ * Paginacaches slaan ingelogde bezoekers standaard over, dus dit klopt per bezoeker.
+ */
+add_filter('render_block_core/navigation-link', static function (string $html, array $blok): string {
+    if (($blok['attrs']['label'] ?? '') !== 'Inloggen' || !is_user_logged_in()) {
+        return $html;
+    }
+    $mijn = '<li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content" href="' . esc_url(home_url('/mijn-klussen/')) . '"><span class="wp-block-navigation-item__label">Mijn klussen</span></a></li>';
+    $uit = '<li class="wp-block-navigation-item km-knop-rand wp-block-navigation-link"><a class="wp-block-navigation-item__content" href="' . esc_url(wp_logout_url(home_url('/'))) . '"><span class="wp-block-navigation-item__label">Uitloggen</span></a></li>';
+    return $mijn . $uit;
+}, 10, 2);
+
+/** Hoeveel klussers één klus mogen oppakken. De kernplugin geeft de waarde uit de instellingen door. */
+function klusmaat_max_klussers(): int
+{
+    return max(1, (int) apply_filters('klusmaat_max_klussers', 3));
+}
+
+/** Het maximum als woord voor in een zin: "drie", "vijf". Boven de tien als cijfer. */
+function klusmaat_max_klussers_woord(): string
+{
+    $n = klusmaat_max_klussers();
+    $woorden = [1 => 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
+    return $woorden[$n] ?? (string) $n;
+}
+
+/*
  * Updates via GitHub-releases. Op GitHub bouwt een workflow bij een tag "theme-v*" een zip van dit
  * thema. WordPress toont daarna bij Weergave > Thema's "Nu bijwerken". Is de repository privé, zet dan
  * in wp-config.php: define('KLUSMAAT_GITHUB_TOKEN', '...'); (alleen-lezen token).

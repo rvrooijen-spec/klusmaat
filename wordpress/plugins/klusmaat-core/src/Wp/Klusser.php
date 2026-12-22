@@ -18,6 +18,8 @@ final class Klusser
     private static array $waarden = [];
     private static string $melding = '';
     private static string $meldingSoort = 'fout';
+    /** Klus waarvoor de klusser eerst de kosten moet bevestigen, of 0. */
+    private static int $bevestig = 0;
 
     public static function haken(): void
     {
@@ -186,7 +188,7 @@ final class Klusser
         if (is_user_logged_in()) {
             return Weergave::pagina('<h1 class="km-paginatitel">Je bent ingelogd</h1><p><a class="km-knop" href="' . esc_url(Plugin::url('dashboard')) . '">Naar mijn klussen</a></p>');
         }
-        $h = '<h1 class="km-paginatitel">Inloggen</h1><p class="km-inleiding">Alleen voor klussers. Als klant heb je geen account nodig.</p>' . self::melding();
+        $h = '<h1 class="km-paginatitel">Inloggen</h1><p class="km-inleiding">Alleen voor klussers. Als klant hoef je je niet te registreren: je klus volg je met je persoonlijke link.</p>' . self::melding();
         $h .= '<form class="km-bon km-formulier-smal" method="post" action="' . esc_url(Plugin::url('inloggen')) . '" novalidate>' . Weergave::verborgen('inloggen', 'km_inloggen');
         $h .= '<div class="km-bon-kop"><h2>Inloggen</h2></div>';
         $h .= Weergave::veld('email', 'E-mailadres', (string) (self::$waarden['email'] ?? ''), [], 'email', ['autocomplete' => 'username', 'inputmode' => 'email']);
@@ -203,6 +205,12 @@ final class Klusser
         $klusId = absint($post['klus_id'] ?? 0);
         if (!is_user_logged_in() || !wp_verify_nonce((string) ($post['km_nonce'] ?? ''), 'km_oppakken_' . $klusId)) {
             self::$melding = 'Het scherm was verlopen. Probeer het opnieuw.';
+            return;
+        }
+        // Kost oppakken credits, dan eerst bevestigen. Pas daarna worden de gegevens van de klant zichtbaar.
+        $i = Instellingen::alle();
+        if ($i['credits_aan'] && (int) $i['kosten_per_klus'] > 0 && ($post['akkoord'] ?? '') !== '1') {
+            self::$bevestig = $klusId;
             return;
         }
         try {
@@ -261,7 +269,7 @@ final class Klusser
         } else {
             $h .= '<ul class="km-klussen">';
             foreach ($open as $k) {
-                $h .= self::klusRij($k, $uid, (int) $i['kosten_per_klus'], (bool) $i['credits_aan']);
+                $h .= self::klusRij($k, $uid, (int) $i['kosten_per_klus'], (bool) $i['credits_aan'], (int) $saldo);
             }
             $h .= '</ul>';
         }
@@ -293,10 +301,40 @@ final class Klusser
         return Weergave::pagina($h . $uitloggen);
     }
 
-    /** @param array<string,mixed> $k */
-    private static function klusRij(array $k, int $uid, int $kosten, bool $creditsAan): string
+    /**
+     * Controle voor het oppakken: wat het kost, wat het saldo wordt en wat je daarna ziet.
+     * @param array<string,mixed> $k
+     */
+    private static function bevestigRij(array $k, int $kosten, int $saldo): string
     {
         $id = (int) $k['id'];
+        $credits = $kosten . ($kosten === 1 ? ' credit' : ' credits');
+        $kop = 'km-bevestig-' . $id;
+        $h = '<li class="km-klus km-bevestig" id="' . esc_attr($kop) . '" tabindex="-1" aria-labelledby="' . esc_attr($kop) . '-kop"><div class="km-klus-kop"><strong id="' . esc_attr($kop) . '-kop">Klus oppakken?</strong></div>';
+        $h .= '<p><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '.</p>';
+        $h .= '<ul><li>Dit kost <strong>' . esc_html($credits) . '</strong>.</li>';
+        $h .= $saldo >= $kosten
+            ? '<li>Je saldo gaat van ' . $saldo . ' naar ' . ($saldo - $kosten) . '.</li>'
+            : '<li>Je hebt ' . $saldo . ($saldo === 1 ? ' credit' : ' credits') . '. Dat is niet genoeg.</li>';
+        $h .= '<li>Daarna zie je de naam, het telefoonnummer, het e-mailadres en het adres van de klant.</li></ul>';
+        if ($saldo >= $kosten) {
+            $h .= '<form method="post" action="' . esc_url(Plugin::url('dashboard')) . '">' . Weergave::verborgen('oppakken', 'km_oppakken_' . $id)
+                . '<input type="hidden" name="klus_id" value="' . $id . '"><input type="hidden" name="akkoord" value="1">'
+                . Weergave::knop('Ja, oppakken voor ' . $credits) . ' <a class="km-knop-rand" href="' . esc_url(Plugin::url('dashboard')) . '">Nee, terug</a></form>';
+        } else {
+            $h .= '<p><a class="km-knop-rand" href="' . esc_url(Plugin::url('dashboard')) . '">Terug</a></p>';
+        }
+        // Zet de focus op de controle, zodat ook een schermlezer hem meteen hoort.
+        return $h . '<script>document.getElementById(' . wp_json_encode($kop) . ').focus();</script></li>';
+    }
+
+    /** @param array<string,mixed> $k */
+    private static function klusRij(array $k, int $uid, int $kosten, bool $creditsAan, int $saldo = 0): string
+    {
+        $id = (int) $k['id'];
+        if (self::$bevestig === $id) {
+            return self::bevestigRij($k, $kosten, $saldo);
+        }
         $kostTekst = $creditsAan && $kosten > 0 ? 'Oppakken voor ' . $kosten . ($kosten === 1 ? ' credit' : ' credits') : 'Oppakken';
         $h = '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
         $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';

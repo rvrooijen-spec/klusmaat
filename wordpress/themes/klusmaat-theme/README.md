@@ -17,4 +17,4 @@ Eerste installatie: upload `klusmaat-theme.zip` (Weergave > Thema's > Nieuw > Th
 
 ## Status
 
-Niet getest in een echte WordPress-installatie (daar is in de bouwomgeving geen toegang toe). Het statische voorbeeld is wel in Chromium bekeken. Lettertypen staan als woff (niet woff2) omdat de omzetting naar woff2 hier niet beschikbaar was.
+Getest in WordPress 6.9.1 met MariaDB (22 december 2026), op telefoon- en schermbreedte, met axe voor toegankelijkheid. Zelf opnieuw testen: zie de README in de hoofdmap. Lettertypen staan als woff (niet woff2) omdat de omzetting naar woff2 hier niet beschikbaar was.

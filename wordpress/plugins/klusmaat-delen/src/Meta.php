@@ -25,7 +25,8 @@ final class Meta
 
     public static function titel(string $t): string
     {
-        return is_front_page() ? 'Klusser in Roosendaal en Bergen op Zoom | Klusmaat' : $t;
+        // Niet dezelfde titel als /klusser/: de home gaat over alle klussen, die pagina over de allround klusser.
+        return is_front_page() ? 'Klus laten doen in Roosendaal en Bergen op Zoom | Klusmaat' : $t;
     }
 
     /** @return array{url:string,tekst:string,beeld:string,soort:string}|null Null voor pagina's die niet gedeeld horen te worden. */
@@ -55,11 +56,30 @@ final class Meta
                 $p['beeld'] = 'gereedschap';
             } elseif ((int) get_option('klusmaat_blog_pagina', 0) === get_queried_object_id()) {
                 $p['tekst'] = 'Stappenplannen en tips om zelf te klussen. Doe het zelf als het kan, en vraag hulp als het moet.';
+            } else {
+                $p['tekst'] = self::samenvatting((int) get_queried_object_id());
             }
         } else {
             return null;
         }
         return $p;
+    }
+
+    /** Beschrijving voor een gewone pagina: het eigen uittreksel, anders het begin van de tekst (onder 155 tekens). */
+    private static function samenvatting(int $id): string
+    {
+        $post = get_post($id);
+        if (!$post) {
+            return '';
+        }
+        $tekst = has_excerpt($id) ? (string) $post->post_excerpt : (string) $post->post_content;
+        $tekst = trim((string) preg_replace('/\s+/u', ' ', wp_strip_all_tags(strip_shortcodes(excerpt_remove_blocks($tekst)))));
+        if (mb_strlen($tekst) <= 155) {
+            return $tekst;
+        }
+        $kort = mb_substr($tekst, 0, 152);
+        $kort = (string) preg_replace('/\s+\S*$/u', '', $kort);
+        return rtrim($kort, ' ,.;:') . '...';
     }
 
     public static function kop(): void
