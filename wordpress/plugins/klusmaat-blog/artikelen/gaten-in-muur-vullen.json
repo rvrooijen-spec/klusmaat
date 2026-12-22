@@ -1,0 +1,66 @@
+{
+ "slug": "gaten-in-muur-vullen",
+ "titel": "Gaten in de muur vullen en gladschuren",
+ "uitleg": "Boorgaten in de muur dichten: oude plug eruit, vullen, schuren en bijwerken. Handig als je verhuist of je huurwoning oplevert.",
+ "categorie": "plamuren-en-stucwerk",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 60,
+ "kosten": "€5 tot €20 aan materiaal",
+ "intro": [
+  "Een boorgat vul je met weinig gereedschap. Het geduld zit in het drogen, want vulmiddel krimpt vaak een beetje.",
+  "Kijk bij een huurwoning eerst in je huurafspraken hoe je de muur moet opleveren.",
+  "Is je huis van voor 1994, dan kan er asbest in een wand of plaat zitten. Weet je niet wat het is, trek dan geen pluggen en schuur niet, maar laat het eerst onderzoeken."
+ ],
+ "gereedschap": [
+  "plamuurmes",
+  "combinatietang",
+  "schroevendraaier",
+  "schuurblok",
+  "stofzuiger",
+  "kleine kwast of roller"
+ ],
+ "materiaal": [
+  "kant-en-klaar vulmiddel of gipsvuller",
+  "fijn schuurpapier",
+  "voorstrijk",
+  "restje muurverf",
+  "stofmasker"
+ ],
+ "stappen": [
+  {
+   "titel": "Haal de plug eruit",
+   "tekst": "Draai een schroef een paar slagen in de plug en trek hem er met de tang uit. Zit de plug vast, duw hem dan dieper in het gat tot hij onder het oppervlak zit."
+  },
+  {
+   "titel": "Maak het gat schoon",
+   "tekst": "Snijd loszittende randjes en opstaand behang weg. Zuig het stof uit het gat, anders hecht de vuller slecht."
+  },
+  {
+   "titel": "Vul het gat",
+   "tekst": "Druk het vulmiddel stevig in het gat met het plamuurmes. Strijk daarna in één haal vlak over de muur. Laat een heel klein beetje extra staan."
+  },
+  {
+   "titel": "Laat drogen en vul na",
+   "tekst": "Wacht zo lang als op de verpakking staat. Is de plek ingezakt, breng dan een tweede dun laagje aan. Diepe gaten vul je altijd in lagen."
+  },
+  {
+   "titel": "Schuur glad",
+   "tekst": "Zet een stofmasker op. Schuur licht met een schuurblok en draai kleine rondjes. Strijk met je hand over de plek om randen te voelen en veeg het stof weg."
+  },
+  {
+   "titel": "Werk bij met verf",
+   "tekst": "Zet de plek in de voorstrijk, anders blijft hij dof zichtbaar. Verf daarna bij met dezelfde muurverf. Zie je een vlek, rol dan het hele muurvlak over."
+  }
+ ],
+ "tips": [
+  "Houd een lamp schuin langs de muur om oneffenheden te zien.",
+  "Schroefgaten in houtwerk vul je met houtvuller, niet met gipsvuller."
+ ],
+ "klusser_als": [
+  "De muur vol gaten of beschadigingen zit en in zijn geheel glad moet.",
+  "Er grote brokken uit de muur zijn gekomen.",
+  "Scheuren terugkomen nadat je ze hebt gevuld.",
+  "De wand asbest kan bevatten. Boor en schuur er dan niet in."
+ ]
+}

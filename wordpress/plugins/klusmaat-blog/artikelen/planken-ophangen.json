@@ -1,0 +1,65 @@
+{
+ "slug": "planken-ophangen",
+ "titel": "Planken ophangen: welke plug in welke muur?",
+ "uitleg": "Een plank stevig ophangen begint bij de muur. Zo herken je steen, beton, gasbeton en gipsplaat en kies je de juiste plug.",
+ "categorie": "planken-en-tv-ophangen",
+ "soort": "stappenplan",
+ "moeilijkheid": 2,
+ "minuten": 60,
+ "kosten": "€15 tot €50 aan materiaal",
+ "intro": [
+  "Of een plank blijft hangen, hangt vooral af van de muur en de plug. Klop op de wand: hol klinkt meestal als gipsplaat, vol en dof als steen of beton.",
+  "Is je huis van voor 1994, dan kan er asbest in een wand of plaat zitten. Weet je niet wat het is, boor dan niet en laat het eerst onderzoeken.",
+  "Twijfel je over het soort muur, boor dan een klein proefgat op een veilige plek. Rood of oranje stof wijst op baksteen, grijs op beton. Wit en hard past bij kalkzandsteen, wit en zacht bij gips of gasbeton. De eerste millimeters zijn vaak alleen de stuclaag."
+ ],
+ "gereedschap": [
+  "boormachine (met klopstand voor beton)",
+  "steen- of betonboor",
+  "leidingzoeker",
+  "waterpas",
+  "schroevendraaier",
+  "potlood en rolmaat",
+  "hamer",
+  "veiligheidsbril"
+ ],
+ "materiaal": [
+  "plank en dragers",
+  "pluggen die bij de muur passen",
+  "bijpassende schroeven"
+ ],
+ "stappen": [
+  {
+   "titel": "Controleer op leidingen",
+   "tekst": "Scan de plek met een leidingzoeker, maar vertrouw er niet blind op. Boor niet recht boven, onder of naast stopcontacten, schakelaars, kranen en radiatoren. Twijfel je of er een leiding of gasbuis loopt, boor dan niet. Ruik je gas na het boren, raak dan geen schakelaars aan, ga naar buiten en bel 0800-9009."
+  },
+  {
+   "titel": "Kies de plug",
+   "tekst": "Gebruik in baksteen, kalkzandsteen en beton een nylon plug. Neem in gasbeton een gasbetonplug. In gipsplaat gebruik je een hollewandplug, of je schroeft in de houten of metalen stijl erachter."
+  },
+  {
+   "titel": "Teken de gaten af",
+   "tekst": "Houd de eerste drager op zijn plek en markeer de gaten. Zet de hoogte van de tweede drager uit met de waterpas. Controleer de maat tussen de dragers met de plank erbij."
+  },
+  {
+   "titel": "Boor de gaten",
+   "tekst": "Zet een veiligheidsbril op. Neem een boor met de maat die op de pluggenverpakking staat. Boor recht en iets dieper dan de plug lang is. Boor in gipsplaat en gasbeton zonder klopstand."
+  },
+  {
+   "titel": "Zet de dragers vast",
+   "tekst": "Zuig eerst het stof uit de gaten. Tik daarna de plug gelijk met de muur. Schroef de dragers stevig vast, maar draai niet door."
+  },
+  {
+   "titel": "Leg de plank",
+   "tekst": "Leg de plank op de dragers en schroef hem vast. Controleer nog een keer met de waterpas. Belast hem eerst licht en kijk of niets beweegt."
+  }
+ ],
+ "tips": [
+  "Kijk op de verpakking van plug en drager hoeveel gewicht ze mogen dragen.",
+  "Zet zware spullen dicht bij de dragers en niet op het uiteinde."
+ ],
+ "klusser_als": [
+  "Er een zware kast of veel gewicht aan gipsplaat moet hangen.",
+  "Je niet kunt vaststellen waar de leidingen lopen.",
+  "De muur verbrokkelt bij het boren."
+ ]
+}

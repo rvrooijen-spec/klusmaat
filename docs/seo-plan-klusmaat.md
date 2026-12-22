@@ -89,3 +89,9 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Zoekvragen zonder antwoord staan in Klusmaat > Zoekvragen. Termen met cijfers of e-mailadres worden niet bewaard. Noem dit in de privacyverklaring.
 - De zoekwoorden zijn een inschatting, geen gemeten zoekvolume. Na livegang bijsturen met Search Console.
 - Werk aan gasketels: verwijs naar een bedrijf met CO-certificaat.
+
+## 13. Blogartikelen (klusmaat-blog 0.2.0)
+- 15 artikelen staan in plugins/klusmaat-blog/artikelen/. Ze worden eenmalig geplaatst. Aanpassingen en verwijderingen op de site blijven staan.
+- Onderwerpen gekozen op wat grote klussites en forums behandelen. Er zijn geen zoekvolumes gemeten.
+- Feitencontrole per artikel: docs/blog-controle.md. Niet alles is met een bron bevestigd.
+- Nog geen stapafbeeldingen. Eigen foto's per stap maken de artikelen sterker.

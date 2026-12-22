@@ -1,0 +1,53 @@
+{
+ "slug": "keukenkastdeur-afstellen",
+ "titel": "Keukendeurtje hangt scheef: scharnier afstellen",
+ "uitleg": "Een scheef keukendeurtje stel je meestal in een paar minuten recht met de schroeven op het scharnier. Zo weet je welke schroef wat doet.",
+ "categorie": "keuken-en-kasten",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 20,
+ "kosten": "Bijna niets",
+ "intro": [
+  "De meeste keukenkastjes hebben verstelbare scharnieren. Met een kruiskopschroevendraaier schuif je de deur opzij, naar voren of omhoog.",
+  "De precieze plek van de schroeven verschilt per scharnier. Draai daarom steeds een klein stukje en kijk wat er gebeurt."
+ ],
+ "gereedschap": [
+  "kruiskopschroevendraaier",
+  "kleine waterpas"
+ ],
+ "materiaal": [
+  "eventueel iets dikkere schroeven die niet door de kastwand steken",
+  "houtlijm en houten pennetjes"
+ ],
+ "stappen": [
+  {
+   "titel": "Zoek de oorzaak",
+   "tekst": "Open de deur en beweeg hem voorzichtig op en neer. Kijk of er schroeven los zitten en of het scharnier gebroken is. Draai losse schroeven eerst vast."
+  },
+  {
+   "titel": "Stel zijwaarts af",
+   "tekst": "De schroef het dichtst bij de deur regelt meestal links en rechts. Draai een kwartslag en sluit de deur. Stel zo de kier gelijk met het deurtje ernaast."
+  },
+  {
+   "titel": "Stel de diepte af",
+   "tekst": "De achterste schroef regelt vaak hoe ver de deur van de kast staat. Draai hem iets los, schuif de deur en zet hem weer vast. Doe dit bij beide scharnieren."
+  },
+  {
+   "titel": "Stel de hoogte af",
+   "tekst": "Draai op beide scharnieren de schroeven van de voetplaat in de kast een beetje los terwijl je de deur vasthoudt. Schuif de deur op de juiste hoogte en draai ze weer vast. Sommige scharnieren hebben hiervoor een aparte stelschroef."
+  },
+  {
+   "titel": "Repareer een uitgelubberd gat",
+   "tekst": "Draait een schroef door, haal hem dan eruit. Lijm een houten pennetje in het gat, laat de lijm drogen en draai de schroef opnieuw vast."
+  }
+ ],
+ "tips": [
+  "Stel één richting tegelijk af, dan houd je overzicht.",
+  "Maak een foto van het scharnier voordat je iets losdraait.",
+  "Neem bij een kapot scharnier het oude mee naar de winkel voor de juiste maat en opening."
+ ],
+ "klusser_als": [
+  "Het plaatmateriaal rond het scharnier is uitgebroken of opgezwollen.",
+  "Meerdere kastjes scheef hangen of een bovenkast van de muur lijkt te komen. Haal die kast dan eerst leeg."
+ ]
+}

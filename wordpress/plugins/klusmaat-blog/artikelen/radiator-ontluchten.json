@@ -1,0 +1,53 @@
+{
+ "slug": "radiator-ontluchten",
+ "titel": "Radiator ontluchten: zo doe je dat",
+ "uitleg": "Borrelt je verwarming of blijft een radiator bovenaan koud? Zo laat je de lucht eruit en controleer je daarna de waterdruk.",
+ "categorie": "verwarming",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 20,
+ "kosten": "Bijna niets",
+ "intro": [
+  "Lucht in een radiator merk je aan geborrel of getik. Vaak blijft de bovenkant koud terwijl de onderkant warm wordt.",
+  "Ontluchten kun je zelf doen met een klein sleuteltje. Je hoeft de cv-ketel daarvoor niet open te maken. Heb je stadsverwarming of een gehuurde installatie, kijk dan eerst wat de leverancier daarover zegt."
+ ],
+ "gereedschap": [
+  "Ontluchtingssleutel",
+  "Oude doek",
+  "Bakje"
+ ],
+ "materiaal": [],
+ "stappen": [
+  {
+   "titel": "Zet de verwarming uit",
+   "tekst": "Draai de thermostaat laag en wacht ongeveer een half uur. De pomp staat dan stil en de lucht kan bovenin de radiator verzamelen. Het water is dan ook minder heet."
+  },
+  {
+   "titel": "Zoek het ventiel",
+   "tekst": "Bovenaan de radiator zit aan een zijkant een klein nippeltje met een vierkant pinnetje of een gleuf. Houd er een bakje en een doek onder."
+  },
+  {
+   "titel": "Draai voorzichtig open",
+   "tekst": "Draai het ventiel langzaam een kwartslag tot een halve slag linksom. Je hoort lucht sissen. Draai het ventiel er niet helemaal uit en houd je gezicht weg, want het water kan heet zijn."
+  },
+  {
+   "titel": "Sluit zodra er water komt",
+   "tekst": "Komt er een rustig straaltje water zonder geproest, dan is de lucht eruit. Draai het ventiel rechtsom dicht, zonder veel kracht. Veeg de radiator droog."
+  },
+  {
+   "titel": "Controleer de waterdruk",
+   "tekst": "Kijk op de drukmeter of het display als de installatie is afgekoeld. Meestal hoort de druk tussen 1,5 en 2 bar te liggen. Is hij lager, vul dan bij met de verwarming uit, volgens de handleiding van je ketel. Vul rustig en ga niet boven de 2 bar."
+  }
+ ],
+ "tips": [
+  "Begin bij de radiator op de laagste verdieping en werk naar boven.",
+  "Blijft de radiator onderaan koud, dan is lucht meestal niet de oorzaak. Denk dan aan vuil in het systeem of een vastzittende thermostaatkraan.",
+  "Moet je heel vaak ontluchten of bijvullen, dan klopt er iets niet in de installatie."
+ ],
+ "klusser_als": [
+  "De druk blijft zakken na het bijvullen.",
+  "Er lekt water bij een koppeling of radiator.",
+  "Het ventiel zit muurvast of blijft druppelen.",
+  "De radiator wordt na het ontluchten nog steeds niet warm."
+ ]
+}

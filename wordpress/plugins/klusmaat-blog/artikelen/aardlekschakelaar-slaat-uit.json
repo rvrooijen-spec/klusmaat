@@ -1,0 +1,34 @@
+{
+ "slug": "aardlekschakelaar-slaat-uit",
+ "titel": "Aardlekschakelaar slaat uit: wat kun je zelf doen?",
+ "uitleg": "Slaat je aardlekschakelaar steeds uit? Zo zoek je veilig welk apparaat de oorzaak is, en wanneer je een installateur nodig hebt.",
+ "categorie": "storing-zoeken",
+ "soort": "tip",
+ "moeilijkheid": 1,
+ "minuten": 30,
+ "kosten": "Bijna niets",
+ "intro": [
+  "Een aardlekschakelaar schakelt de stroom uit als er ergens stroom weglekt. Dat beschermt je tegen een schok. Zet hem dus nooit vast en probeer hem niet te omzeilen.",
+  "Vaak zit de oorzaak in een apparaat of in vocht. Denk aan een wasmachine, vaatwasser, boiler, koelkast of iets dat buiten is aangesloten.",
+  "Zelf mag je stekkers uit het stopcontact halen en de schakelaars in de meterkast bedienen. Doe dat met droge handen. Maak de groepenkast niet open en schroef niets los.",
+  "Ruik je een brandlucht, zie je rook of schroeiplekken, of is de groepenkast nat? Raak dan niets aan en bel direct een installateur. Bij brand bel je 112."
+ ],
+ "gereedschap": [],
+ "materiaal": [],
+ "stappen": [],
+ "tips": [
+  "Trek op de uitgevallen groepen alle stekkers uit het stopcontact, zet vaste apparaten uit en zet dan de aardlekschakelaar weer aan.",
+  "Blijft hij aan, steek dan de stekkers één voor één terug en zet elk apparaat even aan, tot je weet bij welk apparaat hij uitslaat.",
+  "Blijf niet proberen als hij meteen weer uitslaat, want dan is er echt iets mis.",
+  "Gebruik een verdacht apparaat niet meer tot het is nagekeken, ook niet in een ander stopcontact.",
+  "Controleer stekkerdozen, verlengsnoeren, tuinverlichting en buitenstopcontacten op vocht en beschadiging, zeker na regen of vorst.",
+  "Slaat hij uit terwijl alle stekkers eruit zijn, dan kan het probleem in de vaste bedrading of in een vast aangesloten apparaat zitten en heb je een installateur nodig.",
+  "Noteer wanneer de storing optreedt en wat er dan aanstond, want daar kan een installateur gericht mee zoeken.",
+  "Zit de hele straat zonder stroom, bel dan het nationale storingsnummer van de netbeheerders: 0800-9009."
+ ],
+ "klusser_als": [
+  "De aardlekschakelaar direct weer uitslaat of niet aan wil blijven.",
+  "De storing af en toe terugkomt en je het apparaat niet kunt vinden.",
+  "De aardlekschakelaar niet uitschakelt als je op de testknop drukt."
+ ]
+}

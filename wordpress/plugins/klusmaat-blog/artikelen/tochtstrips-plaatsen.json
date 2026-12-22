@@ -1,0 +1,58 @@
+{
+ "slug": "tochtstrips-plaatsen",
+ "titel": "Tochtstrips plaatsen bij ramen en deuren",
+ "uitleg": "Voel je kou langs een raam of deur? Zo meet je de kier, kies je de juiste tochtstrip en plak je hem netjes vast.",
+ "categorie": "verwarming",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 60,
+ "kosten": "€5 tot €30",
+ "intro": [
+  "Langs een draaiend raam of een buitendeur zit vaak een kier. Daar komt koude lucht binnen en verdwijnt warmte. Een tochtstrip vult die ruimte.",
+  "Zelfklevende strips zijn eenvoudig te plaatsen en meestal weer te verwijderen. Dat is handig in een huurwoning.",
+  "Heb je een geiser, gaskachel, open haard of houtkachel, dan moet er altijd verse lucht binnen kunnen komen. Dicht je alles af, dan kan er koolmonoxide ontstaan."
+ ],
+ "gereedschap": [
+  "Schaar",
+  "Rolmaat",
+  "Doek"
+ ],
+ "materiaal": [
+  "Zelfklevende tochtstrips",
+  "Ontvetter of spiritus",
+  "Eventueel een tochtborstel voor onder de deur"
+ ],
+ "stappen": [
+  {
+   "titel": "Zoek de tocht",
+   "tekst": "Ga met je natte hand of een brandend wierookstokje langs de randen. Houd het wierookstokje uit de buurt van gordijnen. Markeer de plekken waar je lucht voelt."
+  },
+  {
+   "titel": "Meet de kier",
+   "tekst": "Stop een balletje klei in een stukje folie, leg het op het kozijn en sluit het raam. De dikte van het platgedrukte balletje is de breedte van de kier. Kies een strip die daarbij past."
+  },
+  {
+   "titel": "Maak het kozijn schoon",
+   "tekst": "Verwijder oude strips en lijmresten. Ontvet het vlak en laat het goed drogen. Op een vuile of natte ondergrond laat de lijm snel los."
+  },
+  {
+   "titel": "Plak de strips",
+   "tekst": "Plak de strip in de sponning, op het vaste kozijn waar het raam tegenaan sluit. Trek de beschermfolie stukje bij beetje los en druk goed aan. Rek de strip niet uit en laat de hoeken goed aansluiten."
+  },
+  {
+   "titel": "Test de sluiting",
+   "tekst": "Sluit het raam of de deur een paar keer. Gaat het heel zwaar, dan is de strip te dik. Kies dan een dunnere."
+  }
+ ],
+ "tips": [
+  "Plak niet bij kou of vocht als de verpakking een minimumtemperatuur noemt.",
+  "Dicht geen ventilatieroosters af, want je hebt verse lucht nodig.",
+  "Hang bij een verbrandingstoestel een koolmonoxidemelder op en houd daar een rooster of klepraam open.",
+  "Onder een binnendeur is soms bewust ruimte gelaten voor de ventilatie."
+ ],
+ "klusser_als": [
+  "Het raam of de deur klemt of hangt scheef.",
+  "Het hout van het kozijn is zacht of rot.",
+  "De kier is breder dan de dikste strip die je kunt krijgen."
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "slug": "behang-verwijderen",
+ "titel": "Behang verwijderen zonder de muur te slopen",
+ "uitleg": "Oud behang van de muur halen: eerst testen welk soort het is, dan droog trekken, weken of stomen zonder de muur te beschadigen.",
+ "categorie": "behangen",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 240,
+ "kosten": "€10 tot €40 aan materiaal",
+ "intro": [
+  "Hoe je behang weghaalt, hangt af van het soort en van de muur eronder. Vliesbehang komt vaak droog los. Papierbehang moet je eerst nat maken.",
+  "Ga rustig te werk bij gipsplaat en zacht stucwerk, want die beschadigen snel.",
+  "Is je huis van voor 1994, dan kan er asbest in het plaatmateriaal of de afwerklaag onder het behang zitten. Weet je niet wat je ziet, stop dan en laat het eerst onderzoeken."
+ ],
+ "gereedschap": [
+  "behangsteker of plamuurmes",
+  "behangperforator",
+  "plantenspuit of spons",
+  "stoomapparaat (te huur)",
+  "trapje"
+ ],
+ "materiaal": [
+  "behangafweekmiddel",
+  "afdekfolie",
+  "afplaktape",
+  "vuilniszakken"
+ ],
+ "stappen": [
+  {
+   "titel": "Zet de stroom uit",
+   "tekst": "Schakel de groepen van de kamer uit en controleer met een lamp of de stroom echt weg is, ook bij elk stopcontact. Plak stopcontacten en schakelaars goed af. Spuit er geen water of stoom op. Leg folie op de vloer."
+  },
+  {
+   "titel": "Test welk behang je hebt",
+   "tekst": "Maak een hoek onderaan los en trek schuin omhoog. Komt de hele baan mee, dan kun je droog verder. Blijft er een papierlaag achter, dan moet je die nat maken."
+  },
+  {
+   "titel": "Maak het behang nat",
+   "tekst": "Prik bij glad of afwasbaar behang eerst kleine gaatjes in de toplaag, zonder door de muur te krassen. Smeer of spuit warm water met afweekmiddel op de baan. Laat het een kwartier intrekken en herhaal dat als het papier droog wordt."
+  },
+  {
+   "titel": "Gebruik zo nodig stoom",
+   "tekst": "Lukt weken niet, houd dan een stoomplaat kort op de baan en steek het behang daarna los. Houd de plaat niet lang op één plek, want stucwerk kan loslaten. Draag handschoenen, want hete druppels vallen naar beneden."
+  },
+  {
+   "titel": "Steek de resten los",
+   "tekst": "Houd het mes bijna plat tegen de muur. Werk van onder naar boven en ruim natte stroken meteen op."
+  },
+  {
+   "titel": "Was de muur na",
+   "tekst": "Neem lijmresten af met warm water en een spons. Laat de muur helemaal drogen voordat je plamuurt, verft of behangt."
+  }
+ ],
+ "tips": [
+  "Zitten er meerdere lagen over elkaar, haal ze dan per laag weg.",
+  "Test op gipsplaat eerst op een onopvallende plek, omdat de kartonlaag bij veel water meekomt."
+ ],
+ "klusser_als": [
+  "Er grote stukken stucwerk met het behang meekomen.",
+  "Je onder het behang materiaal vindt dat asbest kan bevatten. Niet schuren, boren of verder trekken, maar laten onderzoeken.",
+  "De muur daarna gestuct of glad gemaakt moet worden."
+ ]
+}

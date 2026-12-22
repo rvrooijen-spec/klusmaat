@@ -322,7 +322,7 @@ nummer()})();</script>';
     /** [klusmaat_artikelen aantal="12" compact="0"] */
     public static function overzicht($atts = []): string
     {
-        $a = shortcode_atts(['aantal' => '12', 'compact' => '0', 'soort' => '', 'kop' => 'Eerst zelf proberen?'], (array) $atts);
+        $a = shortcode_atts(['aantal' => '24', 'compact' => '0', 'soort' => '', 'kop' => 'Eerst zelf proberen?'], (array) $atts);
         $compact = $a['compact'] === '1';
         $soort = sanitize_key($compact ? (string) $a['soort'] : (string) ($_GET['soort'] ?? ''));
         $soort = isset(self::SOORTEN[$soort]) ? $soort : '';
@@ -342,7 +342,7 @@ nummer()})();</script>';
         }
         $h = $compact ? '<div class="km-artikelrijen-blok"><h2 class="km-sectiekop">' . esc_html((string) $a['kop']) . '</h2>' : '<div class="km-pagina km-overzicht">';
         if (!$compact) {
-            $h .= '<h1 class="km-paginatitel">Blog</h1><p class="km-inleiding">Stappenplannen en tips van klussers. Doe het zelf als het kan, en bel een klusser als het niet meer leuk is.</p>';
+            $h .= '<h1 class="km-paginatitel">Blog</h1><p class="km-inleiding">Stappenplannen en tips om zelf te klussen. Met erbij wanneer je beter een klusser vraagt.</p>';
             $chip = static function (string $tekst, string $url, bool $actief): string {
                 return '<a class="km-chip' . ($actief ? ' actief' : '') . '" href="' . esc_url($url) . '"' . ($actief ? ' aria-current="true"' : '') . '>' . esc_html($tekst) . '</a>';
             };

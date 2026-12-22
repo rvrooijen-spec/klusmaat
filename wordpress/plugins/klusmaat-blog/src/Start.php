@@ -6,7 +6,7 @@ namespace Klusmaat\Blog;
 /** Opstart van de child-plugin Blog. Werkt alleen als Klusmaat Core actief is. */
 final class Start
 {
-    public const VERSIE = '0.1.2';
+    public const VERSIE = '0.2.0';
     private const SLUG = 'blog';
 
     public static function kernActief(): bool
@@ -25,6 +25,7 @@ final class Start
             }
             add_action('init', [Artikelen::class, 'registreer'], 6);
             Artikelen::haken();
+            Inhoud::haken();
             add_filter('body_class', static function (array $k): array {
                 $id = (int) get_option('klusmaat_blog_pagina', 0);
                 if ($id > 0 && is_page($id)) {

@@ -1,0 +1,55 @@
+{
+ "slug": "buitenkraan-winterklaar-maken",
+ "titel": "Buitenkraan winterklaar maken voor de vorst",
+ "uitleg": "Water in de buitenleiding kan bij vorst bevriezen en de leiding laten barsten. Zo sluit je de buitenkraan af en tap je hem af.",
+ "categorie": "kraan-en-toilet",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 15,
+ "kosten": "Bijna niets",
+ "intro": [
+  "Water zet uit als het bevriest. Blijft er water in de buitenkraan staan, dan kunnen de kraan en de leiding scheuren. Vaak merk je dat pas bij de dooi.",
+  "Doe dit klusje voor de eerste nachtvorst. Vriest het al, doe het dan zo snel mogelijk op een dag boven nul."
+ ],
+ "gereedschap": [
+  "Emmer",
+  "Doek",
+  "Eventueel een waterpomptang"
+ ],
+ "materiaal": [
+  "Isolatiehoes voor de buitenkraan (niet verplicht)"
+ ],
+ "stappen": [
+  {
+   "titel": "Koppel de tuinslang los",
+   "tekst": "Haal de slang en alle koppelstukken van de kraan. Laat de slang leeglopen en berg hem vorstvrij op."
+  },
+  {
+   "titel": "Sluit de binnenkraan",
+   "tekst": "Zoek de stopkraan van de buitenleiding. Die zit vaak in de meterkast, onder de gootsteen, in de kruipruimte of in de garage bij de muur. Draai hem helemaal dicht."
+  },
+  {
+   "titel": "Open de buitenkraan",
+   "tekst": "Zet de buitenkraan helemaal open. Het water dat nog in de leiding zit kan eruit en de druk is weg."
+  },
+  {
+   "titel": "Tap de leiding af",
+   "tekst": "Bij veel stopkranen zit een klein aftapdopje of aftapkraantje. Zet er een emmer onder en draai het open tot er niets meer uit komt. Draai het daarna weer dicht."
+  },
+  {
+   "titel": "Laat buiten open",
+   "tekst": "Laat de buitenkraan de hele winter een stukje open staan. Eventueel achtergebleven water kan dan uitzetten. In het voorjaar sluit je eerst de buitenkraan en open je daarna de binnenkraan."
+  }
+ ],
+ "tips": [
+  "Heb je een vorstvrije buitenkraan, dan hoef je meestal niet af te tappen. Haal wel de slang eraf, anders blijft er water in de kraan staan.",
+  "Een hoes of isolatie helpt tegen lichte vorst, maar vervangt het aftappen niet.",
+  "Is de leiding al bevroren, sluit dan de stopkraan en ontdooi rustig met warme doeken of een föhn. Houd de föhn droog en gebruik nooit een brander of open vuur."
+ ],
+ "klusser_als": [
+  "Je kunt nergens een aparte stopkraan voor de buitenkraan vinden.",
+  "De stopkraan zit vast of sluit niet helemaal.",
+  "Er komt water uit de muur of je watermeter loopt terwijl alles dicht is.",
+  "De kraan of leiding is gescheurd."
+ ]
+}

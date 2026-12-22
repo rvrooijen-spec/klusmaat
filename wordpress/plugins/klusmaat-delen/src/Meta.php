@@ -54,7 +54,7 @@ final class Meta
                 $p['tekst'] = 'Klusser in de buurt van Roosendaal of Bergen op Zoom? Meld je aan en pak klussen op die bij je passen.';
                 $p['beeld'] = 'gereedschap';
             } elseif ((int) get_option('klusmaat_blog_pagina', 0) === get_queried_object_id()) {
-                $p['tekst'] = 'Stappenplannen en tips van klussers. Doe het zelf als het kan, en vraag hulp als het moet.';
+                $p['tekst'] = 'Stappenplannen en tips om zelf te klussen. Doe het zelf als het kan, en vraag hulp als het moet.';
             }
         } else {
             return null;
@@ -101,7 +101,7 @@ final class Meta
     {
         $pad = trim(substr($url, strlen(home_url('/'))), '/');
         $sleutel = $pad === '' ? 'home' : str_replace('/', '-', $pad);
-        if (str_starts_with($sleutel, 'blog-') && is_singular('klusmaat_artikel')) {
+        if (str_starts_with($sleutel, 'blog-') && is_singular('klusmaat_artikel') && get_post_thumbnail_id()) {
             return self::beeld('hero'); // uitgelichte afbeelding gaat voor
         }
         $vak = ['schilder' => 'schilderwerk', 'loodgieter' => 'loodgieterswerk', 'tuinman' => 'tuinwerk', 'elektricien' => 'elektra', 'monteur' => 'montage'];

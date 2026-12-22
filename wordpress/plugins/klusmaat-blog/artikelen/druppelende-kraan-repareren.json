@@ -1,0 +1,63 @@
+{
+ "slug": "druppelende-kraan-repareren",
+ "titel": "Druppelende kraan repareren: zo pak je het aan",
+ "uitleg": "Een lekkende kraan komt meestal door een versleten leertje, ring of cartouche. Zo sluit je het water af en vervang je het deel.",
+ "categorie": "kraan-en-toilet",
+ "soort": "stappenplan",
+ "moeilijkheid": 2,
+ "minuten": 45,
+ "kosten": "€3 tot €60",
+ "intro": [
+  "Een druppelende kraan verspilt water en wordt zelden vanzelf beter. Meestal is een onderdeel binnenin versleten.",
+  "Een kraan met twee knoppen heeft vaak leertjes of keramische bovendelen. Een mengkraan met één hendel heeft een cartouche. Het nieuwe deel moet precies passen.",
+  "Hangt er een close-inboiler of kokendwaterkraan aan, volg dan de handleiding of vraag een klusser. Dat water is heet en kan onder druk staan."
+ ],
+ "gereedschap": [
+  "Waterpomptang met doek om de bek",
+  "Schroevendraaiers",
+  "Inbussleutels",
+  "Steeksleutel"
+ ],
+ "materiaal": [
+  "Nieuw kraanleertje, bovendeel of cartouche",
+  "Afdichtringen",
+  "Siliconenvet voor kranen"
+ ],
+ "stappen": [
+  {
+   "titel": "Sluit het water af",
+   "tekst": "Draai de stopkranen onder de wasbak of de hoofdkraan dicht, voor koud en warm water. Open daarna de kraan om de druk en het restwater eruit te laten. Pas op, het warme water kan nog heet zijn."
+  },
+  {
+   "titel": "Bereid je plek voor",
+   "tekst": "Doe de stop in de wasbak, anders verdwijnt een schroefje zo in de afvoer. Leg een doek neer en fotografeer elke stap. Dan weet je later de volgorde."
+  },
+  {
+   "titel": "Haal de knop of hendel los",
+   "tekst": "Wip het afdekkapje voorzichtig los. Draai het schroefje eronder eruit en trek de knop of hendel eraf. Soms zit er een inbusschroefje aan de zijkant."
+  },
+  {
+   "titel": "Verwijder het binnenwerk",
+   "tekst": "Draai het bovendeel of de borgring van de cartouche los met een passende sleutel. Leg een doek tussen tang en chroom. Forceer niet, want de leiding achter de kraan kan meedraaien."
+  },
+  {
+   "titel": "Vervang het onderdeel",
+   "tekst": "Neem het oude deel mee naar de winkel en vergelijk maat en vorm. Zet de nieuwe ringen en het nieuwe deel er in dezelfde stand in. Vet rubber licht in met siliconenvet."
+  },
+  {
+   "titel": "Test op lekken",
+   "tekst": "Zet alles terug en zet de kraan half open. Draai het water rustig open. Sluit daarna de kraan en kijk of alles droog blijft."
+  }
+ ],
+ "tips": [
+  "Kalk kan de boosdoener zijn. Leg losse metalen delen kort in azijn en spoel ze af, maar houd rubber erbuiten.",
+  "Lekt het alleen bij de voet van de draaibare uitloop, vervang dan de ringen daar.",
+  "Zoek het merk en type van je kraan op voordat je onderdelen koopt."
+ ],
+ "klusser_als": [
+  "De stopkraan sluit niet goed.",
+  "Het binnenwerk zit vast door kalk of corrosie.",
+  "De zitting in de kraan is beschadigd.",
+  "Er komt water uit onder het aanrecht of uit de muur."
+ ]
+}

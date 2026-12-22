@@ -50,3 +50,9 @@ uit = subprocess.check_output(['php', '-r', 'require $argv[1]; echo json_encode(
 FOTO = {'schilder': 'schilderwerk', 'loodgieter': 'loodgieterswerk', 'tuinman': 'tuinwerk', 'elektricien': 'elektra', 'monteur': 'montage'}
 for slug, v in json.loads(uit).items():
     maak('hulp-' + slug, v['titel'], FOTO[v['vak']])
+
+# Blogartikelen: eigen plaatje met titel, foto van het vak.
+VAK = {slug: v['vak'] for slug, v in json.loads(uit).items()}
+for bestand in (T.parent.parent / 'plugins/klusmaat-blog/artikelen').glob('*.json'):
+    a = json.loads(bestand.read_text(encoding='utf-8'))
+    maak('blog-' + a['slug'], a['titel'], FOTO[VAK[a['categorie']]])

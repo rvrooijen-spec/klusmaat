@@ -1,0 +1,64 @@
+{
+ "slug": "kitrand-badkamer-vervangen",
+ "titel": "Kitrand in de badkamer vervangen",
+ "uitleg": "Is de kit zwart van de schimmel of laat hij los? Zo verwijder je de oude rand en breng je een strakke, waterdichte kitnaad aan.",
+ "categorie": "lekkage",
+ "soort": "stappenplan",
+ "moeilijkheid": 2,
+ "minuten": 90,
+ "kosten": "€10 tot €25",
+ "intro": [
+  "Een kitrand houdt water weg achter de douchebak, het bad en de wastafel. Zit er schimmel diep in de kit, dan helpt poetsen niet meer. Laat de kit los, dan kan er water achter komen.",
+  "Nieuwe kit over oude kit hecht slecht. Haal de oude rand dus helemaal weg. Reken ook op een dag waarop je niet kunt douchen.",
+  "Kit van voor 1994 kan asbest bevatten. Weet je in een ouder huis niet hoe oud de rand is, snijd er dan niet in en laat hem eerst onderzoeken."
+ ],
+ "gereedschap": [
+  "Kitverwijderaar of afbreekmes",
+  "Kitpistool",
+  "Kitstrijker",
+  "Doek"
+ ],
+ "materiaal": [
+  "Sanitaire siliconenkit (schimmelwerend)",
+  "Spiritus of ontvetter",
+  "Schilderstape"
+ ],
+ "stappen": [
+  {
+   "titel": "Snijd de oude kit los",
+   "tekst": "Snijd langs beide kanten van de naad en trek de strook eruit. Schraap de resten weg. Pas op dat je acryl en tegels niet bekrast."
+  },
+  {
+   "titel": "Maak schoon en droog",
+   "tekst": "Verwijder zeepresten en schimmel en ontvet de naad. Laat alles helemaal droog worden. Vocht onder nieuwe kit geeft snel weer problemen."
+  },
+  {
+   "titel": "Plak de randen af",
+   "tekst": "Plak aan beide kanten tape op een paar millimeter van de naad. Vul een bad eerst met water, zodat de naad op zijn wijdst staat."
+  },
+  {
+   "titel": "Spuit de kit",
+   "tekst": "Snijd de tuit schuin af, ongeveer zo breed als de naad. Trek in een rustige beweging een doorlopende rups. Druk de kit goed in de voeg."
+  },
+  {
+   "titel": "Strijk af",
+   "tekst": "Maak de kitstrijker nat met water en wat zeep en ga er een keer mee langs de naad. Trek de tape direct weg, voordat er een vel op de kit komt."
+  },
+  {
+   "titel": "Laat uitharden",
+   "tekst": "Lees op de koker hoe lang de kit moet drogen, vaak minstens een dag. Houd de rand tot die tijd droog. Laat bij een bad het water erin tot de kit stevig is."
+  }
+ ],
+ "tips": [
+  "Ventileer goed tijdens het werk en daarna. Spiritus is brandbaar, dus houd vuur uit de buurt.",
+  "Heb je natuursteen, kies dan kit die daarvoor geschikt is, anders kunnen er vlekken ontstaan.",
+  "Droog de rand na het douchen af om nieuwe schimmel te vertragen."
+ ],
+ "klusser_als": [
+  "De tegels zitten los of klinken hol.",
+  "De muur of het plafond eronder is vochtig.",
+  "De douchebak beweegt als je erop staat.",
+  "Er zit schimmel achter de tegels of panelen.",
+  "De oude kit asbest kan bevatten."
+ ]
+}

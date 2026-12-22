@@ -1,0 +1,69 @@
+{
+ "slug": "een-kamer-schilderen",
+ "titel": "Een kamer schilderen: in welke volgorde?",
+ "uitleg": "Zo schilder je een kamer: eerst voorbereiden, dan plafond, muren en als laatste het houtwerk. Met droogtijden en tips voor de winter.",
+ "categorie": "binnen-schilderen",
+ "soort": "stappenplan",
+ "moeilijkheid": 2,
+ "minuten": 960,
+ "kosten": "€60 tot €150 aan materiaal",
+ "intro": [
+  "De volgorde bepaalt hoeveel je later moet bijwerken. Werk van boven naar beneden en doe het lakwerk als de muren klaar zijn.",
+  "Reken op meer dan een dag, want verf moet tussen de lagen drogen.",
+  "Verf van voor de jaren negentig kan lood bevatten, dus schuur oude lagen dan niet droog. In een huis van voor 1994 kan ook asbest in wanden of plafonds zitten. Twijfel je, laat het onderzoeken voordat je schuurt."
+ ],
+ "gereedschap": [
+  "verfroller met verlengsteel",
+  "platte kwast",
+  "puntkwast",
+  "verfbak",
+  "trapje",
+  "schuurpapier",
+  "plamuurmes"
+ ],
+ "materiaal": [
+  "muurverf",
+  "grondverf of voorstrijk",
+  "lakverf voor houtwerk",
+  "ontvetter",
+  "afplaktape",
+  "afdekfolie",
+  "vulmiddel"
+ ],
+ "stappen": [
+  {
+   "titel": "Maak de kamer leeg",
+   "tekst": "Haal zoveel mogelijk uit de kamer en zet de rest in het midden onder folie. Dek de vloer af. Schakel de groep van de kamer uit voordat je afdekplaatjes van stopcontacten en schakelaars haalt."
+  },
+  {
+   "titel": "Maak schoon en herstel",
+   "tekst": "Veeg stof en spinrag weg en ontvet vette plekken en het houtwerk. Vul gaten en scheurtjes en schuur ze glad als ze droog zijn. Schuur glanzende lak mat, maar niet als er lood in kan zitten. Draag bij het schuren een stofmasker."
+  },
+  {
+   "titel": "Plak af en gronden",
+   "tekst": "Plak randen, plinten en beslag af. Zet kale of zuigende plekken in de voorstrijk of grondverf die bij die ondergrond past. Laat drogen zoals op de verpakking staat."
+  },
+  {
+   "titel": "Schilder het plafond",
+   "tekst": "Snijd eerst de randen in met een kwast. Rol daarna in banen, te beginnen bij het raam. Werk een baan nat in de volgende, anders zie je aanzetten."
+  },
+  {
+   "titel": "Schilder de muren",
+   "tekst": "Doe één muur per keer en maak die in één keer af. Snijd de hoeken in en rol direct daarna. Breng een tweede laag aan als de eerste droog is en nog doorschijnt."
+  },
+  {
+   "titel": "Lak het houtwerk",
+   "tekst": "Wacht tot de muur goed droog is voordat je er tape op plakt. Lak kozijnen en deuren met een kwast of lakroller, en doe de plinten als laatste. Trek de tape los voordat de lak hard is."
+  }
+ ],
+ "tips": [
+  "In de winter droogt verf trager in een koude kamer. Houd de verwarming aan en ventileer tijdens en na het schilderen.",
+  "Koop de muurverf voor de hele kamer in één keer, zo voorkom je kleurverschil.",
+  "Bewaar een restje in een goed gesloten pot voor latere beschadigingen."
+ ],
+ "klusser_als": [
+  "Het plafond of trappenhuis hoger is dan je veilig met een trapje haalt.",
+  "Er vochtplekken, schimmel of grote scheuren zijn waarvan je de oorzaak niet kent.",
+  "De kamer snel klaar moet zijn en je er zelf geen dagen voor hebt."
+ ]
+}

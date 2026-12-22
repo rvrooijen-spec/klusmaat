@@ -1,0 +1,59 @@
+{
+ "slug": "doucheputje-ontstoppen",
+ "titel": "Doucheputje ontstoppen: water loopt niet weg",
+ "uitleg": "Blijft het water in de douche staan? Zo maak je het putje en de sifon schoon en haal je haren en zeepresten uit de afvoer.",
+ "categorie": "afvoer-ontstoppen",
+ "soort": "stappenplan",
+ "moeilijkheid": 1,
+ "minuten": 30,
+ "kosten": "€0 tot €20",
+ "intro": [
+  "Loopt de douche langzaam leeg, dan zit er meestal een prop haren en zeep vlak onder het rooster. Die haal je er vaak zelf uit.",
+  "Begin met de hand en gebruik pas daarna gereedschap. Een chemisch middel is zelden nodig. Zet een emmer en een oude doek klaar, want het vuil uit een putje ruikt niet fris."
+ ],
+ "gereedschap": [
+  "Huishoudhandschoenen",
+  "Schroevendraaier",
+  "Oude tandenborstel",
+  "Plopper",
+  "Ontstoppingsveer"
+ ],
+ "materiaal": [
+  "Afwasmiddel",
+  "Vuilniszak"
+ ],
+ "stappen": [
+  {
+   "titel": "Haal het rooster eraf",
+   "tekst": "Trek handschoenen aan en schroef het rooster los of wip het voorzichtig omhoog. Trek de haren die je ziet eruit. Gooi ze in de vuilniszak, niet in het toilet."
+  },
+  {
+   "titel": "Maak de sifon schoon",
+   "tekst": "In veel putjes zit een uitneembaar bakje of kapje dat stank tegenhoudt. Trek of draai het eruit. Maak het schoon met de tandenborstel."
+  },
+  {
+   "titel": "Gebruik de plopper",
+   "tekst": "Zet een laagje water in de douche en plaats de plopper over de afvoer. Pomp een paar keer krachtig en trek hem los. Herhaal dit tot het water doorloopt."
+  },
+  {
+   "titel": "Gebruik de veer",
+   "tekst": "Draai de ontstoppingsveer rustig de leiding in tot je weerstand voelt. Draai door en trek hem terug met het vuil eraan. Duw niet hard, vooral niet in bochten."
+  },
+  {
+   "titel": "Spoel door en monteer",
+   "tekst": "Giet warm water met wat afwasmiddel in de afvoer, geen kokend water. Zet het bakje goed terug, anders ruik je het riool. Schroef het rooster vast."
+  }
+ ],
+ "tips": [
+  "Een haarzeefje op het putje voorkomt de meeste verstoppingen.",
+  "Gebruik geen plopper of veer als er al chemische ontstopper in de leiding staat. De vloeistof is bijtend en kan in je ogen spatten.",
+  "Meng nooit schoonmaakmiddelen in de afvoer, want daarbij kunnen giftige dampen ontstaan.",
+  "Maak het putje af en toe schoon, ook als het water nog goed wegloopt."
+ ],
+ "klusser_als": [
+  "Ook het toilet of de wastafel loopt slecht door.",
+  "Er komt water uit een ander putje omhoog.",
+  "De verstopping komt binnen korte tijd terug.",
+  "Je ziet vocht bij de buren beneden of onder de douchevloer."
+ ]
+}

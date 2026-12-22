@@ -1,0 +1,56 @@
+{
+ "slug": "wc-blijft-doorlopen",
+ "titel": "WC blijft doorlopen: zo los je het op",
+ "uitleg": "Blijft er water in de pot lopen? Zo ontdek je of de vlotter of de afsluiter in de stortbak het probleem is en verhelp je het.",
+ "categorie": "kraan-en-toilet",
+ "soort": "stappenplan",
+ "moeilijkheid": 2,
+ "minuten": 30,
+ "kosten": "€0 tot €40",
+ "intro": [
+  "Een wc die doorloopt kan veel water kosten, ook als je maar een dun straaltje ziet. De oorzaak zit bijna altijd in de stortbak.",
+  "Meestal staat de vlotter te hoog of sluit de afdichting onderin niet meer. Het water in de stortbak is schoon leidingwater, dus je kunt er rustig in werken."
+ ],
+ "gereedschap": [
+  "Schroevendraaier",
+  "Doek",
+  "Emmer"
+ ],
+ "materiaal": [
+  "Nieuwe afdichtring",
+  "Eventueel een nieuwe vlotterkraan of spoelmechanisme"
+ ],
+ "stappen": [
+  {
+   "titel": "Open de stortbak",
+   "tekst": "Bij een losse stortbak draai je de knop los en til je het deksel eraf. Bij een inbouwreservoir haal je voorzichtig de bedieningsplaat van de muur."
+  },
+  {
+   "titel": "Kijk naar het waterpeil",
+   "tekst": "Staat het water zo hoog dat het in de overloopbuis loopt, dan is de vlotter het probleem. Staat het lager en loopt de wc toch door, dan lekt de afdichting onderin."
+  },
+  {
+   "titel": "Stel de vlotter af",
+   "tekst": "Draai aan het stelschroefje of verschuif de vlotter zodat het vullen eerder stopt. Het peil hoort een stukje onder de rand van de overloop te blijven. Spoel door en controleer."
+  },
+  {
+   "titel": "Maak de afsluiter schoon",
+   "tekst": "Draai de stopkraan van het toilet dicht en spoel de bak leeg. Bij een inbouwreservoir zit die kraan vaak achter de bedieningsplaat, anders sluit je de hoofdkraan. Neem het spoelmechanisme los, vaak met een kwartslag. Haal kalk en vuil van de ring en de zitting."
+  },
+  {
+   "titel": "Vervang wat versleten is",
+   "tekst": "Is de rubberen ring hard of gescheurd, neem hem dan mee en koop dezelfde. Blijft de vulkraan lopen na het afstellen, vervang dan de vlotterkraan met het water dicht. Zet alles terug en draai het water open."
+  }
+ ],
+ "tips": [
+  "Twijfel je of er water lekt, doe dan wat voedingskleurstof in de stortbak en spoel een kwartier niet. Kleurt het water in de pot, dan lekt de afdichting.",
+  "Controleer of de spoelknop of het trekstangetje niet blijft hangen.",
+  "Noteer het merk van het reservoir, zodat je het juiste onderdeel koopt."
+ ],
+ "klusser_als": [
+  "Je krijgt de bedieningsplaat niet los zonder kracht te zetten.",
+  "Er ligt water op de vloer of de muur wordt vochtig.",
+  "De stortbak of de pot is gescheurd.",
+  "De onderdelen voor je reservoir zijn niet meer te vinden."
+ ]
+}

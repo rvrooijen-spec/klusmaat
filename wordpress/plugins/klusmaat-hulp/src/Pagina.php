@@ -293,6 +293,15 @@ final class Pagina
         }
         $h .= '</ul><h2>Zelf doen of laten doen?</h2><p>' . esc_html($v['zelf']) . '</p>' . $knop;
 
+        if (post_type_exists('klusmaat_artikel')) {
+            $items = [];
+            foreach (get_posts(['post_type' => 'klusmaat_artikel', 'post_status' => 'publish', 'posts_per_page' => 6, 'tax_query' => [['taxonomy' => WpCatalogus::KLUSTYPE, 'field' => 'slug', 'terms' => $slug]]]) as $post) {
+                $items[] = [get_the_title($post), (string) get_permalink($post)];
+            }
+            if ($items !== []) {
+                $h .= '<h2>Stap voor stap zelf doen</h2>' . self::lijst($items);
+            }
+        }
         if (class_exists(\Klusmaat\Lokaal\Pagina::class)) {
             $items = [];
             foreach (['roosendaal' => 'Roosendaal', 'bergen-op-zoom' => 'Bergen op Zoom'] as $pl => $naam) {
