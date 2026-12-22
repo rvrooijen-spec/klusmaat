@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Blog
  * Description: Blog met stappenplannen en tips om een klus zelf te doen. Aanvulling op Klusmaat Core.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Requires PHP: 8.1
  * Requires at least: 6.5
  * Requires Plugins: klusmaat-core

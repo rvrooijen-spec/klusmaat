@@ -325,3 +325,25 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 @media (max-width: 640px) { .km-lokaal .kl-beeld { aspect-ratio: 4 / 3; } }
 @media (prefers-reduced-motion: no-preference) { .km-tegel-strook { transition: background-color .12s; } }
 @media (max-width: 460px) { .km-tegel-naam { font-size: 18px; overflow-wrap: anywhere; } .km-tegel-strook { padding: 8px 10px 10px; } }
+
+/* Meer afwisseling: seizoensklussen, plaatsenband, artikelfoto */
+.km-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.km-duo figure { margin: 0; }
+.km-duo-beeld img { display: block; width: 100%; height: auto; }
+.km-seizoen .km-sectiekop, .km-plaatsen .km-sectiekop { margin-top: 0; }
+.km-klusrijen { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--km-inkt); }
+.km-klusrijen li { margin: 0; border-bottom: 1px solid var(--km-rijlijn); }
+.km-klusrijen a { display: flex; flex-direction: column; gap: 2px; padding: 14px 4px; color: var(--km-inkt); text-decoration: none; }
+.km-klusrijen .km-rij-naam { font-family: var(--km-font-pen); font-weight: 700; font-size: 26px; color: var(--km-balpen); }
+.km-klusrijen .km-rij-hulp { font-size: 15px; color: var(--km-potlood); }
+.km-klusrijen a:hover, .km-klusrijen a:focus-visible { background: var(--km-papier); }
+.km-straatband { margin: 0; height: clamp(240px, 36vw, 460px); }
+.km-straatband img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.km-plaatsstrook { position: relative; background: var(--km-papier); box-sizing: border-box; padding: 32px; margin-top: -72px; margin-bottom: 48px; }
+.km-plaatslijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 24px; list-style: none; margin: 0 0 16px; padding: 0; }
+.km-plaatslijst li { margin: 0; border-bottom: 1px solid var(--km-rijlijn); }
+.km-plaatslijst a { display: block; padding: 11px 0; }
+.km-vaklinks a { display: inline-block; margin-right: 12px; padding: 4px 0; }
+.km-artikelfoto { margin: 0 0 8px; aspect-ratio: 16 / 9; overflow: hidden; }
+.km-artikelfoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 800px) { .km-duo { grid-template-columns: minmax(0, 1fr); gap: 24px; } .km-plaatsstrook { margin-top: -32px; padding: 20px 16px; } }

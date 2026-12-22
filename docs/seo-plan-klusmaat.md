@@ -68,3 +68,8 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 3. Livegang, Search Console, sitemap indienen.
 4. Rank Math installeren en instellen (sitemap van Rank Math uit als WordPress' eigen sitemap blijft, of andersom: één sitemap kiezen).
 5. Maandelijks kijken welke pagina's vertoningen krijgen en uitbreiden.
+
+## 10. Delen en voorbeeldkaartjes (plugin klusmaat-delen)
+- Zolang er geen SEO-plugin aan staat, zet klusmaat-delen titel (home), beschrijving, Open Graph, deelbeeld en schema (Organization, WebSite, BlogPosting).
+- Staat Rank Math, Yoast, SEOPress of Slim SEO aan, dan doet dat onderdeel niets. Stel dan daar de deelbeelden in.
+- De home linkt nu naar alle plaats- en vakpagina's (interne links). Pagina's zonder eigen tekst of klusser blijven noindex.

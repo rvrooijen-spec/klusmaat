@@ -39,6 +39,8 @@ function klusmaat_foto_alt(string $naam): string
         'tuinwerk' => 'Handen knippen een haag met een heggenschaar',
         'elektra' => 'Een schroevendraaier bij een open stopcontact',
         'montage' => 'Handen zetten een houten kruk in elkaar',
+        'gereedschap' => 'Hamer, rolmaat, winkelhaak en werkhandschoenen op een houten blad',
+        'straat' => 'Bakstenen rijtjeshuizen met witte balkons en bloeiende hortensia\'s',
     ]);
     return (string) ($alt[$naam] ?? '');
 }
@@ -69,6 +71,42 @@ function klusmaat_foto(string $naam, array $o = []): string
         . '" sizes="' . esc_attr($o['sizes'] ?? '100vw') . '" width="' . $br . '" height="' . $ho . '" alt="' . esc_attr(klusmaat_foto_alt($naam)) . '"'
         . ($eerst ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . (isset($o['klasse']) ? ' class="' . esc_attr($o['klasse']) . '"' : '') . '>';
 }
+
+/** Foto die bij een blogartikel past: de eerste vakfoto van de soort klus, anders gereedschap. */
+function klusmaat_artikelfoto(int $id, string $sizes): string
+{
+    $termen = get_the_terms($id, 'klusmaat_klustype');
+    if (is_array($termen)) {
+        foreach ($termen as $t) {
+            $hoofd = $t->parent ? get_term($t->parent, 'klusmaat_klustype') : $t;
+            if ($hoofd instanceof WP_Term && ($img = klusmaat_foto($hoofd->slug, ['sizes' => $sizes])) !== '') {
+                return $img;
+            }
+        }
+    }
+    return klusmaat_foto('gereedschap', ['sizes' => $sizes]);
+}
+
+// Kopfoto boven elk blogartikel. Een eigen uitgelichte afbeelding gaat voor.
+add_filter('the_content', static function (string $inhoud): string {
+    if (!is_singular('klusmaat_artikel') || !in_the_loop() || !is_main_query()) {
+        return $inhoud;
+    }
+    $img = has_post_thumbnail()
+        ? get_the_post_thumbnail(null, 'large')
+        : klusmaat_artikelfoto((int) get_the_ID(), '(min-width: 900px) 860px, 100vw');
+    return $img !== '' ? '<figure class="km-artikelfoto">' . $img . '</figure>' . $inhoud : $inhoud;
+}, 25);
+
+// Miniatuur in het blogoverzicht als een artikel zelf geen uitgelichte afbeelding heeft.
+add_filter('klusmaat_artikel_beeld', static function (string $beeld, int $id): string {
+    if (has_post_thumbnail($id)) {
+        return $beeld;
+    }
+    // Een staptekening is geen kopfoto: die wordt in het overzicht afgesneden. Dan liever de vakfoto.
+    $img = klusmaat_artikelfoto($id, '(max-width: 640px) 100vw, 120px');
+    return $img !== '' ? '<span class="km-rij-beeld">' . preg_replace('/ alt="[^"]*"/', ' alt=""', $img) . '</span>' : $beeld;
+}, 10, 2);
 
 add_action('init', static function (): void {
     register_block_pattern_category('klusmaat', ['label' => 'Klusmaat']);

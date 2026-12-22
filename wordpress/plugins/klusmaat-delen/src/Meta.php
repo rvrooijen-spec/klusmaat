@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+namespace Klusmaat\Delen;
+
+/**
+ * Titel, beschrijving en voorbeeldkaartje (Open Graph) voor gedeelde links en zoekresultaten.
+ * Staat er een SEO-plugin aan, dan doet deze klasse niets: twee keer dezelfde tags is slechter dan één keer.
+ */
+final class Meta
+{
+    public static function haken(): void
+    {
+        if (self::seoPlugin()) {
+            return;
+        }
+        add_filter('pre_get_document_title', [self::class, 'titel'], 9);
+        add_action('wp_head', [self::class, 'kop'], 2);
+    }
+
+    private static function seoPlugin(): bool
+    {
+        return defined('RANK_MATH_VERSION') || defined('WPSEO_VERSION') || defined('SEOPRESS_VERSION') || defined('SLIM_SEO_DIR');
+    }
+
+    public static function titel(string $t): string
+    {
+        return is_front_page() ? 'Klusser in Roosendaal en Bergen op Zoom | Klusmaat' : $t;
+    }
+
+    /** @return array{url:string,tekst:string,beeld:string,soort:string}|null Null voor pagina's die niet gedeeld horen te worden. */
+    private static function pagina(): ?array
+    {
+        if (is_404() || is_search() || is_page(['werkbon', 'mijn-klus', 'mijn-klussen', 'inloggen'])) {
+            return null;
+        }
+        $p = ['url' => '', 'tekst' => '', 'beeld' => 'hero', 'soort' => 'website'];
+        $beroep = (string) get_query_var('km_lp');
+        if (is_front_page()) {
+            $p['url'] = home_url('/');
+            $p['tekst'] = 'Zet je klus op de werkbon. Goedgekeurde klussers uit Roosendaal, Bergen op Zoom en omgeving nemen contact op. Gratis voor jou.';
+        } elseif ($beroep !== '' && class_exists(\Klusmaat\Lokaal\Pagina::class)) {
+            $plaats = (string) get_query_var('km_pl');
+            $p['url'] = \Klusmaat\Lokaal\Pagina::url($beroep, $plaats !== '' ? $plaats : null);
+            $soort = \Klusmaat\Lokaal\Gegevens::soort($beroep);
+            $p['beeld'] = $soort ? sanitize_title($soort['naam']) : 'hero';
+        } elseif (is_singular('klusmaat_artikel')) {
+            $p['url'] = (string) get_permalink();
+            $p['tekst'] = wp_strip_all_tags(get_the_excerpt());
+            $p['soort'] = 'article';
+        } elseif (is_singular()) {
+            $p['url'] = (string) get_permalink();
+            if (is_page('klusser-worden')) {
+                $p['tekst'] = 'Klusser in de buurt van Roosendaal of Bergen op Zoom? Meld je aan en pak klussen op die bij je passen.';
+                $p['beeld'] = 'gereedschap';
+            } elseif ((int) get_option('klusmaat_blog_pagina', 0) === get_queried_object_id()) {
+                $p['tekst'] = 'Stappenplannen en tips van klussers. Doe het zelf als het kan, en vraag hulp als het moet.';
+            }
+        } else {
+            return null;
+        }
+        return $p;
+    }
+
+    public static function kop(): void
+    {
+        $p = self::pagina();
+        if ($p === null) {
+            return;
+        }
+        $titel = wp_strip_all_tags(wp_get_document_title());
+        $lokaal = (string) get_query_var('km_lp') !== ''; // die plugin schrijft zelf beschrijving, canonical en schema
+        if (!$lokaal && $p['tekst'] !== '') {
+            echo '<meta name="description" content="' . esc_attr($p['tekst']) . '">' . "\n";
+        }
+        if (!$lokaal && is_front_page() && !is_singular()) {
+            echo '<link rel="canonical" href="' . esc_url($p['url']) . '">' . "\n";
+        }
+        $og = ['og:type' => $p['soort'], 'og:locale' => 'nl_NL', 'og:site_name' => 'Klusmaat', 'og:title' => $titel, 'og:description' => $p['tekst'], 'og:url' => $p['url']];
+        $beeld = self::beeld($p['beeld']);
+        if ($beeld !== null) {
+            [$og['og:image'], $og['og:image:width'], $og['og:image:height']] = $beeld;
+        }
+        foreach ($og as $k => $v) {
+            if ((string) $v !== '') {
+                echo '<meta property="' . esc_attr($k) . '" content="' . esc_attr((string) $v) . '">' . "\n";
+            }
+        }
+        echo '<meta name="twitter:card" content="' . ($beeld !== null ? 'summary_large_image' : 'summary') . '">' . "\n";
+        self::schema($p, $beeld);
+    }
+
+    /** @return array{0:string,1:int,2:int}|null Eigen uitgelichte afbeelding, anders het deelbeeld (JPEG) uit het thema. */
+    private static function beeld(string $naam): ?array
+    {
+        if (is_singular('klusmaat_artikel') && ($id = get_post_thumbnail_id())) {
+            $b = wp_get_attachment_image_src((int) $id, 'large');
+            if ($b) {
+                return [(string) $b[0], (int) $b[1], (int) $b[2]];
+            }
+        }
+        foreach ([$naam, 'hero'] as $n) {
+            if (preg_match('/^[a-z0-9-]+$/', $n) && is_readable(get_theme_file_path("assets/deel/$n.jpg"))) {
+                return [get_theme_file_uri("assets/deel/$n.jpg"), 1200, 630];
+            }
+        }
+        return null;
+    }
+
+    private static function schema(array $p, ?array $beeld): void
+    {
+        $org = ['@type' => 'Organization', '@id' => home_url('/#organisatie'), 'name' => 'Klusmaat', 'url' => home_url('/')];
+        if (is_front_page()) {
+            $org['areaServed'] = array_map(static fn (string $n) => ['@type' => 'City', 'name' => $n], ['Roosendaal', 'Bergen op Zoom']);
+            $graaf = [$org, ['@type' => 'WebSite', 'name' => 'Klusmaat', 'url' => home_url('/'), 'inLanguage' => 'nl-NL', 'publisher' => ['@id' => $org['@id']]]];
+        } elseif ($p['soort'] === 'article') {
+            $a = ['@type' => 'BlogPosting', 'headline' => wp_strip_all_tags(get_the_title()), 'url' => $p['url'], 'datePublished' => get_the_date('c'), 'dateModified' => get_the_modified_date('c'), 'inLanguage' => 'nl-NL', 'author' => $org, 'publisher' => $org];
+            if ($beeld !== null) {
+                $a['image'] = $beeld[0];
+            }
+            $graaf = [$a];
+        } else {
+            return;
+        }
+        echo '<script type="application/ld+json">' . wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graaf], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>' . "\n";
+    }
+}

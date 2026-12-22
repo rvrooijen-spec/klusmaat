@@ -377,6 +377,7 @@ nummer()})();</script>';
                 if ($thumb) {
                     $beeld = '<span class="km-rij-beeld">' . wp_get_attachment_image((int) $thumb, 'medium', false, ['loading' => 'lazy', 'alt' => '']) . '</span>';
                 }
+                $beeld = (string) apply_filters('klusmaat_artikel_beeld', $beeld, $pid);
                 $meta = [self::SOORTEN[$g['soort']] === 'Tips' ? 'Tips' : 'Stappenplan'];
                 if ($g['soort'] === 'stappenplan') {
                     $meta[] = self::MOEILIJKHEID[$g['moeilijkheid']][0];

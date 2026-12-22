@@ -16,6 +16,13 @@ Archivo (variabel, koppen breedte 125 gewicht 850, tekst 17 tot 18 px) voor gedr
 ## Vorm
 Hoeken 0, links uitgelijnd, max breedte 1160 (formulier en vragen 860), zijmarge 24, geen kaartjes-raster, geen zachte schaduwen, geen gradienten, geen emoji. Foto's staan scherp en recht, zonder rand-effecten, filters of verlopen. Tekst op een foto staat nooit direct op het beeld maar op een Papier-strook.
 
+## Delen en afwisseling (1.2)
+
+- Deelknoppen zijn tekstknoppen met een rand, hoeken 0, minimaal 44 px hoog. WhatsApp is de gevulde knop. Geen merklogo's en geen scripts van derden.
+- Nooit een persoonlijke link delen: altijd een openbare pagina.
+- Plek: onder en boven een artikel, onder plaats- en vakpagina's, blog en klusser worden, op de home en na het versturen van een werkbon.
+- Home wisselt af: foto, lijst, papier, fotoband met Papier-strook. Seizoensblok wisselt vanzelf per kwartaal.
+
 ## Foto's
 - Wat: werk, handen, gereedschap, materiaal en huizen. Geen poserende mensen, geen gezichten, niets dat kan doorgaan voor een klusser van Klusmaat.
 - Herkomst: eigen foto's van echte klussen hebben voorkeur. Rechtenvrije stockfoto's (Unsplash, Pexels, Pixabay, met commerciële licentie) zijn toegestaan als startbeeld en worden vervangen zodra er eigen beeld is. Stock wordt nooit voorgesteld als klus in Roosendaal of Bergen op Zoom.
