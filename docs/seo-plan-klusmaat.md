@@ -73,3 +73,10 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Zolang er geen SEO-plugin aan staat, zet klusmaat-delen titel (home), beschrijving, Open Graph, deelbeeld en schema (Organization, WebSite, BlogPosting).
 - Staat Rank Math, Yoast, SEOPress of Slim SEO aan, dan doet dat onderdeel niets. Stel dan daar de deelbeelden in.
 - De home linkt nu naar alle plaats- en vakpagina's (interne links). Pagina's zonder eigen tekst of klusser blijven noindex.
+- Plaats- en vakpagina's van Roosendaal en Bergen op Zoom en de startpagina hebben een eigen deelplaatje met titel. Dorpen krijgen de vakfoto.
+
+## 11. Startteksten (klusmaat-lokaal 0.2.0)
+- 6 vakteksten, 2 plaatsteksten en 12 combinatieteksten voor Roosendaal en Bergen op Zoom staan klaar. Elk apart geschreven, 131 tot 147 woorden per combinatie.
+- Ze vullen alleen lege velden. Aanpassen: Klusmaat > Lokaal.
+- Geen prijzen, reactietijden of klusaantallen erin. Controleer de lokale details (wijknamen, beschermd stadsgezicht) voor livegang.
+- Pagina's blijven noindex tot er een goedgekeurde klusser is.

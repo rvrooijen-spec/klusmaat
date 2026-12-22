@@ -1,4 +1,4 @@
-# Klusmaat huisstijl, richting D "Werkbon" (versie 1.1, 22 december 2026)
+# Klusmaat huisstijl, richting D "Werkbon" (versie 1.3, 22 december 2026)
 
 Basis voor ALLES wat Klusmaat toont (pagina's, formulieren, klusserschermen, e-mails, beheer). Volledig huisstijlboek: Claude Docs, "Klusmaat huisstijlboek" (https://claude.ai/code/artifact/bfad6b5f-22aa-4822-b19a-5196ebcdef3a). Visueel voorbeeld: ontwerpcanvas https://claude.ai/artifact/1hwd4b9V9frJ4XLCPGL2ty (borden "D"). Bij verschil gaat het boek voor. Afwijken: eerst het boek aanpassen.
 
@@ -22,6 +22,13 @@ Hoeken 0, links uitgelijnd, max breedte 1160 (formulier en vragen 860), zijmarge
 - Nooit een persoonlijke link delen: altijd een openbare pagina.
 - Plek: onder en boven een artikel, onder plaats- en vakpagina's, blog en klusser worden, op de home en na het versturen van een werkbon.
 - Home wisselt af: foto, lijst, papier, fotoband met Papier-strook. Seizoensblok wisselt vanzelf per kwartaal.
+
+### Deelblad (1.3)
+- Grote deelblokken tonen een voorbeeld van het plaatje, een berichtveld in pen-letter en drie voorstellen. De bezoeker past het bericht zelf aan.
+- WhatsApp, X en e-mail nemen dat bericht over. Facebook en LinkedIn nemen alleen de link aan: het bericht wordt gekopieerd, met de melding om het te plakken.
+- "Meer" opent het deelmenu van de telefoon, met plaatje als de telefoon dat kan. Zo komt het ook bij Instagram en Messenger.
+- Deelplaatje: 1200×630, foto boven, Papier-strook met titel. Maken met themamap `tools/deelbeeld.py`. Onder 300 kB.
+- Elke gedeelde link krijgt `utm_source` en `utm_medium=delen`. De canonieke URL blijft schoon.
 
 ## Foto's
 - Wat: werk, handen, gereedschap, materiaal en huizen. Geen poserende mensen, geen gezichten, niets dat kan doorgaan voor een klusser van Klusmaat.

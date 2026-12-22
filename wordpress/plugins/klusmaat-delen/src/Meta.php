@@ -77,7 +77,7 @@ final class Meta
             echo '<link rel="canonical" href="' . esc_url($p['url']) . '">' . "\n";
         }
         $og = ['og:type' => $p['soort'], 'og:locale' => 'nl_NL', 'og:site_name' => 'Klusmaat', 'og:title' => $titel, 'og:description' => $p['tekst'], 'og:url' => $p['url']];
-        $beeld = self::beeld($p['beeld']);
+        $beeld = self::deelbeeld($p['url']) ?? self::beeld($p['beeld']);
         if ($beeld !== null) {
             [$og['og:image'], $og['og:image:width'], $og['og:image:height']] = $beeld;
         }
@@ -86,8 +86,31 @@ final class Meta
                 echo '<meta property="' . esc_attr($k) . '" content="' . esc_attr((string) $v) . '">' . "\n";
             }
         }
+        if ($beeld !== null) {
+            echo '<meta property="og:image:alt" content="' . esc_attr($titel) . '">' . "\n";
+        }
         echo '<meta name="twitter:card" content="' . ($beeld !== null ? 'summary_large_image' : 'summary') . '">' . "\n";
         self::schema($p, $beeld);
+    }
+
+    /**
+     * Plaatje met titel voor deze pagina (assets/deel/pagina/...). Pagina's zonder eigen plaatje krijgen de vakfoto.
+     * @return array{0:string,1:int,2:int}|null
+     */
+    public static function deelbeeld(string $url): ?array
+    {
+        $pad = trim(substr($url, strlen(home_url('/'))), '/');
+        $sleutel = $pad === '' ? 'home' : str_replace('/', '-', $pad);
+        if (str_starts_with($sleutel, 'blog-') && is_singular('klusmaat_artikel')) {
+            return self::beeld('hero'); // uitgelichte afbeelding gaat voor
+        }
+        $vak = ['schilder' => 'schilderwerk', 'loodgieter' => 'loodgieterswerk', 'tuinman' => 'tuinwerk', 'elektricien' => 'elektra', 'monteur' => 'montage'];
+        foreach (["pagina/$sleutel", $vak[explode('-', $sleutel)[0]] ?? 'hero'] as $n) {
+            if (preg_match('#^[a-z0-9/-]+$#', $n) && is_readable(get_theme_file_path("assets/deel/$n.jpg"))) {
+                return [get_theme_file_uri("assets/deel/$n.jpg"), 1200, 630];
+            }
+        }
+        return null;
     }
 
     /** @return array{0:string,1:int,2:int}|null Eigen uitgelichte afbeelding, anders het deelbeeld (JPEG) uit het thema. */

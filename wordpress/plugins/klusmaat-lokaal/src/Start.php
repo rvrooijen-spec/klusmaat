@@ -5,7 +5,7 @@ namespace Klusmaat\Lokaal;
 
 final class Start
 {
-    public const VERSIE = '0.1.0';
+    public const VERSIE = '0.2.0';
     private const OPTIE_VERSIE = 'klusmaat_lokaal_versie';
 
     public static function start(): void
@@ -38,6 +38,7 @@ final class Start
         if (!Pagina::sjabloonId()) {
             wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Lokaal', 'post_name' => Pagina::SJABLOON, 'post_content' => '']);
         }
+        Teksten::vulAan();
         flush_rewrite_rules(false);
         update_option(self::OPTIE_VERSIE, self::VERSIE, false);
     }

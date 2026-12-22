@@ -1,0 +1,43 @@
+"""Maakt de plaatjes met titel voor gedeelde links: foto boven, Papier-strook met titel onder.
+Gebruik (vanuit de themamap): python3 tools/deelbeeld.py"""
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+T = Path(__file__).resolve().parent.parent
+PAPIER, INKT, BALPEN = '#FCFCF9', '#161B26', '#2547B5'
+
+
+def letter(maat, gewicht, breedte):
+    f = ImageFont.truetype(str(T / 'assets/fonts/archivo-var.woff'), maat)
+    waarden = []
+    for a in f.get_variation_axes():
+        naam = a['name'].decode() if isinstance(a['name'], bytes) else a['name']
+        waarden.append(gewicht if 'eight' in naam else breedte)
+    f.set_variation_by_axes(waarden)
+    return f
+
+
+def maak(sleutel, titel, foto):
+    bron = sorted((T / 'assets/foto').glob(foto + '-*.webp'), key=lambda p: int(p.stem.rsplit('-', 1)[1]))[-1]
+    beeld = Image.new('RGB', (1200, 630), PAPIER)
+    beeld.paste(ImageOps.fit(Image.open(bron).convert('RGB'), (1200, 440), Image.LANCZOS, centering=(0.5, 0.6)), (0, 0))
+    d = ImageDraw.Draw(beeld)
+    d.line([(0, 440), (1200, 440)], fill=INKT, width=4)
+    maat = 72
+    while d.textlength(titel, font=letter(maat, 850, 125)) > 1104:
+        maat -= 2
+    d.text((48, 462), titel, font=letter(maat, 850, 125), fill=INKT)
+    d.text((48, 562), 'Klusmaat · Zet de klus op de werkbon', font=letter(36, 600, 100), fill=BALPEN)
+    doel = T / 'assets/deel/pagina' / (sleutel + '.jpg')
+    doel.parent.mkdir(parents=True, exist_ok=True)
+    beeld.save(doel, quality=82, progressive=True)
+
+
+maak('home', 'Zet de klus op papier.', 'hero')
+maak('blog', 'Zelf klussen: stappen en tips', 'gereedschap')
+maak('klusser-worden', 'Klusser worden in jouw buurt', 'gereedschap')
+for slug, naam, foto in (('klusser', 'Klusser', 'straat'), ('schilder', 'Schilder', 'schilderwerk'), ('loodgieter', 'Loodgieter', 'loodgieterswerk'),
+                         ('tuinman', 'Tuinman', 'tuinwerk'), ('elektricien', 'Elektricien', 'elektra'), ('monteur', 'Monteur', 'montage')):
+    maak(slug, naam + ' in Roosendaal en Bergen op Zoom', foto)
+    maak(slug + '-roosendaal', naam + ' in Roosendaal', foto)
+    maak(slug + '-bergen-op-zoom', naam + ' in Bergen op Zoom', foto)
