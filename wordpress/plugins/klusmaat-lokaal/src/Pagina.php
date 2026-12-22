@@ -195,6 +195,18 @@ final class Pagina
         return Kern::url('werkbon', array_filter(['klus' => $soort['slug'] ?? '', 'plaats' => $o['pl']['id'] ?? 0]));
     }
 
+    /** Foto van het vakgebied uit het thema. Zonder foto (of zonder thema-functie) blijft de pagina zonder beeld. */
+    private static function beeld(string $beroep): string
+    {
+        if (!function_exists('klusmaat_foto')) {
+            return '';
+        }
+        $soort = Gegevens::soort($beroep);
+        $naam = $soort ? sanitize_title($soort['naam']) : 'hero';
+        $img = klusmaat_foto($naam, ['sizes' => '(min-width: 900px) 860px, 100vw', 'eerst' => true]);
+        return $img !== '' ? '<figure class="kl-beeld">' . $img . '</figure>' : '';
+    }
+
     private static function alinea(string $tekst): string
     {
         $h = '';
@@ -219,6 +231,7 @@ final class Pagina
         $h .= $pl ? '<a href="' . esc_url(self::url($b)) . '">' . esc_html($naam) . '</a> &rsaquo; ' . esc_html($pl['naam']) : esc_html($naam);
         $h .= '</nav><h1>' . esc_html(self::kop1($o)) . '</h1>';
         $h .= '<p class="kl-lead">' . esc_html(Gegevens::BEROEPEN[$b][2]) . '</p>';
+        $h .= self::beeld($b);
 
         $eigen = $pl ? (string) ($opt['combo'][$b . '|' . $pl['slug']] ?? '') : (string) ($opt['beroep'][$b] ?? '');
         $h .= self::alinea($eigen);

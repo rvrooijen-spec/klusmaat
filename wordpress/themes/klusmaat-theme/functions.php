@@ -24,6 +24,52 @@ add_action('wp_enqueue_scripts', static function (): void {
     );
 });
 
+
+/*
+ * Foto's. Bestanden staan in assets/foto als <naam>-800.webp, -1600.webp en -2400.webp (maak ze met tools/foto.py).
+ * Ontbreekt een foto, dan geeft klusmaat_foto() niets terug en valt de pagina netjes terug op het ontwerp zonder beeld.
+ * Alt-teksten beschrijven wat er te zien is; pas ze aan als de foto anders is dan in de shotlijst.
+ */
+function klusmaat_foto_alt(string $naam): string
+{
+    $alt = apply_filters('klusmaat_foto_alt', [
+        'hero' => 'Handen rollen verf op een muur',
+        'schilderwerk' => 'Een kwast bij een kozijn tijdens schilderwerk',
+        'loodgieterswerk' => 'Een sleutel op een leiding onder een wasbak',
+        'tuinwerk' => 'Een heggenschaar bij een haag',
+        'elektra' => 'Een schroevendraaier bij een stopcontact',
+        'montage' => 'Een kast wordt in elkaar gezet',
+    ]);
+    return (string) ($alt[$naam] ?? '');
+}
+
+/** @param array{eerst?:bool,sizes?:string,klasse?:string} $o */
+function klusmaat_foto(string $naam, array $o = []): string
+{
+    if (!preg_match('/^[a-z0-9-]+$/', $naam)) {
+        return '';
+    }
+    $srcset = [];
+    $basis = null;
+    foreach ([800, 1600, 2400] as $w) {
+        $pad = get_theme_file_path("assets/foto/{$naam}-{$w}.webp");
+        if (is_readable($pad)) {
+            $srcset[] = esc_url(get_theme_file_uri("assets/foto/{$naam}-{$w}.webp")) . " {$w}w";
+            $basis = [$w, $pad];
+        }
+    }
+    if ($srcset === [] || $basis === null) {
+        return '';
+    }
+    $maat = @getimagesize($basis[1]);
+    $br = $maat ? (int) $maat[0] : $basis[0];
+    $ho = $maat ? (int) $maat[1] : (int) round($basis[0] * 0.66);
+    $eerst = !empty($o['eerst']);
+    return '<img src="' . esc_url(get_theme_file_uri("assets/foto/{$naam}-{$basis[0]}.webp")) . '" srcset="' . implode(', ', $srcset)
+        . '" sizes="' . esc_attr($o['sizes'] ?? '100vw') . '" width="' . $br . '" height="' . $ho . '" alt="' . esc_attr(klusmaat_foto_alt($naam)) . '"'
+        . ($eerst ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . (isset($o['klasse']) ? ' class="' . esc_attr($o['klasse']) . '"' : '') . '>';
+}
+
 add_action('init', static function (): void {
     register_block_pattern_category('klusmaat', ['label' => 'Klusmaat']);
 });
