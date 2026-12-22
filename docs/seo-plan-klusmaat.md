@@ -107,4 +107,4 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Gereedschap en materiaal in de artikelen linken naar een zoekpagina van Praxis. Dit is nog geen vaste productpagina.
 - Beheer: Klusmaat > Winkel. Per artikel een eigen zoekwoord of productlink. De winkel kan worden gewisseld, ook naar een eigen webshop.
 - Affiliate: Praxis heeft een programma via Awin (adverteerder 12222). Vul na toelating de affiliatelink in. Dan krijgen de links rel="sponsored" en staat er een advertentiemelding bij.
-- De opbouw van de zoeklink (praxis.nl/search?text=) kon niet worden getest. Controleer dit voor livegang.
+- De zoeklink (praxis.nl/search?text=) is door Co getest op 22-12-2026 en werkt.
