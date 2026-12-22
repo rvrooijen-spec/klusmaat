@@ -94,7 +94,7 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - 15 artikelen staan in plugins/klusmaat-blog/artikelen/. Ze worden eenmalig geplaatst. Aanpassingen en verwijderingen op de site blijven staan.
 - Onderwerpen gekozen op wat grote klussites en forums behandelen. Er zijn geen zoekvolumes gemeten.
 - Feitencontrole per artikel: docs/blog-controle.md. Niet alles is met een bron bevestigd.
-- Nog geen stapafbeeldingen. Eigen foto's per stap maken de artikelen sterker.
+- Tekeningen per stap: zie 14. Eigen foto's maken de artikelen nog sterker.
 
 ## 14. Tekeningen bij het blog (klusmaat-blog 0.3.0)
 - 69 bewegende SVG-tekeningen in plugins/klusmaat-blog/illustraties/: één per stap, en één per tipsartikel.
