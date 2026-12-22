@@ -17,35 +17,35 @@ def _():
     muurtje = muur(0, 0, 600, 350, ROZE) + ''.join(P(f'M{x} 0V350', s=WIT, w=10) for x in range(60, 600, 80))
     bloot = P('M180 350V180L340 350Z', f=BETON)
     flap = P('M180 180L340 350L330 190Z', f=WIT)
-    return muurtje + bloot + A(flap + pijl(345, 185, 440, 110), {'0%,100%': 'transform:translate(0,0)', '50%': 'transform:translate(26px,-30px)'}, 2.6) + vloer() + label(440, 260, 'schuin omhoog')
+    return muurtje + bloot + A(flap + hand(334, 196, -35) + pijl(345, 150, 440, 80), {'0%,100%': 'transform:translate(0,0)', '50%': 'transform:translate(26px,-30px)'}, 2.6) + vloer() + label(440, 260, 'schuin omhoog')
 
 @tekening(S, 'Maak het behang nat')
 def _():
     m = muur(0, 0, 600, 350, ROZE)
     gaatjes = ''.join(C(x, y, 4, INK, 'none', 0) for x in range(70, 330, 45) for y in range(60, 320, 45))
     nat = R(50, 40, 300, 300, WATER, 'none', 0, 0, 'opacity=".65"')
-    return m + groei(nat, 50, 40, 3.2, 'Y') + gaatjes + heen(G(390, 60, spons(0, 0)), 0, 220, 3.2) + vloer() + R(465, 270, 120, 80, WIT) + R(469, 300, 112, 46, WATER, 'none', 0) + label(525, 260, 'warm water', 18)
+    return m + groei(nat, 50, 40, 3.2, 'Y') + gaatjes + heen(G(390, 60, spons(0, 0) + hand(34, 30, 0, True)), 0, 180, 3.2) + vloer() + R(465, 270, 120, 80, WIT) + R(469, 300, 112, 46, WATER, 'none', 0) + label(525, 260, 'warm water', 18)
 
 @tekening(S, 'Gebruik zo nodig stoom')
 def _():
     stoom = ''.join(A(P(f'M{x} 120q-16 -18 0 -36t0 -36', s=POT, w=8), {'0%': 'transform:translateY(20px);opacity:0', '40%': 'opacity:1', '100%': 'transform:translateY(-22px);opacity:0'}, 1.8, uitstel=i*0.4) for i, x in enumerate((180, 250, 320)))
     plaat = R(140, 130, 220, 130, STAAL, INK, 5, 12) + R(225, 260, 50, 40, INK) + P('M250 300q0 60 120 60h80', w=10)
-    return muur(0, 0, 600, 350, ROZE) + heen(plaat + stoom, 40, -20, 4) + vloer() + R(440, 300, 110, 70, WIT, INK, 4, 10) + label(480, 70, 'kort!', 26)
+    return muur(0, 0, 600, 350, ROZE) + heen(plaat + stoom + hand(250, 286, 25), 40, -20, 4) + vloer() + R(440, 300, 110, 70, WIT, INK, 4, 10) + label(480, 70, 'kort!', 26)
 
 @tekening(S, 'Steek de resten los')
 def _():
     m = muur(0, 0, 600, 350, BETON) + P('M80 0H520V150L470 135L420 165L360 140L300 170L240 145L180 168L130 140L80 160Z', f=ROZE)
     krul = P('M250 170q40 -40 90 -10q30 25 -5 40', f=WIT, w=4)
-    steek = R(245, 185, 110, 14, STAAL) + P('M268 199L332 199L322 240H278Z', f=STAAL) + R(284, 240, 32, 110, HOUT, INK, 4, 8)
+    steek = R(245, 185, 110, 14, STAAL) + P('M268 199L332 199L322 240H278Z', f=STAAL) + R(284, 240, 32, 110, HOUT, INK, 4, 8) + hand(300, 300)
     return m + heen(krul + steek, 0, -70, 2.4) + wijs(pijl(440, 320, 440, 210), 0, -14) + vloer() + label(150, 300, 'mes bijna plat', 20)
 
 @tekening(S, 'Was de muur na')
 def _():
     m = muur() + groei(R(60, 40, 480, 280, WATER, 'none', 0, 0, 'opacity=".4"'), 60, 40, 4, 'Y')
-    return m + A(spons(90, 70), {'0%,100%': 'transform:translate(0,0)', '25%': 'transform:translate(330px,40px)', '50%': 'transform:translate(0,100px)', '75%': 'transform:translate(330px,170px)'}, 6) + vloer() + emmer(520, 300)
+    return m + A(spons(90, 70) + hand(154, 100), {'0%,100%': 'transform:translate(0,0)', '25%': 'transform:translate(330px,40px)', '50%': 'transform:translate(0,100px)', '75%': 'transform:translate(330px,170px)'}, 6) + vloer() + emmer(520, 300)
 
 S = 'buitenkraan-winterklaar-maken'
-def buitenmuur(): return R(0, 0, 150, 400, ROZE, 'none', 0) + ''.join(P(f'M0 {y}H150', s=WIT, w=4) for y in range(40, 400, 40)) + P('M150 0V400')
+def buitenmuur(): return R(0, 0, 150, 400, 'url(#baksteen)', 'none', 0) + P('M150 0V400')
 @tekening(S, 'Koppel de tuinslang los')
 def _():
     slang = P('M300 222q0 80 70 90t100 -40t80 30', s=PEN, w=24) + R(278, 196, 44, 34, INK, INK, 0, 6)
@@ -63,8 +63,8 @@ def _():
 @tekening(S, 'Tap de leiding af')
 def _():
     kr = stopkraan(230, 120, True, 'h', False)
-    dop = R(318, 134, 30, 30, HOUT)
-    return muur(0, 0, 600, 400) + kr + dop + draai(C(333, 178, 16, HOUT) + P('M322 178h22', w=4), 333, 178, -270, 2.6) + druppel(333, 196, 70) + druppel(333, 196, 70, .65) + emmer(333, 300) + label(470, 140, 'aftapdop', 20) + pijl(440, 160, 362, 172, INK, 4) + label(100, 60, 'binnen', 20, WIT)
+    dop = R(318, 134, 30, 30, MESSING)
+    return muur(0, 0, 600, 400) + kr + dop + draai(C(333, 178, 16, MESSING) + P('M322 178h22', w=4), 333, 178, -270, 2.6) + druppel(333, 196, 70) + druppel(333, 196, 70, .65) + emmer(333, 300) + label(470, 140, 'aftapdop', 20) + pijl(440, 160, 362, 172, INK, 4) + label(100, 60, 'binnen', 20, WIT)
 
 @tekening(S, 'Laat buiten open')
 def _():
@@ -91,12 +91,12 @@ def _():
 @tekening(S, 'Maak de sifon schoon')
 def _():
     bakje = R(262, 150, 76, 96, GEEL) + R(250, 140, 100, 18, STAAL) + C(285, 200, 7, INK, 'none', 0) + C(310, 225, 9, INK, 'none', 0)
-    borstel = G(440, 150, R(-8, 0, 16, 130, PEN, INK, 3, 6) + R(-30, -10, 22, 56, WIT), 20)
+    borstel = G(440, 150, R(-8, 0, 16, 130, PEN, INK, 3, 6) + R(-30, -10, 22, 56, WIT) + hand(0, 92), 20)
     return doorsnede() + A(bakje, {'0%,15%': 'transform:translate(0,0)', '60%,100%': 'transform:translate(0,-110px)'}, 3) + heen(borstel, -40, 40, .9) + wijs(pijl(210, 190, 210, 80), 0, -10) + label(110, 60, 'eruit halen', 20)
 
 @tekening(S, 'Gebruik de plopper')
 def _():
-    plop = P('M235 150q0 -80 65 -80t65 80z', f=ROOD) + R(288, -20, 24, 92, HOUT)
+    plop = P('M235 150q0 -80 65 -80t65 80z', f=ROOD) + R(288, -20, 24, 92, HOUT) + hand(300, 34)
     w = R(0, 112, 600, 38, WATER, 'none', 0, 0, 'opacity=".6"')
     return doorsnede() + w + A(plop, {'0%,100%': 'transform:translateY(0) scaleY(1)', '50%': 'transform:translateY(0) scaleY(.82)'}, .9, (300, 150)) + wijs(pijl(430, 30, 430, 110), 0, 14, .9) + wijs(pijl(470, 110, 470, 30), 0, -14, .9) + label(110, 70, 'laagje water', 20)
 
@@ -105,12 +105,12 @@ def _():
     d = 'M300 20V250Q300 310 360 310H430'
     veer = P(d, s=INK, w=14, extra='stroke-dasharray="6 7"')
     prop = C(452, 310, 24, POT) + P('M430 295l50 30M434 325l40 -30', w=3)
-    kruk = draai(P('M300 40h44v-20') + C(344, 16, 9, HOUT), 300, 40, 360, 1.6)
+    kruk = draai(P('M300 40h44v-20') + C(344, 16, 9, MESSING), 300, 40, 360, 1.6) + hand(372, 26, -10, False, .8)
     return doorsnede() + prop + veer + kruk + wijs(pijl(230, 40, 230, 130), 0, 14) + label(120, 80, 'rustig draaien', 20)
 
 @tekening(S, 'Spoel door en monteer')
 def _():
-    kan = G(130, 70, R(-55, -45, 100, 100, WIT, INK, 4, 10) + P('M45 -30L95 -12L45 8Z', f=WIT) + P('M-55 -20q-40 25 0 55'), 14)
+    kan = G(130, 70, R(-55, -45, 100, 100, WIT, INK, 4, 10) + P('M45 -30L95 -12L45 8Z', f=WIT) + P('M-55 -20q-40 25 0 55') + hand(-78, 6, 20, True, .9), 14)
     straal = P('M232 70q68 0 68 80', s=WATER, w=16, extra='stroke-dasharray="20 8"')
     vloei = A(straal, {'to': 'stroke-dashoffset:-56'}, .8, soort='linear') if False else A(straal, {'0%,100%': 'opacity:1', '50%': 'opacity:.55'}, .5)
     rooster = R(250, 30, 100, 16, STAAL)
@@ -141,24 +141,24 @@ def _():
 
 @tekening(S, 'Haal de knop of hendel los')
 def _():
-    basis = R(230, 250, 140, 130, STAAL, INK, 4, 8) + R(282, 222, 36, 30, HOUT)
+    basis = R(230, 250, 140, 130, STAAL, INK, 4, 8) + R(282, 222, 36, 30, MESSING)
     knopv = R(215, 160, 170, 80, STAAL, INK, 4, 18) + R(280, 150, 40, 14, INK)
     kapje = C(300, 130, 22, ROOD)
-    return muur(0, 0, 600, 400) + basis + A(knopv, {'0%,45%': 'transform:translateY(0)', '80%,100%': 'transform:translateY(-44px)'}, 3.6) + A(kapje, {'0%,5%': 'transform:translate(0,0)', '30%,100%': 'transform:translate(-190px,-40px)'}, 3.6) + schroevendraaier(372, 108, 38, .8) + label(110, 130, '1. kapje', 20) + label(490, 110, '2. schroef', 20) + label(490, 220, '3. knop', 20) + wijs(pijl(420, 260, 420, 190), 0, -10)
+    return muur(0, 0, 600, 400) + basis + A(knopv, {'0%,45%': 'transform:translateY(0)', '80%,100%': 'transform:translateY(-44px)'}, 3.6) + A(kapje, {'0%,5%': 'transform:translate(0,0)', '30%,100%': 'transform:translate(-190px,-40px)'}, 3.6) + schroevendraaier(368, 138, 46, .7) + label(110, 130, '1. kapje', 20) + label(505, 50, '2. schroef', 20) + label(490, 220, '3. knop', 20) + wijs(pijl(420, 260, 420, 190), 0, -10)
 
 @tekening(S, 'Verwijder het binnenwerk')
 def _():
     basis = R(235, 260, 130, 130, STAAL, INK, 4, 8)
-    patroon = R(268, 150, 64, 112, HOUT) + R(284, 110, 32, 44, HOUT)
+    patroon = R(268, 150, 64, 112, MESSING) + R(284, 110, 32, 44, MESSING)
     ring = R(246, 232, 108, 34, STAAL, INK, 4, 4) + doek(240, 226, 120, 22)
     sl = G(300, 244, sleutel(0, 0, 90, 1.15))
     return muur(0, 0, 600, 400) + basis + patroon + A(sl, {'0%,100%': 'transform:translateY(0)'}, 3) + ring + wijs(boog(300, 150, 110, 150, 30, PEN), 0, 6) + label(130, 80, 'linksom los', 22) + label(470, 330, 'doek ertussen', 20)
 
 @tekening(S, 'Vervang het onderdeel')
 def _():
-    def patroon(x, k, ring): return R(x-34, 130, 68, 150, HOUT) + R(x-16, 80, 32, 54, HOUT) + R(x-42, 238, 84, 14, ring, INK, 3, 7) + R(x-42, 268, 84, 14, ring, INK, 3, 7)
-    oud = patroon(150, HOUT, POT) + P('M118 240l16 12M165 268l-10 14', s=ROOD, w=5)
-    nieuw = patroon(430, HOUT, INK)
+    def patroon(x, k, ring): return R(x-34, 130, 68, 150, MESSING) + R(x-16, 80, 32, 54, MESSING) + R(x-42, 238, 84, 14, ring, INK, 3, 7) + R(x-42, 268, 84, 14, ring, INK, 3, 7)
+    oud = patroon(150, MESSING, POT) + P('M118 240l16 12M165 268l-10 14', s=ROOD, w=5)
+    nieuw = patroon(430, MESSING, INK)
     return muur(0, 0, 600, 400) + oud + heen(nieuw, -20, 0, 2) + label(150, 330, 'oud', 24, WIT) + label(430, 330, 'nieuw', 24) + knipper(T(290, 210, '=', 70, PEN), 1.6, 0, .3) + label(300, 56, 'zelfde maat en vorm', 22)
 
 @tekening(S, 'Test op lekken')
@@ -187,7 +187,7 @@ def _():
     m = muur() + raam(330, 80, 190, 170)
     t = groei(tape(312, 62, 226, 18), 312, 71, 3.2) + tape(312, 80, 18, 188) + tape(520, 80, 18, 188) + tape(312, 250, 226, 18)
     grond = groei(R(60, 90, 130, 220, WIT, 'none', 0, 0, 'opacity=".9"'), 60, 90, 3.2, 'Y')
-    return m + t + grond + heen(G(125, 100, roller(0, 0, WIT, 110), 0, .8), 0, 150, 3.2) + vloer() + tape(0, 334, 600, 16) + label(125, 50, 'voorstrijk', 20) + label(430, 44, 'tape', 20)
+    return m + t + grond + vloer() + tape(0, 334, 600, 16) + heen(G(125, 100, roller(0, 0, WIT, 110), 0, .8), 0, 150, 3.2) + label(125, 50, 'voorstrijk', 20) + label(430, 44, 'tape', 20)
 
 @tekening(S, 'Schilder het plafond')
 def _():
@@ -195,13 +195,13 @@ def _():
     baan = groei(R(120, 20, 300, 46, ROZE, 'none', 0), 120, 40, 3.4)
     rl = R(100, 90, 44, 110, PEN, INK, 4, 18)
     steel = P('M122 200v30l150 160', w=14)
-    return muur() + plafond + baan + raam(20, 140, 90, 140) + A(G(0, 0, R(140, 62, 110, 40, ROZE, INK, 4, 16) + P('M195 102v30h60l90 250', w=12)), {'0%': 'transform:translateX(0)', '65%,100%': 'transform:translateX(230px)'}, 3.4) + wijs(pijl(140, 250, 260, 250)) + vloer() + label(120, 320, 'begin bij het raam', 20)
+    return muur() + plafond + baan + raam(20, 140, 90, 140) + A(G(0, 0, R(140, 62, 110, 40, ROZE, INK, 4, 16) + P('M195 102v30h60l90 250', w=12) + hand(292, 232)), {'0%': 'transform:translateX(0)', '65%,100%': 'transform:translateX(230px)'}, 3.4) + wijs(pijl(140, 250, 260, 250)) + vloer() + label(120, 320, 'begin bij het raam', 20)
 
 @tekening(S, 'Schilder de muren')
 def _():
     m = muur() + P('M110 0V350') + R(114, 0, 22, 350, PEN, 'none', 0)
     vlak = groei(R(136, 0, 280, 350, PEN, 'none', 0), 136, 0, 3.6)
-    return m + vlak + A(G(170, 60, roller(0, 0, WIT, 100)), {'0%': 'transform:translate(0,0)', '16%': 'transform:translate(0,170px)', '33%': 'transform:translate(100px,0)', '50%': 'transform:translate(100px,170px)', '66%,100%': 'transform:translate(220px,0)'}, 3.6) + vloer() + label(525, 80, '1. hoek', 20) + label(525, 130, '2. rollen', 20) + pijl(470, 62, 148, 40, INK, 4)
+    return m + vlak + vloer() + A(G(170, 60, roller(0, 0, WIT, 100)), {'0%': 'transform:translate(0,0)', '16%': 'transform:translate(0,170px)', '33%': 'transform:translate(100px,0)', '50%': 'transform:translate(100px,170px)', '66%,100%': 'transform:translate(220px,0)'}, 3.6) + label(525, 80, '1. hoek', 20) + label(525, 130, '2. rollen', 20) + pijl(470, 62, 148, 40, INK, 4)
 
 @tekening(S, 'Lak het houtwerk')
 def _():
@@ -217,7 +217,7 @@ def muur_doorsnede(): return R(330, 0, 270, 400, BETON, 'none', 0) + P('M330 0V4
 def _():
     plug = R(330, 185, 90, 34, ROOD) + P('M340 202h70', w=3, s=WIT)
     schroef = R(250, 195, 140, 14, STAAL) + R(238, 184, 14, 36, STAAL)
-    tang = P('M70 140L255 196M70 264L255 208', w=20, s=INK) + P('M70 140L130 158M70 264L130 246', w=20, s=ROOD)
+    tang = P('M70 140L255 196M70 264L255 208', w=20, s=INK) + P('M70 140L130 158M70 264L130 246', w=20, s=ROOD) + hand(150, 236, 0, True)
     return muur_doorsnede() + R(330, 183, 92, 38, WIT) + A(plug + schroef + tang, {'0%,15%': 'transform:translateX(0)', '60%,100%': 'transform:translateX(-70px)'}, 3) + wijs(pijl(200, 80, 100, 80), -12, 0) + label(470, 60, 'muur (zijkant)', 18, WIT)
 
 @tekening(S, 'Maak het gat schoon')
@@ -252,7 +252,7 @@ def _():
 def _():
     m = muur(0, 0, 600, 350, ROZE) + C(300, 200, 48, WIT, 'none', 0)
     verf = groei(R(225, 40, 150, 290, ROZE, 'none', 0), 225, 40, 3.2, 'Y')
-    return m + C(300, 200, 48, BETON, 'none', 0) + verf + heen(G(300, 60, roller(0, 0, ROZE, 130)), 0, 180, 3.2) + vloer() + label(100, 80, '1. voorstrijk', 20) + label(100, 130, '2. muurverf', 20)
+    return m + C(300, 200, 48, BETON, 'none', 0) + verf + vloer() + heen(G(300, 60, roller(0, 0, ROZE, 130)), 0, 180, 3.2) + label(100, 80, '1. voorstrijk', 20) + label(100, 130, '2. muurverf', 20)
 
 S = 'keukenkastdeur-afstellen'
 def scharnier(actief):
@@ -310,13 +310,13 @@ def naad(kit=None, tapes=False, water=False):
 def _():
     m = muur(0, 0, 600, 250, WIT) + ''.join(P(f'M{x} 0V250', s=STAAL, w=4) for x in (150, 300, 450)) + R(0, 270, 600, 130, WIT) + P('M0 270H600')
     oud = R(0, 250, 600, 20, POT)
-    snij = G(0, 0, P('M110 248l34 -6l-8 -26z', f=STAAL) + P('M136 222l90 -100', w=26, s=ROOD))
+    snij = G(0, 0, P('M110 248l34 -6l-8 -26z', f=STAAL) + P('M136 222l90 -100', w=26, s=ROOD) + hand(196, 158, -20))
     los = groei(R(0, 251, 600, 18, WIT, 'none', 0), 0, 260, 3.4)
     return m + oud + los + A(snij, {'0%': 'transform:translateX(-110px)', '100%': 'transform:translateX(470px)'}, 3.4, soort='linear') + label(400, 90, 'langs beide kanten', 22) + label(400, 340, 'bad niet krassen', 20, WIT)
 
 @tekening(S, 'Maak schoon en droog')
 def _():
-    d = heen(G(216, 250, doek(0, 0, 90, 34)), 14, -14, 1)
+    d = heen(G(216, 250, doek(0, 0, 90, 34) + hand(92, 14, -20)), 14, -14, 1)
     fles = R(410, 90, 80, 130, PEN, INK, 4, 12) + R(428, 60, 44, 32, STAAL) + T(450, 165, 'ontvet', 20, WIT)
     damp = ''.join(A(P(f'M{x} 250q-12 -16 0 -32', s=WATER, w=6), {'0%': 'transform:translateY(10px);opacity:0', '40%': 'opacity:1', '100%': 'transform:translateY(-30px);opacity:0'}, 2, uitstel=i*.6) for i, x in enumerate((300, 340, 380)))
     return naad() + d + damp + fles + label(360, 360, 'helemaal droog', 22)
@@ -329,13 +329,13 @@ def _():
 def _():
     m = muur(0, 0, 600, 250, WIT) + R(0, 270, 600, 130, WIT) + R(0, 250, 600, 20, POT) + tape(0, 232, 600, 18) + tape(0, 270, 600, 18)
     rups = groei(R(0, 252, 520, 16, WIT, INK, 3, 8), 0, 260, 3.6)
-    pistool = G(0, 0, P('M70 254L104 222L190 128L214 150L124 244Z', f=WIT) + P('M190 128L290 20L320 48L214 150Z', f=PEN) + P('M262 90l60 50', w=16))
+    pistool = G(0, 0, P('M70 254L104 222L190 128L214 150L124 244Z', f=WIT) + P('M190 128L290 20L320 48L214 150Z', f=PEN) + P('M262 90l60 50', w=16) + hand(250, 96, -30))
     return m + rups + A(pistool, {'0%': 'transform:translateX(-70px)', '100%': 'transform:translateX(450px)'}, 3.6, soort='linear') + label(150, 60, 'één rustige beweging', 20) + label(440, 350, 'tuit schuin afsnijden', 18, WIT)
 
 @tekening(S, 'Strijk af')
 def _():
     m = muur(0, 0, 600, 250, WIT) + R(0, 270, 600, 130, WIT) + R(0, 250, 600, 20, WIT) + tape(0, 232, 600, 18) + tape(0, 270, 600, 18)
-    strijk = P('M180 256l50 -26l80 -76l26 28l-82 74l-22 46z', f=ROZE)
+    strijk = P('M180 256l50 -26l80 -76l26 28l-82 74l-22 46z', f=ROZE) + hand(292, 178, -25)
     lint = P('M600 241q-60 -10 -90 -80t-80 -90', s=GEEL, w=16)
     return m + A(strijk, {'0%': 'transform:translateX(-200px)', '100%': 'transform:translateX(230px)'}, 3, soort='linear') + verschijn(lint, 3, .8) + label(120, 100, '1. strijken', 22) + label(470, 340, '2. tape direct weg', 22)
 
@@ -349,7 +349,7 @@ S = 'planken-ophangen'
 @tekening(S, 'Controleer op leidingen')
 def _():
     zone = R(130, 0, 100, 350, ROZE, 'none', 0) + R(0, 210, 600, 70, ROZE, 'none', 0)
-    zoeker = R(300, 60, 80, 120, PEN, INK, 4, 14) + R(312, 74, 56, 36, WIT) + knipper(C(340, 140, 12, ROOD), .6)
+    zoeker = R(300, 60, 80, 120, PEN, INK, 4, 14) + R(312, 74, 56, 36, WIT) + knipper(C(340, 140, 12, ROOD), .6) + hand(358, 160)
     return muur() + zone + stopcontact(180, 245) + heen(zoeker, 120, 0, 3) + label(180, 40, 'niet boren', 20, WIT) + label(470, 250, 'niet boren', 20, WIT) + kruis(180, 130, 24) + vloer()
 
 @tekening(S, 'Kies de plug')
@@ -372,13 +372,13 @@ def drager(x, y): return P(f'M{x} {y}h22v100h-22z', f=INK) + P(f'M{x+22} {y}h30l
 def _():
     d1 = drager(120, 160); d2 = drager(430, 160)
     stip = lambda x, y: C(x, y, 6, PEN, 'none', 0)
-    potlood = G(131, 180, P('M0 0l14 -22l70 -90l22 17l-70 90z', f=GEEL) + P('M0 0l6 -16l8 6z', f=INK))
+    potlood = G(131, 180, P('M0 0l14 -22l70 -90l22 17l-70 90z', f=GEEL) + P('M0 0l6 -16l8 6z', f=INK) + hand(70, -80, -20, False, .9))
     return plankmuur() + d1 + G(0, 0, P('M430 160h22v100h-22z', f='none', extra='stroke-dasharray="8 8"')) + stip(131, 180) + stip(131, 240) + verschijn(stip(441, 180) + stip(441, 240), 3.2) + waterpas(131, 122, 320) + heen(potlood, 0, 60, 2.4) + label(300, 60, 'tweede gat met waterpas', 22)
 
 @tekening(S, 'Boor de gaten')
 def _():
     m = muur_doorsnede()
-    boorm = R(60, 150, 140, 80, PEN, INK, 4, 16) + P('M90 230h50l-12 110h-50z', f=POT) + R(200, 168, 40, 44, INK) + A(R(240, 183, 100, 14, STAAL) + P('M250 183l10 14M272 183l10 14M294 183l10 14M316 183l10 14', w=3), {'0%,100%': 'opacity:1', '50%': 'opacity:.6'}, .15)
+    boorm = R(60, 150, 140, 80, PEN, INK, 4, 16) + P('M90 230h50l-12 110h-50z', f=POT) + hand(108, 282, 8, True) + R(200, 168, 40, 44, INK) + A(R(240, 183, 100, 14, STAAL) + P('M250 183l10 14M272 183l10 14M294 183l10 14M316 183l10 14', w=3), {'0%,100%': 'opacity:1', '50%': 'opacity:.6'}, .15)
     stof = ''.join(korrel(316 - i*8, 205, 110, i*.35) for i in range(3))
     bril = P('M70 70q40 -20 80 0v30q-40 20 -80 0zM180 70q40 -20 80 0v30q-40 20 -80 0zM150 80h30', f=WATER, w=5)
     return m + A(boorm + stof, {'0%,10%': 'transform:translateX(-20px)', '70%,85%': 'transform:translateX(80px)', '100%': 'transform:translateX(-20px)'}, 3) + bril + label(470, 70, 'recht boren', 22) + P('M330 190H430', s=PEN, w=3, extra='stroke-dasharray="8 8"') + label(470, 290, 'iets dieper', 18, WIT) + label(470, 322, 'dan de plug', 18, WIT)
@@ -388,7 +388,7 @@ def _():
     plug = R(330, 175, 100, 30, ROOD) + R(330, 275, 100, 30, ROOD)
     dr = R(304, 140, 26, 200, INK) + P('M304 140H170L304 260', f=STAAL)
     sch = lambda y: A(R(286, y-8, 110, 16, STAAL) + P(f'M300 {y-8}l8 16M325 {y-8}l8 16M350 {y-8}l8 16', w=3) + R(270, y-16, 16, 32, STAAL), {'0%,15%': 'transform:translateX(-50px)', '70%,100%': 'transform:translateX(34px)'}, 3)
-    return muur_doorsnede() + plug + dr + sch(190) + sch(290) + A(schroevendraaier(240, 190, 90, .9), {'0%,15%': 'transform:translateX(-20px)', '70%,100%': 'transform:translateX(64px)'}, 3) + label(470, 100, 'stevig,', 22) + label(470, 136, 'niet doldraaien', 22)
+    return muur_doorsnede() + plug + dr + sch(190) + sch(290) + A(G(268, 190, schroevendraaier(0, 0, -90, .9)), {'0%,15%': 'transform:translateX(-50px)', '70%,100%': 'transform:translateX(34px)'}, 3) + label(470, 100, 'stevig,', 22) + label(470, 136, 'niet doldraaien', 22)
 
 @tekening(S, 'Leg de plank')
 def _():
@@ -398,7 +398,7 @@ def _():
     return plankmuur() + dr + A(plank, {'0%,10%': 'transform:translateY(-110px)', '45%,100%': 'transform:translateY(0)'}, 3.4) + label(300, 60, 'recht? dan vastschroeven', 22) + verschijn(vink(530, 130), 3.4, .5)
 
 S = 'radiator-ontluchten'
-def ventiel(x=496, y=128): return R(x-6, y-16, 26, 32, STAAL) + C(x+34, y, 16, HOUT) + R(x+28, y-6, 12, 12, INK, INK, 0)
+def ventiel(x=496, y=128): return R(x-6, y-16, 26, 32, STAAL) + C(x+34, y, 16, MESSING) + R(x+28, y-6, 12, 12, INK, INK, 0)
 def sleutelvent(x, y): return R(x-7, y-7, 14, 14, STAAL, INK, 3) + R(x+4, y-30, 18, 60, ROOD, INK, 4, 6)
 @tekening(S, 'Zet de verwarming uit')
 def _():
@@ -411,17 +411,17 @@ def _():
     return vloer() + radiator(60, 110, 430, 220) + ventiel(490, 130) + knipper(C(524, 130, 38, 'none', ROOD, 7), 1.2) + emmer(540, 215, False) + doek(500, 290, 80, 30) + label(420, 60, 'bovenaan, zijkant', 22) + pijl(470, 72, 510, 98, INK, 4)
 
 def groot_ventiel():
-    return (''.join(R(20 + i*60, 130, 46, 300, WIT, INK, 4, 16) for i in range(4)) + R(250, 150, 60, 70, STAAL) + R(310, 165, 40, 40, HOUT))
+    return (''.join(R(20 + i*60, 130, 46, 300, WIT, INK, 4, 16) for i in range(4)) + R(250, 150, 60, 70, STAAL) + R(310, 165, 40, 40, MESSING))
 @tekening(S, 'Draai voorzichtig open')
 def _():
-    sl = R(350, 176, 24, 18, STAAL) + draai(R(372, 135, 26, 100, ROOD, INK, 4, 10), 385, 185, -130, 2.6)
+    sl = R(350, 176, 24, 18, STAAL) + draai(R(372, 135, 26, 100, ROOD, INK, 4, 10), 385, 185, -130, 2.6) + hand(418, 190, 0, False, .9)
     lucht = ''.join(A(P(f'M340 {y}h-4', s=PEN, w=1), {'0%': 'opacity:0'}, 1) for y in (0,))
     sis = ''.join(A(P(f'M{352} {y}q14 -6 26 0t26 0', s=PEN, w=5), {'0%': 'transform:translate(0,0);opacity:0', '40%': 'opacity:1', '100%': 'transform:translate(40px,30px);opacity:0'}, 1.2, uitstel=i*.4) for i, y in enumerate((232, 244, 256)))
     return groot_ventiel() + sl + boog(385, 185, 88, -20, -110) + sis + emmer(360, 310, False) + label(400, 56, 'linksom, kwart à halve slag', 20) + label(510, 260, 'pssst', 22, WIT)
 
 @tekening(S, 'Sluit zodra er water komt')
 def _():
-    sl = R(350, 176, 24, 18, STAAL) + draai(R(372, 135, 26, 100, ROOD, INK, 4, 10), 385, 185, 130, 2.6)
+    sl = R(350, 176, 24, 18, STAAL) + draai(R(372, 135, 26, 100, ROOD, INK, 4, 10), 385, 185, 130, 2.6) + hand(418, 190, 0, False, .9)
     water = druppel(345, 210, 100) + druppel(345, 210, 100, .45) + druppel(345, 210, 100, .9)
     return groot_ventiel() + sl + boog(385, 185, 88, -110, -20) + water + emmer(350, 310) + label(420, 56, 'water? rechtsom dicht', 22)
 
@@ -449,7 +449,7 @@ def kozijndoorsnede(strip=True, dicht=None):
 @tekening(S, 'Zoek de tocht')
 def _():
     w = raam(90, 60, 250, 260)
-    stok = P('M470 330L405 205', s=HOUT, w=8) + C(405, 205, 8, ROOD)
+    stok = P('M470 330L405 205', s=HOUT, w=8) + C(405, 205, 8, ROOD) + hand(456, 304, -5)
     rook = A(P('M405 196q-20 -20 -40 -18t-44 -20t-40 0', s=POT, w=6), {'0%,100%': 'transform:translate(0,0);opacity:.9', '50%': 'transform:translate(-14px,-8px);opacity:.45'}, 1.6)
     gord = P('M560 30q-30 90 0 180t0 140h40V30z', f=PEN)
     return muur() + w + rook + stok + wijs(pijl(280, 190, 370, 190, ROOD), 10) + gord + label(470, 70, 'rook beweegt?', 20) + vloer() + label(470, 380, 'niet bij gordijn', 18, WIT)
@@ -466,7 +466,7 @@ def _():
 def _():
     k, r = kozijndoorsnede(False)
     rest = P('M228 248h20M262 248h14', s=POT, w=8)
-    d = heen(G(214, 206, doek(0, 0, 80, 36)), 24, 0, .9)
+    d = heen(G(214, 206, doek(0, 0, 80, 36) + hand(84, 14, -20)), 24, 0, .9)
     oud = P('M300 190q60 -60 110 -30t80 -40', s=INK, w=12)
     return k + rest + d + heen(oud, 14, -14, 2) + label(450, 80, 'oude strip weg', 22) + label(450, 250, 'ontvetten', 22) + label(450, 300, 'droog laten', 22, WIT)
 
@@ -497,7 +497,7 @@ def _():
 def _():
     g = bak(160)
     loop = R(365, 170, 16, 170, WATER, 'none', 0) + druppel(373, 190, 130) + druppel(373, 190, 130, .65)
-    return muur(0, 0, 600, 400) + g + loop + P('M140 170H356', s=ROOD, w=4, extra='stroke-dasharray="10 8"') + A(R(136, 160, 328, 14, WATER, 'none', 0), {'0%,100%': 'transform:translateY(0)', '50%': 'transform:translateY(-3px)'}, .8) + label(250, 60, 'water over de rand:', 22) + label(250, 130, 'vlotter', 22, WIT) + label(520, 250, 'overloop', 18) + pijl(490, 225, 392, 190, INK, 4)
+    return muur(0, 0, 600, 400) + g + loop + A(R(136, 160, 328, 14, WATER, 'none', 0), {'0%,100%': 'transform:translateY(0)', '50%': 'transform:translateY(-3px)'}, .8) + P('M140 170H356', s=ROOD, w=5, extra='stroke-dasharray="10 8"') + label(250, 60, 'water over de rand:', 22) + label(250, 130, 'vlotter', 22, WIT) + label(520, 250, 'overloop', 18) + pijl(490, 225, 392, 190, INK, 4)
 
 @tekening(S, 'Stel de vlotter af')
 def _():
@@ -519,14 +519,14 @@ def _():
     zit = R(120, 340, 360, 40, WIT) + R(236, 326, 128, 18, INK, INK, 0, 9) + R(262, 340, 76, 40, POT)
     mech = R(268, 90, 64, 150, STAAL, INK, 4, 10) + R(246, 236, 108, 34, STAAL, INK, 4, 6) + R(240, 266, 120, 14, ROOD, INK, 3, 7)
     kalk = C(228, 334, 7, GEEL) + C(374, 334, 8, GEEL) + C(388, 326, 5, GEEL)
-    borstel = G(420, 292, R(0, -8, 100, 16, PEN, INK, 3, 6) + R(-40, -10, 42, 30, WIT) + P('M-34 20v10M-22 20v10M-10 20v10', w=3))
+    borstel = G(420, 292, R(0, -8, 100, 16, PEN, INK, 3, 6) + R(-40, -10, 42, 30, WIT) + P('M-34 20v10M-22 20v10M-10 20v10', w=3) + hand(98, 0, -10, False, .9))
     return muur(0, 0, 600, 400) + zit + kalk + A(mech, {'0%,10%': 'transform:translateY(46px)', '45%,100%': 'transform:translateY(0)'}, 3.6) + heen(borstel, -26, 6, .8) + boog(300, 110, 90, -160, -90) + label(130, 60, 'kwartslag los', 22) + label(470, 100, 'eerst water dicht', 20)
 
 def _():
     zit = P('M150 330H250V352H350V330H450', w=6) + R(232, 314, 136, 18, INK, INK, 0, 9)
     mech = R(268, 90, 64, 190, STAAL, INK, 4, 10) + R(246, 276, 108, 34, STAAL, INK, 4, 6) + R(240, 306, 120, 14, ROOD, INK, 3, 7)
     kalk = C(250, 334, 6, GEEL) + C(352, 336, 7, GEEL) + C(330, 330, 4, GEEL)
-    borstel = G(430, 310, R(-4, -8, 90, 16, PEN, INK, 3, 6) + R(-44, -12, 44, 34, WIT))
+    borstel = G(430, 310, R(-4, -8, 90, 16, PEN, INK, 3, 6) + R(-44, -12, 44, 34, WIT) + hand(60, 0, -15, False, .9))
     return muur(0, 0, 600, 400) + zit + kalk + A(mech, {'0%,10%': 'transform:translateY(0)', '45%,100%': 'transform:translateY(-60px)'}, 3.6) + heen(borstel, -30, 0, .8) + boog(300, 110, 90, -160, -90) + label(130, 60, 'kwartslag los', 22) + label(470, 100, 'eerst water dicht', 20)
 
 @tekening(S, 'Vervang wat versleten is')
@@ -545,7 +545,7 @@ def _():
     kast += A(R(100, 140, 40, 46, ROOD), {'0%,30%': 'transform:translateY(0)', '40%,100%': 'transform:translateY(60px)'}, 3)
     for x in (175, 220, 265): kast += R(x, 130, 34, 130, STAAL) + R(x+7, 140, 20, 40, INK)
     flits = knipper(P('M440 90l-40 80h34l-24 70l70 -100h-36l24 -50z', f=GEEL), .9)
-    stekker = heen(R(420, 290, 50, 46, INK, INK, 0, 8) + P('M470 312q50 0 80 40', w=8), 40, 0, 3)
+    stekker = heen(R(420, 290, 50, 46, INK, INK, 0, 8) + P('M470 312q50 0 80 40', w=8) + hand(452, 312, -10), 40, 0, 3)
     return muur(0, 0, 600, 400) + kast + flits + stopcontact(370, 312) + stekker + label(470, 60, 'stekkers eruit', 22)
 
 @tekening('condens-op-ramen', 'kop')
@@ -566,7 +566,7 @@ def _():
     delen = [scheut(150, 292), scheut(310, 288), scheut(470, 268)]
     vast = ''.join(o for o, _ in delen) + delen[0][1] + delen[2][1]
     los = A(delen[1][1], {'0%,40%': 'transform:translate(0,0) rotate(0deg)', '80%,100%': 'transform:translate(50px,170px) rotate(40deg)'}, 3.2, (310, 130))
-    snoeier = P('M290 188L225 150M290 182L228 212', s=ROOD, w=16) + P('M286 185l48 -10M286 185l46 14', s=STAAL, w=12) + C(288, 186, 7, INK)
+    snoeier = P('M290 188L225 150M290 182L228 212', s=ROOD, w=16) + P('M286 185l48 -10M286 185l46 14', s=STAAL, w=12) + C(288, 186, 7, INK) + hand(236, 196, -25, True, .75)
     return stam + vast + los + heen(snoeier, 10, 0, 1.6) + label(100, 50, 'druif', 24) + label(430, 360, 'laat 2 ogen per scheut staan', 20, WIT)
 
 def _():
