@@ -102,3 +102,9 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Bezoekers kunnen de beweging stilzetten. Wie minder beweging heeft ingesteld, ziet stilstaande beelden.
 - Aanpassen: tools/illustraties_stappen.py, daarna python3 illustraties.py. Verander je een staptitel, maak dan de tekeningen opnieuw.
 - Het zijn schematische tekeningen. Laat een vakman ze nakijken samen met de teksten.
+
+## 15. Winkellinks (plugin klusmaat-winkel 0.1.0)
+- Gereedschap en materiaal in de artikelen linken naar een zoekpagina van Praxis. Dit is nog geen vaste productpagina.
+- Beheer: Klusmaat > Winkel. Per artikel een eigen zoekwoord of productlink. De winkel kan worden gewisseld, ook naar een eigen webshop.
+- Affiliate: Praxis heeft een programma via Awin (adverteerder 12222). Vul na toelating de affiliatelink in. Dan krijgen de links rel="sponsored" en staat er een advertentiemelding bij.
+- De opbouw van de zoeklink (praxis.nl/search?text=) kon niet worden getest. Controleer dit voor livegang.

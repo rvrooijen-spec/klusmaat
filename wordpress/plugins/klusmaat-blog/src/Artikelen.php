@@ -237,7 +237,8 @@ nummer()})();</script>';
         }
         $h = '<div><h3>' . esc_html($kop) . '</h3><ul class="' . esc_attr($klasse) . '">';
         foreach ($items as $i) {
-            $h .= '<li>' . esc_html($i) . '</li>';
+            // Uitbreidingen (zoals Klusmaat Winkel) mogen hier een link van maken.
+            $h .= '<li>' . apply_filters('klusmaat_artikel_item', esc_html($i), (string) $i) . '</li>';
         }
         return $h . '</ul></div>';
     }
@@ -307,7 +308,7 @@ nummer()})();</script>';
         }
         $h .= '<div class="km-artikel-tekst">' . $inhoud . '</div>';
         if ($stap && ($g['gereedschap'] !== [] || $g['materiaal'] !== [])) {
-            $h .= '<section class="km-artikel-sectie"><h2>Dit heb je nodig</h2><div class="km-benodigd">' . self::lijst('Gereedschap', $g['gereedschap']) . self::lijst('Materiaal', $g['materiaal']) . '</div></section>';
+            $h .= '<section class="km-artikel-sectie"><h2>Dit heb je nodig</h2><div class="km-benodigd">' . self::lijst('Gereedschap', $g['gereedschap']) . self::lijst('Materiaal', $g['materiaal']) . '</div>' . apply_filters('klusmaat_artikel_benodigd_na', '') . '</section>';
         }
         if ($stap && $g['stappen'] !== []) {
             $h .= '<section class="km-artikel-sectie"><h2>Stap voor stap</h2>' . self::stilKnop() . '<ol class="km-artikel-stappen">';

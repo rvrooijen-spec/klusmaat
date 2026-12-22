@@ -355,3 +355,7 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-zoekblok .km-zoek label { font-size: 1.5rem; }
 .km-zoekblok ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
 .km-zoekblok li a { display: inline-block; padding: 10px 0; }
+
+/* Winkellinks bij benodigdheden */
+.km-winkellink { color: var(--km-balpen); text-decoration: underline; text-underline-offset: 3px; }
+.km-winkeluitleg { font-size: 15px; margin: 12px 0 0; }
