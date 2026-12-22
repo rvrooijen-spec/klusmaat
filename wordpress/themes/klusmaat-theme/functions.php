@@ -33,12 +33,12 @@ add_action('wp_enqueue_scripts', static function (): void {
 function klusmaat_foto_alt(string $naam): string
 {
     $alt = apply_filters('klusmaat_foto_alt', [
-        'hero' => 'Handen rollen verf op een muur',
-        'schilderwerk' => 'Een kwast bij een kozijn tijdens schilderwerk',
-        'loodgieterswerk' => 'Een sleutel op een leiding onder een wasbak',
-        'tuinwerk' => 'Een heggenschaar bij een haag',
-        'elektra' => 'Een schroevendraaier bij een stopcontact',
-        'montage' => 'Een kast wordt in elkaar gezet',
+        'hero' => 'Een hand met een verfroller tegen een grijze muur',
+        'schilderwerk' => 'Twee kwasten naast een verfroller met oranje verf',
+        'loodgieterswerk' => 'Handen met handschoenen sluiten een radiator aan',
+        'tuinwerk' => 'Handen knippen een haag met een heggenschaar',
+        'elektra' => 'Een schroevendraaier bij een open stopcontact',
+        'montage' => 'Handen zetten een houten kruk in elkaar',
     ]);
     return (string) ($alt[$naam] ?? '');
 }
@@ -51,7 +51,7 @@ function klusmaat_foto(string $naam, array $o = []): string
     }
     $srcset = [];
     $basis = null;
-    foreach ([800, 1600, 2400] as $w) {
+    foreach ([800, 1600, 1728, 2400] as $w) {
         $pad = get_theme_file_path("assets/foto/{$naam}-{$w}.webp");
         if (is_readable($pad)) {
             $srcset[] = esc_url(get_theme_file_uri("assets/foto/{$naam}-{$w}.webp")) . " {$w}w";
