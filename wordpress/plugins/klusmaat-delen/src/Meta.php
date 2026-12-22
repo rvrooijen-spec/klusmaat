@@ -31,7 +31,7 @@ final class Meta
     /** @return array{url:string,tekst:string,beeld:string,soort:string}|null Null voor pagina's die niet gedeeld horen te worden. */
     private static function pagina(): ?array
     {
-        if (is_404() || is_search() || is_page(['werkbon', 'mijn-klus', 'mijn-klussen', 'inloggen'])) {
+        if (is_404() || is_search() || (string) get_query_var('km_hulp') !== '' || is_page(['werkbon', 'mijn-klus', 'mijn-klussen', 'inloggen'])) {
             return null;
         }
         $p = ['url' => '', 'tekst' => '', 'beeld' => 'hero', 'soort' => 'website'];
@@ -105,7 +105,11 @@ final class Meta
             return self::beeld('hero'); // uitgelichte afbeelding gaat voor
         }
         $vak = ['schilder' => 'schilderwerk', 'loodgieter' => 'loodgieterswerk', 'tuinman' => 'tuinwerk', 'elektricien' => 'elektra', 'monteur' => 'montage'];
-        foreach (["pagina/$sleutel", $vak[explode('-', $sleutel)[0]] ?? 'hero'] as $n) {
+        $eerste = explode('-', $sleutel)[0];
+        if (str_starts_with($sleutel, 'hulp-') && class_exists(\Klusmaat\Hulp\Vragen::class)) {
+            $eerste = \Klusmaat\Hulp\Vragen::LIJST[substr($sleutel, 5)]['vak'] ?? '';
+        }
+        foreach (["pagina/$sleutel", $vak[$eerste] ?? 'hero'] as $n) {
             if (preg_match('#^[a-z0-9/-]+$#', $n) && is_readable(get_theme_file_path("assets/deel/$n.jpg"))) {
                 return [get_theme_file_uri("assets/deel/$n.jpg"), 1200, 630];
             }

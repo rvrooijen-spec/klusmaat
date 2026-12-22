@@ -11,6 +11,7 @@ spl_autoload_register(function (string $klasse): void {
     $kaarten = [
         'Klusmaat\\Core\\Tests\\' => __DIR__ . '/',
         'Klusmaat\\Core\\' => __DIR__ . '/../plugins/klusmaat-core/src/',
+        'Klusmaat\\Hulp\\' => __DIR__ . '/../plugins/klusmaat-hulp/src/',
     ];
     foreach ($kaarten as $voorvoegsel => $map) {
         if (str_starts_with($klasse, $voorvoegsel)) {

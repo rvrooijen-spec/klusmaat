@@ -1,5 +1,7 @@
 """Maakt de plaatjes met titel voor gedeelde links: foto boven, Papier-strook met titel onder.
 Gebruik (vanuit de themamap): python3 tools/deelbeeld.py"""
+import json
+import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -41,3 +43,10 @@ for slug, naam, foto in (('klusser', 'Klusser', 'straat'), ('schilder', 'Schilde
     maak(slug, naam + ' in Roosendaal en Bergen op Zoom', foto)
     maak(slug + '-roosendaal', naam + ' in Roosendaal', foto)
     maak(slug + '-bergen-op-zoom', naam + ' in Bergen op Zoom', foto)
+
+# Klusvragen: titels komen uit de plugin, zodat ze niet uit elkaar kunnen lopen.
+vragen = T.parent.parent / 'plugins/klusmaat-hulp/src/Vragen.php'
+uit = subprocess.check_output(['php', '-r', 'require $argv[1]; echo json_encode(\\Klusmaat\\Hulp\\Vragen::LIJST);', str(vragen)])
+FOTO = {'schilder': 'schilderwerk', 'loodgieter': 'loodgieterswerk', 'tuinman': 'tuinwerk', 'elektricien': 'elektra', 'monteur': 'montage'}
+for slug, v in json.loads(uit).items():
+    maak('hulp-' + slug, v['titel'], FOTO[v['vak']])

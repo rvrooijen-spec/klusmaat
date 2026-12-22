@@ -109,6 +109,8 @@ final class Klant
                 $w['klustype_id'] = $t instanceof \WP_Term ? (string) $t->term_id : '';
             }
             $w['plaats_id'] = (string) absint($_GET['plaats'] ?? 0);
+            // Wat de bezoeker in de zoekbalk typte, als begin van de omschrijving. Hij kan het nog aanpassen.
+            $w['omschrijving'] = isset($_GET['wat']) && is_string($_GET['wat']) ? mb_substr(sanitize_textarea_field(wp_unslash($_GET['wat'])), 0, 120) : '';
         }
         $f = self::$fouten;
         $h = '';

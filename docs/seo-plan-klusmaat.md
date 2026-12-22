@@ -80,3 +80,12 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Ze vullen alleen lege velden. Aanpassen: Klusmaat > Lokaal.
 - Geen prijzen, reactietijden of klusaantallen erin. Controleer de lokale details (wijknamen, beschermd stadsgezicht) voor livegang.
 - Pagina's blijven noindex tot er een goedgekeurde klusser is.
+
+## 12. Klusvragen en zoeken (plugin klusmaat-hulp 0.1.0)
+- 18 pagina's: /hulp/<klusvraag>/, plus het overzicht /hulp/. Elk met eigen tekst: wat je nu doet, uitleg, wat op de werkbon moet, zelf doen of niet.
+- Geen combinaties met plaatsnamen: dat zouden doorway pages worden. Plaatspagina's blijven bij klusmaat-lokaal.
+- Aanpassen aan de vraag: de eigen zoekbalk (?v=) en advertentielinks (?utm_term=) kiezen een passende kop. De canonieke URL blijft zonder parameters. Getypte tekst komt nooit op de pagina.
+- Google geeft de zoekterm van een gewone zoekopdracht niet door. Daarop kan de site zich dus niet aanpassen.
+- Zoekvragen zonder antwoord staan in Klusmaat > Zoekvragen. Termen met cijfers of e-mailadres worden niet bewaard. Noem dit in de privacyverklaring.
+- De zoekwoorden zijn een inschatting, geen gemeten zoekvolume. Na livegang bijsturen met Search Console.
+- Werk aan gasketels: verwijs naar een bedrijf met CO-certificaat.

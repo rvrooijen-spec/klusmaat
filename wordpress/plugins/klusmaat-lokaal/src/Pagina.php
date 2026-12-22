@@ -127,7 +127,7 @@ final class Pagina
         $o = self::actief();
         if ($o) {
             echo '<link rel="canonical" href="' . esc_url(self::url($o['b'], $o['pl']['slug'] ?? null)) . '">' . "\n";
-        } elseif (is_singular()) {
+        } elseif (is_singular() && (string) get_query_var('km_hulp') === '') {
             rel_canonical();
         }
     }
@@ -240,7 +240,7 @@ final class Pagina
         if ($soort !== null) {
             $h .= '<h2>Welke ' . esc_html(mb_strtolower($naam)) . 'klussen kun je laten doen?</h2><ul class="kl-lijst">';
             foreach (WpCatalogus::categorieen($soort['id']) as $c) {
-                $h .= '<li><a href="' . esc_url(Kern::url('werkbon', array_filter(['klus' => $c->slug, 'plaats' => $pl['id'] ?? 0]))) . '">' . esc_html($c->name) . '</a></li>';
+                $h .= '<li><a href="' . esc_url((string) apply_filters('klusmaat_categorie_url', Kern::url('werkbon', array_filter(['klus' => $c->slug, 'plaats' => $pl['id'] ?? 0])), $c->slug)) . '">' . esc_html($c->name) . '</a></li>';
             }
             $h .= '</ul>';
         }
