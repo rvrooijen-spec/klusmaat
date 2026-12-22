@@ -64,7 +64,7 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 
 ## 9. Volgorde
 1. Plugin klusmaat-lokaal (gebouwd): pagina's, regels, sitemap, schema.
-2. Co schrijft of laat schrijven: teksten Roosendaal en Bergen op Zoom.
+2. Teksten Roosendaal en Bergen op Zoom staan klaar (zie 11). Co controleert ze.
 3. Livegang, Search Console, sitemap indienen.
 4. Rank Math installeren en instellen (sitemap van Rank Math uit als WordPress' eigen sitemap blijft, of andersom: één sitemap kiezen).
 5. Maandelijks kijken welke pagina's vertoningen krijgen en uitbreiden.
