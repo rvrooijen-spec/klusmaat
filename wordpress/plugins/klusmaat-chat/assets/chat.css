@@ -1,0 +1,42 @@
+/* Klusmaat Chat. Huisstijl Werkbon: gedrukt = Klusmaat, in pen = de bezoeker. Hoeken 0, geen schaduw. */
+.km-chat { position: fixed; right: 24px; bottom: 24px; z-index: 900; font-family: var(--km-font-gedrukt, system-ui, sans-serif); color: var(--km-inkt, #161B26); }
+.km-chat[hidden], .km-chat [hidden] { display: none; }
+.km-chat button { font: inherit; border-radius: 0; cursor: pointer; }
+.km-chat-knop, .km-chat-form button[type=submit] { min-height: 48px; padding: 12px 20px; border: 2px solid var(--km-papier, #FCFCF9); background: var(--km-inkt, #161B26); color: var(--km-papier, #FCFCF9); }
+.km-chat .km-chat-knop, .km-chat .km-chat-form button[type=submit] { font-size: 17px; font-weight: 700; }
+.km-chat-teller { display: inline-block; margin-left: 10px; padding: 0 8px; background: var(--km-papier, #FCFCF9); color: var(--km-inkt, #161B26); }
+.km-chat-venster { width: 380px; max-width: calc(100vw - 48px); max-height: min(600px, calc(100vh - 48px)); max-height: min(600px, calc(100dvh - 48px)); display: flex; flex-direction: column; background: var(--km-papier, #FCFCF9); border: 2px solid var(--km-inkt, #161B26); }
+.km-chat-balk { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 2px solid var(--km-inkt, #161B26); }
+.km-chat-balk h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 850; font-stretch: 125%; letter-spacing: -0.3px; }
+.km-chat .km-chat-dicht { min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: inherit; font-size: 16px; font-weight: 700; text-decoration: underline; }
+.km-chat-lijst { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.km-chat-lijst p { margin: 0; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.km-chat-van-ons { align-self: flex-start; font-size: 17px; line-height: 1.45; }
+.km-chat-van-jou { align-self: flex-end; font-family: var(--km-font-pen, cursive); font-size: 20px; line-height: 1.35; color: var(--km-balpen, #2547B5); border-bottom: 1px solid var(--km-rijlijn, #C9CEC4); }
+.km-chat-lijst time { display: block; font-family: var(--km-font-gedrukt, system-ui, sans-serif); font-size: 14px; color: var(--km-potlood, #4B5260); }
+.km-chat-form { flex: 0 0 auto; padding: 12px 16px 14px; border-top: 1px solid var(--km-rijlijn, #C9CEC4); position: relative; }
+.km-chat-form label { display: block; margin-bottom: 4px; font-size: 15px; color: var(--km-potlood, #4B5260); }
+.km-chat-form textarea { display: block; box-sizing: border-box; width: 100%; padding: 8px 10px; border: 2px solid var(--km-veldlijn, #767B70); border-radius: 0; background: #fff; font-family: var(--km-font-pen, cursive); font-size: 20px; line-height: 1.35; color: var(--km-balpen, #2547B5); resize: none; }
+.km-chat-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.km-chat-acties a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; color: var(--km-balpen, #2547B5); }
+.km-chat-form button[aria-disabled="true"] { background: var(--km-potlood, #4B5260); }
+.km-chat .km-chat-fout { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: var(--km-fout, #9E1B1B); }
+.km-chat .km-chat-uitleg { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--km-potlood, #4B5260); }
+.km-chat-foto { position: relative; }
+.km-chat-foto input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.km-chat .km-chat-foto label { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 14px; border: 2px solid var(--km-inkt, #161B26); font-size: 16px; font-weight: 700; color: var(--km-inkt, #161B26); }
+.km-chat-foto input:focus-visible + label { outline: 3px solid var(--km-inkt, #161B26); outline-offset: 3px; }
+.km-chat .km-chat-gekozen { margin: 8px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+.km-chat-gekozen button { min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; }
+.km-chat-lijst img { display: block; max-width: 100%; max-height: 180px; margin-bottom: 4px; }
+.km-chat-val { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.km-heeft-chat { padding-bottom: 80px; }
+@media (max-width: 600px) {
+  .km-chat { right: 12px; bottom: 12px; }
+  .km-chat:not(.km-chat-open) { transition: transform 0.15s; }
+  .km-chat.km-chat-weg:not(.km-chat-open) { transform: translateY(calc(100% + 16px)); visibility: hidden; }
+  .km-chat.km-chat-open { left: 0; right: 0; bottom: 0; }
+  .km-chat-venster { width: auto; max-width: none; border-width: 2px 0 0; max-height: 88vh; max-height: 88dvh; }
+}
+@media (prefers-reduced-motion: reduce) { .km-chat { transition: none !important; } }
+@media print { .km-chat { display: none; } }

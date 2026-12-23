@@ -155,6 +155,8 @@ def herschrijf(tekst, bron_pad):
     # Kop-links naar feeds, REST en oEmbed hebben hier geen doel.
     tekst = re.sub(r"<link [^>]*rel=[\"'](?:alternate|https://api\.w\.org/|EditURI|pingback)[\"'][^>]*>\n?", "", tekst)
     tekst = re.sub(r"url\(([^)]+)\)", lambda m: "url(" + een(m.group(1).strip("'\"")) + ")", tekst)
+    # De chat heeft hier geen server: zonder adres zegt hij zelf dat dit een voorbeeld is.
+    tekst = re.sub(r'data-api="[^"]*"', 'data-api=""', tekst)
     # Overige absolute adressen (schema, Open Graph) mogen blijven; ze worden niet aangeklikt.
     tekst = re.sub(r"(<body[^>]*>)", r"\1" + STROOK, tekst, count=1)
     # Een formulier heeft hier geen server: laat in de strook zien dat versturen niet werkt.
