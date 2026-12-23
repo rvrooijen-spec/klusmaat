@@ -27,6 +27,7 @@ Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-
 
 - **Kernlogica:** `php wordpress/tests/run.php` (38 tests, zonder WordPress).
 - **Echte site:** `bash wordpress/tests/site/opzetten.sh /tmp/km-test` zet WordPress 6.9.1 met MariaDB op, met het thema en alle plugins. Daarna doorloopt `python3 wordpress/tests/site/controle.py http://localhost:8099 /tmp/km-test/wp/wp-content/debug.log` alle pagina's op kapotte links, PHP-meldingen, titels, koppen, beschrijvingen en alt-teksten.
+- **Voorbeeldversie om rond te klikken:** `python3 wordpress/tests/site/voorbeeld.py /tmp/km-voorbeeld` maakt van de draaiende testsite een statische kopie met werkende links en een gele strook "voorbeeldversie". Formulieren versturen en inloggen werken daarin niet. Die kopie staat als privé-artifact "Klusmaat voorbeeld" in Claude.
 - Op 22 december 2026 zo getest: alle pagina's laden zonder PHP-meldingen en zonder problemen in de controle. Werkbon versturen, persoonlijke link, klusser aanmelden, goedkeuren, inloggen en oppakken (met controle van de kosten) werken op MariaDB. Toegankelijkheid gecontroleerd met axe op telefoon-breedte: geen meldingen.
 
 ## Installeren op de echte site
