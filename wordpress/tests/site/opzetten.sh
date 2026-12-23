@@ -35,9 +35,18 @@ for p in "$REPO"/plugins/*; do ln -sfn "$p" "wp/wp-content/plugins/$(basename "$
 ln -sfn "$REPO/themes/klusmaat-theme" wp/wp-content/themes/klusmaat-theme
 $W theme activate klusmaat-theme
 # Kern eerst; de rest hangt ervan af.
-for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai; do
+for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai klusmaat-vindbaar; do
   [ -d "wp/wp-content/plugins/$p" ] && $W plugin activate "$p"
 done
+# Met KM_RANKMATH=1 ook Rank Math, zoals op de echte site gepland (de registratie overgeslagen, zoals de wizard doet).
+if [ "${KM_RANKMATH:-0}" = "1" ]; then
+  if [ ! -d wp/wp-content/plugins/seo-by-rank-math ]; then
+    curl -sSL -o rankmath.zip https://downloads.wordpress.org/plugin/seo-by-rank-math.latest-stable.zip
+    (cd wp/wp-content/plugins && unzip -q -o ../../../rankmath.zip)
+  fi
+  $W option update rank_math_registration_skip 1
+  $W plugin activate seo-by-rank-math
+fi
 $W rewrite flush
 
 KM_WP="$DOEL/wp" nohup php -S "localhost:$POORT" -t "$DOEL/wp" "$REPO/tests/site/router.php" >"$DOEL/server.log" 2>&1 &

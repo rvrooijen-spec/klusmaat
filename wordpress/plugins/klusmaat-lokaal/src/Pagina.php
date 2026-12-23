@@ -127,8 +127,8 @@ final class Pagina
         $o = self::actief();
         if ($o) {
             echo '<link rel="canonical" href="' . esc_url(self::url($o['b'], $o['pl']['slug'] ?? null)) . '">' . "\n";
-        } elseif (is_singular() && (string) get_query_var('km_hulp') === '') {
-            rel_canonical();
+        } elseif (is_singular() && (string) get_query_var('km_hulp') === '' && !defined('RANK_MATH_VERSION') && !defined('WPSEO_VERSION') && !defined('SEOPRESS_VERSION')) {
+            rel_canonical(); // een SEO-plugin zet zelf de canonical van gewone pagina's
         }
     }
 

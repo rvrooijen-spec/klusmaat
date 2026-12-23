@@ -20,13 +20,14 @@ Alles staat in `wordpress/`. Eén kernplugin, losse child-plugins die elk zonder
 | `plugins/klusmaat-delen` | Deelknoppen, deelplaatjes, titel en beschrijving, Open Graph en schema |
 | `plugins/klusmaat-winkel` | Gereedschap in de artikelen linkt naar een webwinkel (nu Praxis) |
 | `plugins/klusmaat-ai` | `/llms.txt`, volledige citeerbaarheid voor AI-zoekmachines, keuze om AI-training te blokkeren |
+| `plugins/klusmaat-vindbaar` | Search Console en Bing koppelen, IndexNow, Google-tag met toestemmingsmodus en conversies, samenwerking met Rank Math |
 
-Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-richting-d-werkbon.md`. Vindbaarheid: `docs/seo-plan-klusmaat.md`.
+Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-richting-d-werkbon.md`. Vindbaarheid: `docs/seo-plan-klusmaat.md`. Advertenties: `docs/sea-plan-klusmaat.md`.
 
 ## Testen
 
 - **Kernlogica:** `php wordpress/tests/run.php` (38 tests, zonder WordPress).
-- **Echte site:** `bash wordpress/tests/site/opzetten.sh /tmp/km-test` zet WordPress 6.9.1 met MariaDB op, met het thema en alle plugins. Daarna doorloopt `python3 wordpress/tests/site/controle.py http://localhost:8099 /tmp/km-test/wp/wp-content/debug.log` alle pagina's op kapotte links, PHP-meldingen, titels, koppen, beschrijvingen en alt-teksten.
+- **Echte site:** `bash wordpress/tests/site/opzetten.sh /tmp/km-test` (met `KM_RANKMATH=1` ervoor ook Rank Math) zet WordPress 6.9.1 met MariaDB op, met het thema en alle plugins. Daarna doorloopt `python3 wordpress/tests/site/controle.py http://localhost:8099 /tmp/km-test/wp/wp-content/debug.log` alle pagina's op kapotte links, PHP-meldingen, titels, koppen, beschrijvingen en alt-teksten.
 - **Voorbeeldversie om rond te klikken:** `python3 wordpress/tests/site/voorbeeld.py /tmp/km-voorbeeld` maakt van de draaiende testsite een statische kopie met werkende links en een gele strook "voorbeeldversie". Formulieren versturen en inloggen werken daarin niet. Die kopie staat als privé-artifact "Klusmaat voorbeeld" in Claude.
 - Op 22 december 2026 zo getest: alle pagina's laden zonder PHP-meldingen en zonder problemen in de controle. Werkbon versturen, persoonlijke link, klusser aanmelden, goedkeuren, inloggen en oppakken (met controle van de kosten) werken op MariaDB. Toegankelijkheid gecontroleerd met axe op telefoon-breedte: geen meldingen.
 
@@ -35,9 +36,10 @@ Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-
 1. Upload het thema (`klusmaat-theme.zip` uit een GitHub-release, of de map) en activeer het.
 2. Upload de plugins en activeer eerst `klusmaat-core`, daarna de rest.
 3. Verwijder de voorbeeldpagina's van WordPress ("Sample Page", "Hello world!").
-4. Stel in onder Klusmaat: instellingen (credits, maximaal aantal klussers, contactadres), Lokaal (teksten controleren), Winkel, AI.
+4. Stel in onder Klusmaat: instellingen (credits, maximaal aantal klussers, contactadres), Lokaal (teksten controleren), Winkel, AI en Vindbaar (Search Console, Bing, Google-tag).
 5. Vul Privacy, Voorwaarden en Contact in. Nu staat daar een tijdelijke tekst.
-6. Installeer één SEO-plugin (Rank Math) en kies één sitemap. Koppel Search Console en dien de sitemap in.
+6. Installeer Rank Math en doorloop of sla de wizard over (anders doet Rank Math niets). Laat de sitemap-module aan. Koppel Search Console en Bing en dien /sitemap_index.xml in. Zet in wp-config.php `WP_ENVIRONMENT_TYPE` op production, dan meldt IndexNow wijzigingen.
+7. Cookiebanner (Complianz) voordat de Google-tag aan gaat.
 
 ## Updates
 

@@ -15,6 +15,23 @@ add_action('after_setup_theme', static function (): void {
     add_editor_style('assets/css/klusmaat.css');
 });
 
+/*
+ * Snelheid (Core Web Vitals): het koplettertype en, op de home, de hoofdfoto laden meteen.
+ * Zo staat de grootste kop eerder in de goede letter en verschijnt het grootste beeld (LCP) sneller.
+ */
+add_action('wp_head', static function (): void {
+    echo '<link rel="preload" href="' . esc_url(get_theme_file_uri('assets/fonts/archivo-var.woff2')) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+    if (is_front_page() && is_readable(get_theme_file_path('assets/foto/hero-800.webp'))) {
+        $set = [];
+        foreach ([800, 1600, 1728, 2400] as $w) {
+            if (is_readable(get_theme_file_path("assets/foto/hero-{$w}.webp"))) {
+                $set[] = esc_url(get_theme_file_uri("assets/foto/hero-{$w}.webp")) . " {$w}w";
+            }
+        }
+        echo '<link rel="preload" as="image" type="image/webp" imagesrcset="' . esc_attr(implode(', ', $set)) . '" imagesizes="100vw" fetchpriority="high">' . "\n";
+    }
+}, 1);
+
 add_action('wp_enqueue_scripts', static function (): void {
     wp_enqueue_style(
         'klusmaat',

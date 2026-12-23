@@ -120,3 +120,13 @@ klusmaat-lokaal werkt ook zonder SEO-plugin en regelt voor zijn eigen pagina's z
 - Alles getest in WordPress 6.9.1 met MariaDB: `wordpress/tests/site/opzetten.sh` en `controle.py`.
 - Hersteld: dubbele, verborgen H1 ("Lokaal", "Hulp") op plugin-pagina's; dubbele kop- en voet-landmarks; homepage had dezelfde titel als /klusser/ (nu "Klus laten doen in Roosendaal en Bergen op Zoom | Klusmaat"); Contact, Privacy en Voorwaarden hadden geen beschrijving.
 - "Maximaal drie" stond vast in de teksten terwijl het maximum instelbaar is. Nu volgt elke tekst de instelling.
+
+## 18. Zoekmachines, Rank Math en advertenties koppelen (plugin klusmaat-vindbaar 0.1.0)
+- **Klusmaat > Vindbaar** heeft een controlelijst en de koppelingen: code voor Google Search Console en Bing Webmaster Tools, IndexNow, Google-tag en Ads-conversies.
+- **IndexNow** meldt nieuwe en gewijzigde pagina's meteen bij Bing en andere zoekmachines, ook als een goedgekeurde klusser plaatspagina's indexeerbaar maakt. Bing voedt ook de zoekfunctie van ChatGPT en Copilot. Google doet niet mee; daar gaat het via sitemap en Search Console. Meldt alleen op de echte site (`WP_ENVIRONMENT_TYPE` production).
+- **Rank Math getest** (gratis versie, WordPress 6.9). Zonder brug ging het mis: Rank Math haalt alle robots-regels van WordPress weg (werkbon en plaatspagina's zonder klusser kregen "index"), zette op vak-, plaats- en hulppagina's de canonical naar /lokaal/ of /hulp/, en had in zijn sitemap juist de privépagina's en niet de vak- en hulppagina's. klusmaat-vindbaar zet dat recht. Getest met `KM_RANKMATH=1 bash wordpress/tests/site/opzetten.sh ...`: daarna geen problemen in `controle.py`.
+- **Rank Math doet niets tot de wizard is doorlopen of overgeslagen.** Na installatie: wizard openen, account koppelen of overslaan. Laat de sitemap-module aan; de WordPress-sitemap gaat dan uit en die van Rank Math bevat alles.
+- **Sitemap:** zonder Rank Math /wp-sitemap.xml, met Rank Math /sitemap_index.xml. Gewone berichten (Hello world), categorieën en tags staan er niet meer in; Klusmaat gebruikt ze niet. Pagina's hebben een datum van laatste wijziging.
+- **Metingen:** Google-tag met Consent Mode v2 (pas meten na toestemming), nooit op Mijn klus, Inloggen of het dashboard, en zonder wat bezoekers in zoekvelden typten. Gebeurtenissen `werkbon_verstuurd` en `klusser_aangemeld` zonder persoonsgegevens. Een cookiebanner (Complianz) is nodig zodra de tag aan staat.
+- **Snelheid:** lettertypen als woff2 (ongeveer 15 procent kleiner), het koplettertype en de hoofdfoto van de home laden meteen (preload).
+- **Advertenties:** zie docs/sea-plan-klusmaat.md. Let op: Google laat in Nederland geen advertenties voor loodgieters toe.

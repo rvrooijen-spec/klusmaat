@@ -9,13 +9,32 @@ namespace Klusmaat\Delen;
  */
 final class Meta
 {
+    public const HOME_TITEL = 'Klus laten doen in Roosendaal en Bergen op Zoom | Klusmaat';
+    public const HOME_TEKST = 'Zet je klus op de werkbon. Goedgekeurde klussers uit Roosendaal, Bergen op Zoom en omgeving nemen contact op. Gratis voor jou.';
+
     public static function haken(): void
     {
         if (self::seoPlugin()) {
+            // De SEO-plugin doet de gewone pagina's. Op vak- en plaatspagina's stapt die opzij (klusmaat-vindbaar),
+            // dus daar zet deze klasse het voorbeeldkaartje.
+            add_action('wp_head', static function (): void {
+                if ((string) get_query_var('km_lp') !== '') {
+                    self::kop();
+                } elseif (is_singular('klusmaat_artikel') && self::rankMathZonderArtikelSchema()) {
+                    // Rank Math zet standaard geen artikel-schema bij dit berichttype: dan doet deze klasse dat.
+                    self::schema(['url' => (string) get_permalink(), 'tekst' => '', 'beeld' => 'hero', 'soort' => 'article'], self::beeld('hero'));
+                }
+            }, 2);
             return;
         }
         add_filter('pre_get_document_title', [self::class, 'titel'], 9);
         add_action('wp_head', [self::class, 'kop'], 2);
+    }
+
+    private static function rankMathZonderArtikelSchema(): bool
+    {
+        return defined('RANK_MATH_VERSION') && class_exists(\RankMath\Helper::class)
+            && in_array((string) \RankMath\Helper::get_settings('titles.pt_klusmaat_artikel_default_rich_snippet'), ['', 'off'], true);
     }
 
     private static function seoPlugin(): bool
@@ -26,7 +45,14 @@ final class Meta
     public static function titel(string $t): string
     {
         // Niet dezelfde titel als /klusser/: de home gaat over alle klussen, die pagina over de allround klusser.
-        return is_front_page() ? 'Klus laten doen in Roosendaal en Bergen op Zoom | Klusmaat' : $t;
+        return is_front_page() ? self::HOME_TITEL : $t;
+    }
+
+    /** De beschrijving die deze klasse voor de huidige pagina zou geven, of ''. Ook bruikbaar naast een SEO-plugin. */
+    public static function tekst(): string
+    {
+        $p = self::pagina();
+        return $p['tekst'] ?? '';
     }
 
     /** @return array{url:string,tekst:string,beeld:string,soort:string}|null Null voor pagina's die niet gedeeld horen te worden. */
@@ -39,7 +65,7 @@ final class Meta
         $beroep = (string) get_query_var('km_lp');
         if (is_front_page()) {
             $p['url'] = home_url('/');
-            $p['tekst'] = 'Zet je klus op de werkbon. Goedgekeurde klussers uit Roosendaal, Bergen op Zoom en omgeving nemen contact op. Gratis voor jou.';
+            $p['tekst'] = self::HOME_TEKST;
         } elseif ($beroep !== '' && class_exists(\Klusmaat\Lokaal\Pagina::class)) {
             $plaats = (string) get_query_var('km_pl');
             $p['url'] = \Klusmaat\Lokaal\Pagina::url($beroep, $plaats !== '' ? $plaats : null);

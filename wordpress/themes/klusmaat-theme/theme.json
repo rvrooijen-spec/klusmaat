@@ -31,15 +31,15 @@
           "fontFamily": "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif",
           "fontFace": [
             { "fontFamily": "Archivo", "fontWeight": "400 900", "fontStretch": "62% 125%", "fontStyle": "normal", "fontDisplay": "swap",
-              "src": ["file:./assets/fonts/archivo-var.woff"] }
+              "src": ["file:./assets/fonts/archivo-var.woff2", "file:./assets/fonts/archivo-var.woff"] }
           ]
         },
         {
           "slug": "pen", "name": "Kalam (in pen)",
           "fontFamily": "'Kalam', 'Segoe Print', 'Bradley Hand', cursive",
           "fontFace": [
-            { "fontFamily": "Kalam", "fontWeight": "400", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/kalam-400.woff"] },
-            { "fontFamily": "Kalam", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/kalam-700.woff"] }
+            { "fontFamily": "Kalam", "fontWeight": "400", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/kalam-400.woff2", "file:./assets/fonts/kalam-400.woff"] },
+            { "fontFamily": "Kalam", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/kalam-700.woff2", "file:./assets/fonts/kalam-700.woff"] }
           ]
         }
       ],
