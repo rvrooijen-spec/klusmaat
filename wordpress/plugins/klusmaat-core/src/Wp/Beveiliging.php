@@ -12,9 +12,17 @@ final class Beveiliging
         return '<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Laat dit veld leeg<input type="text" name="km_website" tabindex="-1" autocomplete="off" value=""></label></div>';
     }
 
+    /** Zegt tegen cacheplugins (LiteSpeed Cache en andere) dat deze pagina nooit bewaard mag worden. */
+    public static function nietBewaren(): void
+    {
+        defined('DONOTCACHEPAGE') || define('DONOTCACHEPAGE', true);
+        do_action('litespeed_control_set_nocache', 'klusmaat');
+    }
+
     /** Verborgen veld met het tijdstip waarop het formulier is getoond, ondertekend. */
     public static function tijdVeld(): string
     {
+        self::nietBewaren(); // uit een cache zou het tijdstip verlopen zijn en weigert het formulier
         $t = time();
         return '<input type="hidden" name="km_t" value="' . esc_attr($t . '.' . self::teken($t)) . '">';
     }
@@ -64,6 +72,7 @@ final class Beveiliging
     /** Koppen voor pagina's met een persoonlijke link of persoonsgegevens: niet bewaren, niet indexeren, geen referrer. */
     public static function privekoppen(): void
     {
+        self::nietBewaren();
         nocache_headers();
         header('Referrer-Policy: no-referrer');
         header('X-Robots-Tag: noindex, nofollow, noarchive');

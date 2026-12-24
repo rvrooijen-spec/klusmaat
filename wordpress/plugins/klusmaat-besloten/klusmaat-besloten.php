@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Besloten
  * Description: Houdt de site dicht tijdens de testfase. Bezoekers zien "Klusmaat komt eraan". Jij en je testers komen erin door in te loggen of via de toegangslink onder Klusmaat > Besloten. Telegram, cron en het beheer blijven werken. Zet deze plugin uit bij de livegang.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires PHP: 8.1
  * Text Domain: klusmaat-besloten
  */
@@ -16,6 +16,9 @@ final class Klusmaat_Besloten
 
     public static function start(): void
     {
+        // Cacheplugins mogen nu niets bewaren: anders krijgt een buitenstaander de pagina die een tester net opende.
+        defined('DONOTCACHEPAGE') || define('DONOTCACHEPAGE', true);
+        add_action('init', static fn () => do_action('litespeed_control_set_nocache', 'klusmaat besloten'));
         add_action('init', [self::class, 'toegangslink'], 1);
         add_action('template_redirect', [self::class, 'poort'], 0);
         add_filter('wp_robots', static fn (array $r): array => ['noindex' => true, 'nofollow' => true], 999);

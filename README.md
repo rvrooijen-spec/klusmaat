@@ -35,6 +35,10 @@ Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-
 - **Voorbeeldversie om rond te klikken:** `python3 wordpress/tests/site/voorbeeld.py /tmp/km-voorbeeld` maakt van de draaiende testsite een statische kopie met werkende links en een gele strook "voorbeeldversie". Formulieren versturen en inloggen werken daarin niet. Die kopie staat als privé-artifact "Klusmaat voorbeeld" in Claude.
 - Op 22 december 2026 zo getest: alle pagina's laden zonder PHP-meldingen en zonder problemen in de controle. Werkbon versturen, persoonlijke link, klusser aanmelden, goedkeuren, inloggen en oppakken (met controle van de kosten) werken op MariaDB. Toegankelijkheid gecontroleerd met axe op telefoon-breedte: geen meldingen.
 
+## Eén zip voor WordPress
+
+`bash wordpress/tools/pakket.sh klusmaat-installatie.zip` maakt een plugin die bij het activeren het thema en alle Klusmaat-plugins neerzet en zichzelf uitschakelt. Uploaden bij Plugins > Plugin toevoegen > Plugin uploaden. Getest op WordPress 7.2.
+
 ## Testsite op cPanel
 
 Zie `docs/installeren-cpanel.md`: één zip uploaden, uitpakken in `wp-content`, plugins aanzetten. De testsite staat in de submap `/klus/`. De plugin Klusmaat Besloten houdt de site dicht tot de livegang.
