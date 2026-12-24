@@ -21,6 +21,7 @@ Alles staat in `wordpress/`. Eén kernplugin, losse child-plugins die elk zonder
 | `plugins/klusmaat-winkel` | Gereedschap in de artikelen linkt naar een webwinkel (nu Praxis) |
 | `plugins/klusmaat-ai` | `/llms.txt`, volledige citeerbaarheid voor AI-zoekmachines, keuze om AI-training te blokkeren |
 | `plugins/klusmaat-vindbaar` | Search Console en Bing koppelen, IndexNow, Google-tag met toestemmingsmodus en conversies, samenwerking met Rank Math |
+| `plugins/klusmaat-besloten` | Houdt de site dicht in de testfase: bezoekers zien "komt eraan", testers komen erin met inloggen of een toegangslink |
 | `plugins/klusmaat-chat` | Chat rechtsonder op de site; vragen en foto's komen in Telegram op de telefoon, antwoorden verschijnen op de site |
 
 Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-richting-d-werkbon.md`. Vindbaarheid: `docs/seo-plan-klusmaat.md`. Advertenties: `docs/sea-plan-klusmaat.md`.
@@ -32,6 +33,10 @@ Haken tussen kern en child-plugins: `docs/HOOKS.md`. Huisstijl: `docs/huisstijl-
 - **Chat:** `python3 wordpress/tests/site/chat.py /tmp/km-test` test de chat van begin tot eind met een nagebootste Telegram-server (nodig: playwright en Chrome).
 - **Voorbeeldversie om rond te klikken:** `python3 wordpress/tests/site/voorbeeld.py /tmp/km-voorbeeld` maakt van de draaiende testsite een statische kopie met werkende links en een gele strook "voorbeeldversie". Formulieren versturen en inloggen werken daarin niet. Die kopie staat als privé-artifact "Klusmaat voorbeeld" in Claude.
 - Op 22 december 2026 zo getest: alle pagina's laden zonder PHP-meldingen en zonder problemen in de controle. Werkbon versturen, persoonlijke link, klusser aanmelden, goedkeuren, inloggen en oppakken (met controle van de kosten) werken op MariaDB. Toegankelijkheid gecontroleerd met axe op telefoon-breedte: geen meldingen.
+
+## Testsite op cPanel
+
+Zie `docs/installeren-cpanel.md`: één zip uploaden, uitpakken in `wp-content`, plugins aanzetten. De plugin Klusmaat Besloten houdt de site dicht tot de livegang.
 
 ## Installeren op de echte site
 

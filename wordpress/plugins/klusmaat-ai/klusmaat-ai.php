@@ -3,6 +3,7 @@
  * Plugin Name: Klusmaat AI
  * Description: Maakt Klusmaat bruikbaar als bron voor AI-zoekmachines: /llms.txt met alle openbare pagina's en vaste feiten, volledige citeerbaarheid in zoekresultaten, en een keuze om AI-training te blokkeren zonder uit AI-antwoorden te verdwijnen. Instellen onder Klusmaat > AI.
  * Version: 0.1.0
+ * Requires PHP: 8.1
  * Requires Plugins: klusmaat-core
  * Text Domain: klusmaat-ai
  */

@@ -3,6 +3,7 @@
  * Plugin Name: Klusmaat Vindbaar
  * Description: Koppelt Klusmaat aan zoekmachines en advertenties: verificatie voor Google Search Console en Bing, IndexNow (nieuwe pagina's meteen bij Bing en de zoekmachines achter ChatGPT en Copilot), Google-tag met toestemmingsmodus, metingen van werkbonnen en aanmeldingen zonder persoonsgegevens, en samenwerking met Rank Math. Instellen onder Klusmaat > Vindbaar.
  * Version: 0.1.0
+ * Requires PHP: 8.1
  * Requires Plugins: klusmaat-core
  * Text Domain: klusmaat-vindbaar
  */
