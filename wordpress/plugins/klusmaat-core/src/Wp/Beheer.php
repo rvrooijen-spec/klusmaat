@@ -287,7 +287,8 @@ final class Beheer
     public static function instellingenOpslaan(): void
     {
         self::eis('klusmaat_instellingen');
-        $nieuw = Instellingen::schoon(wp_unslash($_POST));
+        // Een uitgezet vinkje zit niet in het formulier. Zonder deze 0 zou de standaard (aan) terugkomen.
+        $nieuw = Instellingen::schoon(wp_unslash($_POST) + ['credits_aan' => 0]);
         update_option(Instellingen::OPTIE, $nieuw, false);
         Plugin::vergeetKern();
         self::terug('klusmaat-instellingen', 'Instellingen opgeslagen.');
