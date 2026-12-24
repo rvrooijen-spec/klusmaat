@@ -12,6 +12,8 @@ import collections, html, re, sys, urllib.error, urllib.parse, urllib.request
 BASIS = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8099"
 LOG = sys.argv[2] if len(sys.argv) > 2 else None
 HOST = urllib.parse.urlparse(BASIS).netloc
+MAP = urllib.parse.urlparse(BASIS).path  # bijvoorbeeld /klus als de site in een submap staat
+BASIS = BASIS[: len(BASIS) - len(MAP)] if MAP else BASIS
 OVERSLAAN = ("/wp-admin", "/wp-json", "/feed", "xmlrpc", "/wp-login", "replytocom", "/comments/", "{")
 
 
@@ -23,8 +25,8 @@ def haal(pad):
         return e.code, e.read().decode("utf-8", "replace")
 
 
-gezien, bestanden, wachtrij = {}, set(), collections.deque(["/", "/wp-sitemap.xml", "/robots.txt", "/llms.txt", "/blog/", "/hulp/"])
-inhoud = {}
+gezien, bestanden, wachtrij = {}, set(), collections.deque(MAP + p for p in ["/", "/wp-sitemap.xml", "/llms.txt", "/blog/", "/hulp/"] + ([] if MAP else ["/robots.txt"]))
+inhoud, buiten = {}, collections.defaultdict(set)
 while wachtrij and len(gezien) < 800:
     pad = wachtrij.popleft()
     if pad in gezien:
@@ -36,13 +38,15 @@ while wachtrij and len(gezien) < 800:
         u = urllib.parse.urlparse(urllib.parse.urljoin(BASIS + pad, (a or b).replace("&amp;", "&")))
         if u.netloc != HOST:
             continue
-        p = (u.path or "/") + ("?" + u.query if u.query else "")
-        if "/wp-content/" in p or "/wp-includes/" in p:
+        p = (MAP + "/" if u.path == MAP else u.path or "/") + ("?" + u.query if u.query else "")
+        if MAP and u.path != MAP and not u.path.startswith(MAP + "/"):
+            buiten[p].add(pad)
+        elif "/wp-content/" in p or "/wp-includes/" in p:
             bestanden.add(p)
         elif not any(x in p for x in OVERSLAAN) and p not in gezien:
             wachtrij.append(p)
 
-fouten = []
+fouten = [f"link buiten {MAP}/: {p} (op {len(v)} pagina's, zoals {sorted(v)[0]})" for p, v in sorted(buiten.items())]
 for p, c in sorted(gezien.items()):
     if c != 200:
         fouten.append(f"{c} {p}")

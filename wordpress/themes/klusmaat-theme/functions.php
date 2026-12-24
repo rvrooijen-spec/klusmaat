@@ -153,6 +153,21 @@ add_filter('render_block_core/navigation-link', static function (string $html, a
     return $mijn . $uit;
 }, 10, 2);
 
+/*
+ * De links in kop en voet beginnen met een slash (/hulp/). Staat WordPress in een submap, zoals jouwdomein.nl/klus/,
+ * dan wijzen die naar de hoofdmap. Hier komt de map ervoor. In de hoofdmap verandert er niets.
+ */
+function klusmaat_submaplinks(string $html): string
+{
+    $map = untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+    if ($map === '') {
+        return $html;
+    }
+    return (string) preg_replace('~(\shref=["\'])(?=/(?!/))(?!' . preg_quote($map, '~') . '(?:[/?#"\']|$))~', '$1' . $map, $html);
+}
+add_filter('render_block_core/navigation-link', 'klusmaat_submaplinks', 20);
+add_filter('render_block_core/html', 'klusmaat_submaplinks', 20);
+
 /** Hoeveel klussers één klus mogen oppakken. De kernplugin geeft de waarde uit de instellingen door. */
 function klusmaat_max_klussers(): int
 {
