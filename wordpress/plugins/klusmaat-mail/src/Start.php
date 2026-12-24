@@ -29,6 +29,10 @@ final class Start
         Meldingen::haken();
         add_action('klusmaat_mail_digest', [Meldingen::class, 'digest']);
         add_action('klusmaat_mail_opruimen', [Log::class, 'opruimen']);
+        add_filter('klusmaat_mailstatus', static function (): string {
+            $i = Instellingen::alle();
+            return empty($i['testmodus']) ? 'Aan, via ' . Verzender::transport() . '. Afzender: ' . $i['afzender_email'] : 'Testmodus: er wordt niets echt verstuurd.';
+        });
         if (is_admin()) {
             Beheer::haken();
         }

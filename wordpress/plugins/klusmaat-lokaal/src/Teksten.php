@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Lokaal;
 
 /**
- * Startteksten voor Roosendaal en Bergen op Zoom. Elke tekst is apart geschreven: geen kopie met een andere plaatsnaam.
+ * Startteksten voor Roosendaal en Bergen op Zoom; de dorpen staan in Dorpen.php. Elke tekst is apart geschreven: geen kopie met een andere plaatsnaam.
  * Er staan geen cijfers, levertijden of klusaantallen in die we niet kunnen waarmaken. Aanpassen kan bij Klusmaat > Lokaal.
  */
 final class Teksten
@@ -12,7 +12,7 @@ final class Teksten
     /** @return array{beroep:array<string,string>,plaats:array<string,string>,combo:array<string,string>} */
     public static function start(): array
     {
-        return ['beroep' => self::BEROEP, 'plaats' => self::PLAATS, 'combo' => self::COMBO];
+        return ['beroep' => self::BEROEP, 'plaats' => self::PLAATS + Dorpen::PLAATS, 'combo' => self::COMBO + Dorpen::COMBO];
     }
 
     /** Vult alleen lege velden. Wat in het beheer is geschreven, blijft staan. */

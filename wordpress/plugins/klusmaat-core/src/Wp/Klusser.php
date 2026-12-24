@@ -253,7 +253,11 @@ final class Klusser
 
         $i = Instellingen::alle();
         $saldo = $kern->credits->saldo($uid);
-        $h .= '<div class="km-saldo"><span class="km-saldo-getal">' . (int) $saldo . '</span> <span>credits' . ($i['credits_aan'] ? ' &middot; een klus oppakken kost ' . (int) $i['kosten_per_klus'] . '' : ' &middot; credits zijn nu uitgeschakeld, oppakken is gratis') . '</span></div>';
+        // Is oppakken gratis, dan is een saldo alleen maar verwarrend.
+        $betaald = $i['credits_aan'] && (int) $i['kosten_per_klus'] > 0;
+        $h .= $betaald
+            ? '<div class="km-saldo"><span class="km-saldo-getal">' . (int) $saldo . '</span> <span>credits &middot; een klus oppakken kost ' . (int) $i['kosten_per_klus'] . '</span></div>'
+            : '<p>Een klus oppakken is nu gratis.</p>';
 
         // Klussen in de regio van deze klusser.
         $plaatsIds = array_map('intval', (array) get_user_meta($uid, self::META_PLAATSEN, true));
@@ -289,7 +293,7 @@ final class Klusser
         }
 
         $boekingen = array_slice($kern->credits->overzicht($uid), 0, 15);
-        if ($boekingen !== []) {
+        if ($betaald && $boekingen !== []) {
             $h .= '<h2 class="km-sectiekop km-klein">Mijn credits</h2><div class="km-tabelrand"><table class="km-tabel"><thead><tr><th scope="col">Datum</th><th scope="col">Reden</th><th scope="col">Aantal</th><th scope="col">Saldo</th></tr></thead><tbody>';
             foreach ($boekingen as $b) {
                 $h .= '<tr><td>' . esc_html(Weergave::datum((string) $b['aangemaakt_op'])) . '</td><td>' . esc_html(self::redenTekst((string) $b['reden'], (string) $b['toelichting'])) . '</td><td>' . esc_html(((int) $b['delta'] > 0 ? '+' : '') . (int) $b['delta']) . '</td><td>' . (int) $b['saldo_na'] . '</td></tr>';

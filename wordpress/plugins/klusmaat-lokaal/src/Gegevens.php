@@ -35,22 +35,74 @@ final class Gegevens
         ];
     }
 
-    /** @param array<string,mixed> $p */
-    public static function schoon(array $p): array
+    /**
+     * Voegt ingestuurde velden toe aan wat er al staat. Wat niet in het formulier zat, blijft zoals het was.
+     *
+     * @param array<string,mixed> $p
+     * @return array<string,mixed>
+     */
+    public static function voegSamen(array $p): array
     {
-        $tekst = static fn ($v): string => trim(sanitize_textarea_field((string) $v));
-        $uit = ['min_woorden' => (int) ($p['min_woorden'] ?? 120), 'min_woorden_hub' => (int) ($p['min_woorden_hub'] ?? 60), 'beroep' => [], 'plaats' => [], 'combo' => []];
-        foreach (array_keys(self::BEROEPEN) as $b) {
-            $uit['beroep'][$b] = $tekst($p['beroep'][$b] ?? '');
-        }
-        $slugs = array_column(self::plaatsen(), 'slug');
-        foreach ($slugs as $pl) {
-            $uit['plaats'][$pl] = $tekst($p['plaats'][$pl] ?? '');
-            foreach (array_keys(self::BEROEPEN) as $b) {
-                $uit['combo'][$b . '|' . $pl] = $tekst($p['combo'][$b . '|' . $pl] ?? '');
+        $o = get_option(self::OPTIE, []);
+        $o = is_array($o) ? $o : [];
+        foreach (['min_woorden', 'min_woorden_hub'] as $n) {
+            if (isset($p[$n])) {
+                $o[$n] = (int) $p[$n];
             }
         }
-        return $uit;
+        $slugs = array_column(self::plaatsen(), 'slug');
+        $mag = ['beroep' => array_keys(self::BEROEPEN), 'plaats' => $slugs, 'combo' => []];
+        foreach ($slugs as $pl) {
+            foreach (array_keys(self::BEROEPEN) as $b) {
+                $mag['combo'][] = $b . '|' . $pl;
+            }
+        }
+        foreach ($mag as $groep => $sleutels) {
+            foreach (is_array($p[$groep] ?? null) ? $p[$groep] : [] as $sleutel => $tekst) {
+                if (in_array($sleutel, $sleutels, true) && is_string($tekst)) {
+                    $o[$groep][$sleutel] = trim(sanitize_textarea_field($tekst));
+                }
+            }
+        }
+        return $o;
+    }
+
+    /** Een plaats kreeg een andere slug: verhuis de teksten mee, zodat er niets verdwijnt. */
+    public static function hernoem(string $oud, string $nieuw): void
+    {
+        $o = get_option(self::OPTIE, []);
+        if ($oud === '' || $nieuw === '' || $oud === $nieuw || !is_array($o)) {
+            return;
+        }
+        if (isset($o['plaats'][$oud])) {
+            $o['plaats'][$nieuw] = $o['plaats'][$oud];
+            unset($o['plaats'][$oud]);
+        }
+        foreach (array_keys(self::BEROEPEN) as $b) {
+            if (isset($o['combo'][$b . '|' . $oud])) {
+                $o['combo'][$b . '|' . $nieuw] = $o['combo'][$b . '|' . $oud];
+                unset($o['combo'][$b . '|' . $oud]);
+            }
+        }
+        update_option(self::OPTIE, $o, false);
+    }
+
+    /** Heeft deze pagina genoeg eigen tekst om naar te linken? Staat los van de vraag of hij in Google mag. */
+    public static function heeftTekst(string $beroep, string $plaatsSlug): bool
+    {
+        $o = self::opties();
+        return self::woorden((string) ($o['combo'][$beroep . '|' . $plaatsSlug] ?? '')) >= $o['min_woorden'];
+    }
+
+    /** @return array{int,int} [aantal gevulde teksten, totaal] voor een plaats, inclusief de tekst over de plaats zelf. */
+    public static function gevuld(string $plaatsSlug): array
+    {
+        $o = self::opties();
+        $klaar = trim((string) ($o['plaats'][$plaatsSlug] ?? '')) !== '' ? 1 : 0;
+        foreach (array_keys(self::BEROEPEN) as $b) {
+            $klaar += self::heeftTekst($b, $plaatsSlug) ? 1 : 0;
+        }
+        return [$klaar, count(self::BEROEPEN) + 1];
     }
 
     /** @return list<array{id:int,slug:string,naam:string}> */
@@ -117,6 +169,15 @@ final class Gegevens
         }
         set_transient($sleutel, $n, HOUR_IN_SECONDS);
         return $n;
+    }
+
+    public static function vergeetTelling(): void
+    {
+        foreach (self::plaatsen() as $p) {
+            foreach (array_keys(self::BEROEPEN) as $b) {
+                delete_transient('km_lokaal_k_' . $b . '_' . $p['id']);
+            }
+        }
     }
 
     /** @return array{bool,string} [mag in de index, reden als niet] */

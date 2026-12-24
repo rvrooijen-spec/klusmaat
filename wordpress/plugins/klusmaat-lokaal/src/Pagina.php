@@ -263,7 +263,7 @@ final class Pagina
             if ($pl && $p['slug'] === $pl['slug']) {
                 continue;
             }
-            if (Gegevens::indexeerbaar($b, $p['slug'])[0]) {
+            if (Gegevens::heeftTekst($b, $p['slug'])) {
                 $links[] = '<li><a href="' . esc_url(self::url($b, $p['slug'])) . '">' . esc_html($naam . ' in ' . $p['naam']) . '</a></li>';
             }
         }

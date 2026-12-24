@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.2.2';
+    public const VERSIE = '0.3.0';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -46,10 +46,12 @@ final class Plugin
         // Het thema en andere plugins tonen in hun teksten hoeveel klussers een klus mogen oppakken.
         add_filter('klusmaat_max_klussers', static fn (): int => (int) Instellingen::alle()['max_klussers']);
         Privacy::haken();
+        Beveiliging::haken();
         if (is_admin()) {
             Beheer::haken();
         }
-        add_action('plugins_loaded', [self::class, 'bijwerken']);
+        // Pas op init: bijwerken registreert berichttypes en linkregels, en die bestaan eerder nog niet.
+        add_action('init', [self::class, 'bijwerken'], 20);
     }
 
     public static function kern(): Kern

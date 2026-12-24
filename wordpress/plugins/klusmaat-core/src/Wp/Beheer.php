@@ -22,6 +22,9 @@ final class Beheer
         add_action('admin_post_klusmaat_controle_nu', [self::class, 'controleNu']);
         add_action('admin_notices', [self::class, 'waarschuwingen']);
         add_action('admin_head', [self::class, 'stijl']);
+        add_action('admin_print_footer_scripts', [self::class, 'stapel']);
+        BeheerTermen::haken();
+        BeheerKlusser::haken();
     }
 
     public static function menu(): void
@@ -43,7 +46,18 @@ final class Beheer
 
     public static function stijl(): void
     {
-        echo '<style>.km-adm .km-kaart{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;margin:12px 0;max-width:900px}.km-adm .km-tellers{display:flex;gap:16px;flex-wrap:wrap}.km-adm .km-teller{background:#fff;border:1px solid #c3c4c7;padding:12px 20px;min-width:140px}.km-adm .km-teller b{display:block;font-size:28px;line-height:1.2}.km-adm table.widefat td form{display:inline-block;margin:0 4px 4px 0}.km-adm .km-klein{color:#50575e;font-size:12px}</style>';
+        echo '<style>.km-adm .km-kaart{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;margin:12px 0;max-width:900px}.km-adm .km-tellers{display:flex;gap:16px;flex-wrap:wrap}.km-adm .km-teller{background:#fff;border:1px solid #c3c4c7;padding:12px 20px;min-width:140px}.km-adm .km-teller b{display:block;font-size:28px;line-height:1.2}.km-adm table.widefat td form{display:inline-block;margin:0 4px 4px 0}.km-adm .km-klein{color:#50575e;font-size:12px}.km-vinkjes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-width:700px}'
+            . '@media(max-width:782px){table.km-stapel,.km-stapel tbody,.km-stapel tr,.km-stapel td{display:block;width:auto;box-sizing:border-box}.km-stapel thead{position:absolute;left:-9999px}.km-stapel tr{border-bottom:1px solid #c3c4c7;padding:8px 0}.km-stapel td{padding:4px 12px;white-space:normal!important;overflow-wrap:anywhere}.km-stapel td[data-kop]:before{content:attr(data-kop);display:block;color:#50575e;font-size:12px}.km-stapel td:empty{display:none}.km-stapel textarea,.km-stapel input[type=text],.km-stapel input[type=url]{width:100%!important;max-width:100%}.wrap .regular-text{width:100%;max-width:100%;box-sizing:border-box}}</style>';
+    }
+
+    /** Op een telefoon worden tabellen van Klusmaat een lijst: elke cel krijgt de naam van zijn kolom mee. */
+    public static function stapel(): void
+    {
+        $scherm = get_current_screen();
+        if ($scherm === null || !str_contains((string) $scherm->id, 'klusmaat-') || in_array($scherm->base, ['edit-tags', 'term', 'edit', 'post'], true)) {
+            return;
+        }
+        echo "<script>document.querySelectorAll('.wrap table.widefat').forEach(function(t){var k=[].map.call(t.querySelectorAll('thead th'),function(h){return h.textContent.trim();});if(!k.length){return;}t.classList.add('km-stapel');t.querySelectorAll('tbody tr').forEach(function(r){if(r.children.length!==k.length){return;}[].forEach.call(r.children,function(c,i){if(k[i]&&i>0){c.setAttribute('data-kop',k[i]);}});});});</script>";
     }
 
     public static function waarschuwingen(): void
@@ -111,7 +125,7 @@ final class Beheer
         echo '<tr><td>Database-motor</td><td>' . esc_html((string) ($motor ?: 'onbekend')) . ($motor && strtolower((string) $motor) !== 'innodb' ? ' <strong>(moet InnoDB zijn, anders werken transacties niet)</strong>' : '') . '</td></tr>';
         echo '<tr><td>Beveiliging logboek en boekingen</td><td>' . (get_option('klusmaat_triggers') === 'aan' ? 'Aan' : '<strong>Uit</strong> (zie melding bovenaan)') . '</td></tr>';
         echo '<tr><td>Laatste gegevenscontrole</td><td>' . (is_array($c) ? esc_html(Weergave::tijdstip((int) $c['tijd'])) . (empty($c['meldingen']) ? ': alles klopt' : ': ' . count((array) $c['meldingen']) . ' melding(en)') : 'nog niet uitgevoerd') . '</td></tr>';
-        echo '<tr><td>Mail</td><td>Niet ingesteld. Klanten krijgen hun persoonlijke link alleen op het scherm.</td></tr>';
+        echo '<tr><td>Mail</td><td>' . esc_html((string) apply_filters('klusmaat_mailstatus', 'Staat uit. Klanten krijgen hun persoonlijke link alleen op het scherm.')) . '</td></tr>';
         echo '<tr><td>PHP-versie</td><td>' . esc_html(PHP_VERSION) . '</td></tr>';
         echo '</tbody></table>' . self::formulierStart('klusmaat_controle_nu') . '<p><button class="button">Controle nu uitvoeren</button></p></form></div>';
         echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&status=nieuw')) . '">Aanmeldingen bekijken</a> <a class="button" href="' . esc_url(admin_url('edit-tags.php?taxonomy=' . WpCatalogus::PLAATS . '&post_type=klusmaat_klus')) . '">Plaatsen beheren</a> <a class="button" href="' . esc_url(admin_url('edit-tags.php?taxonomy=' . WpCatalogus::KLUSTYPE . '&post_type=klusmaat_klus')) . '">Soorten klussen beheren</a></p></div>';
@@ -135,7 +149,7 @@ final class Beheer
         $r = Plugin::kern()->aanvragen->overzichtBeheer($status, self::PER_PAGINA, ($pagina - 1) * self::PER_PAGINA);
         echo '<div class="wrap km-adm"><h1>Klussen</h1><p>';
         foreach ([null => 'Alle', 'open' => 'Open', 'gesloten' => 'Gesloten'] as $s => $naam) {
-            echo '<a class="button' . ($s === $status ? ' button-primary' : '') . '" href="' . esc_url(add_query_arg(['page' => 'klusmaat-klussen', 'status' => $s], admin_url('admin.php'))) . '">' . esc_html($naam) . '</a> ';
+            echo '<a class="button' . ((string) $s === (string) $status ? ' button-primary' : '') . '" href="' . esc_url(add_query_arg(['page' => 'klusmaat-klussen', 'status' => $s], admin_url('admin.php'))) . '">' . esc_html($naam) . '</a> ';
         }
         echo '</p><table class="widefat striped"><thead><tr><th>Nr</th><th>Klus</th><th>Plaats</th><th>Wanneer</th><th>Klant</th><th>Status</th><th>Klussers</th><th>Geplaatst</th><th></th></tr></thead><tbody>';
         foreach ($r['rijen'] as $k) {
@@ -172,12 +186,16 @@ final class Beheer
 
     public static function klussers(): void
     {
+        if (isset($_GET['klusser'])) {
+            BeheerKlusser::scherm(sanitize_key(wp_unslash((string) $_GET['klusser'])));
+            return;
+        }
         $status = in_array($_GET['status'] ?? '', ['nieuw', 'goedgekeurd', 'afgekeurd', 'geblokkeerd'], true) ? (string) $_GET['status'] : null;
         $rijen = Plugin::kern()->klussers->overzicht($status);
         $labels = ['nieuw' => 'Nieuw', 'goedgekeurd' => 'Goedgekeurd', 'afgekeurd' => 'Afgekeurd', 'geblokkeerd' => 'Geblokkeerd'];
-        echo '<div class="wrap km-adm"><h1>Klussers</h1><p>';
+        echo '<div class="wrap km-adm"><h1 class="wp-heading-inline">Klussers</h1> <a class="page-title-action" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=nieuw')) . '">Klusser toevoegen</a><hr class="wp-header-end"><p>';
         foreach ([null => 'Alle'] + $labels as $s => $naam) {
-            echo '<a class="button' . ($s === $status ? ' button-primary' : '') . '" href="' . esc_url(add_query_arg(['page' => 'klusmaat-klussers', 'status' => $s], admin_url('admin.php'))) . '">' . esc_html($naam) . '</a> ';
+            echo '<a class="button' . ((string) $s === (string) $status ? ' button-primary' : '') . '" href="' . esc_url(add_query_arg(['page' => 'klusmaat-klussers', 'status' => $s], admin_url('admin.php'))) . '">' . esc_html($naam) . '</a> ';
         }
         echo '</p><table class="widefat striped"><thead><tr><th>Klusser</th><th>Werkt in</th><th>Doet</th><th>Status</th><th>Credits</th><th>Acties</th></tr></thead><tbody>';
         foreach ($rijen as $k) {
@@ -186,7 +204,7 @@ final class Beheer
             $namen = static function (string $meta, string $tax) use ($uid): string {
                 return esc_html(implode(', ', array_map(static fn ($id) => WpCatalogus::naam((int) $id, $tax), (array) get_user_meta($uid, $meta, true))));
             };
-            echo '<tr><td><strong>' . esc_html($u ? $u->display_name : 'Onbekend (' . $uid . ')') . '</strong><br>' . esc_html($u ? $u->user_email : '') . '<br>' . esc_html((string) get_user_meta($uid, 'klusmaat_telefoon', true)) . '<br><span class="km-klein">Aangemeld ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</span></td>';
+            echo '<tr><td><strong>' . ($u ? '<a href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid)) . '">' . esc_html($u->display_name) . '</a>' : 'Onbekend (' . $uid . ')') . '</strong><br>' . esc_html($u ? $u->user_email : '') . '<br>' . esc_html((string) get_user_meta($uid, 'klusmaat_telefoon', true)) . '<br><span class="km-klein">Aangemeld ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</span></td>';
             echo '<td>' . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . '</td><td>' . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE) . '</td>';
             echo '<td>' . esc_html($labels[$k['status']] ?? $k['status']) . '</td><td>' . (int) $k['saldo'] . '</td><td>';
             foreach ([['goedkeuren', 'Goedkeuren', $k['status'] !== 'goedgekeurd'], ['afkeuren', 'Afkeuren', $k['status'] !== 'afgekeurd'], ['blokkeren', 'Blokkeren', $k['status'] !== 'geblokkeerd']] as [$aktie, $tekst, $toon]) {
@@ -254,9 +272,47 @@ final class Beheer
         echo self::formulierStart('klusmaat_logboek_download') . '<p><button class="button">Logboek downloaden (tekstbestand)</button></p></form>';
         echo '<table class="widefat striped"><thead><tr><th>Tijd</th><th>Door</th><th>Actie</th><th>Onderwerp</th><th>Details</th></tr></thead><tbody>';
         foreach ($rijen as $r) {
-            echo '<tr><td>' . esc_html(Weergave::datum((string) $r['tijd'])) . '</td><td>' . esc_html($r['actor_type'] . ' ' . $r['actor_id']) . '</td><td>' . esc_html((string) $r['actie']) . '</td><td>' . esc_html($r['object_type'] . ' ' . $r['object_id']) . '</td><td><code>' . esc_html((string) $r['details']) . '</code></td></tr>';
+            echo '<tr><td>' . esc_html(Weergave::datum((string) $r['tijd'])) . '</td><td>' . esc_html(self::wie((string) $r['actor_type'], (int) $r['actor_id'])) . '</td><td>' . esc_html(self::ACTIES[(string) $r['actie']] ?? ucfirst(str_replace('_', ' ', (string) $r['actie']))) . '</td><td>' . esc_html(ucfirst($r['object_type'] === 'aanvraag' ? 'klus' : (string) $r['object_type']) . ' ' . $r['object_id']) . '</td><td>' . esc_html(self::details((string) $r['details'])) . '</td></tr>';
         }
         echo '</tbody></table></div>';
+    }
+
+    private const ACTIES = [
+        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt',
+        'klusser_aangemeld' => 'Klusser aangemeld', 'klusser_goedgekeurd' => 'Klusser goedgekeurd', 'klusser_opnieuw_goedgekeurd' => 'Klusser opnieuw goedgekeurd',
+        'klusser_afgekeurd' => 'Klusser afgekeurd', 'klusser_geblokkeerd' => 'Klusser geblokkeerd', 'credits_geboekt' => 'Credits geboekt',
+        'klussen_geanonimiseerd' => 'Oude klussen gewist', 'gegevens_gewist_op_verzoek' => 'Gegevens gewist op verzoek',
+    ];
+
+    private static function wie(string $type, int $id): string
+    {
+        return match ($type) {
+            'klant' => 'Klant',
+            'systeem' => 'Automatisch',
+            default => ucfirst($type) . ' ' . $id,
+        };
+    }
+
+    /** Maakt van de technische details een leesbare regel. Het tekstbestand houdt de ruwe gegevens. */
+    private static function details(string $json): string
+    {
+        $d = json_decode($json, true);
+        if (!is_array($d)) {
+            return $json;
+        }
+        $uit = [];
+        foreach ($d as $k => $v) {
+            $uit[] = match ((string) $k) {
+                'plaats_id' => WpCatalogus::naam((int) $v, WpCatalogus::PLAATS),
+                'klustype_id' => WpCatalogus::naam((int) $v, WpCatalogus::KLUSTYPE),
+                'kosten' => (int) $v === 0 ? 'gratis' : (int) $v . ' credit(s)',
+                'delta' => ((int) $v > 0 ? '+' : '') . (int) $v . ' credit(s)',
+                'saldo_na' => 'saldo ' . (int) $v,
+                'reden' => ['gratis_start' => 'gratis bij goedkeuring', 'oppakken' => 'klus opgepakt'][(string) $v] ?? (string) $v,
+                default => str_replace('_', ' ', (string) $k) . ': ' . (is_scalar($v) ? (string) $v : wp_json_encode($v)),
+            };
+        }
+        return implode(', ', $uit);
     }
 
     public static function logboekDownload(): void

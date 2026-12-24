@@ -7,6 +7,30 @@ namespace Klusmaat\Core\Wp;
 final class Beveiliging
 {
     /** Verborgen veld dat mensen niet zien en spambots wel invullen. */
+    /** Inlognamen horen niet openbaar te zijn: sluit de lijst met gebruikers, auteurspagina's en de auteur in ingesloten berichten af. */
+    public static function haken(): void
+    {
+        add_filter('rest_authentication_errors', static function (mixed $fout): mixed {
+            $route = (string) ($GLOBALS['wp']->query_vars['rest_route'] ?? '');
+            if (!is_wp_error($fout) && !is_user_logged_in() && preg_match('#^/wp/v2/users(/|$)#i', $route)) {
+                return new \WP_Error('rest_forbidden', 'Niet openbaar.', ['status' => 401]);
+            }
+            return $fout;
+        }, 100);
+        add_action('template_redirect', static function (): void {
+            if ((is_author() || isset($_GET['author'])) && !is_user_logged_in()) { // phpcs:ignore WordPress.Security.NonceVerification
+                wp_safe_redirect(home_url('/'), 301);
+                exit;
+            }
+        }, 0);
+        add_filter('oembed_response_data', static function (array $d): array {
+            unset($d['author_name'], $d['author_url']);
+            return $d;
+        });
+        // WordPress vertelt bij inloggen welke helft fout was. Dat verraadt of een naam bestaat.
+        add_filter('login_errors', static fn (string $f): string => isset($GLOBALS['errors']) && $GLOBALS['errors'] instanceof \WP_Error && array_intersect($GLOBALS['errors']->get_error_codes(), ['invalid_username', 'incorrect_password', 'invalid_email']) !== [] ? 'De inloggegevens kloppen niet.' : $f);
+    }
+
     public static function honeypotVeld(): string
     {
         return '<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Laat dit veld leeg<input type="text" name="km_website" tabindex="-1" autocomplete="off" value=""></label></div>';

@@ -6,7 +6,7 @@ namespace Klusmaat\Blog;
 /** Opstart van de child-plugin Blog. Werkt alleen als Klusmaat Core actief is. */
 final class Start
 {
-    public const VERSIE = '0.2.0';
+    public const VERSIE = '0.2.1';
     private const SLUG = 'blog';
 
     public static function kernActief(): bool
@@ -33,7 +33,7 @@ final class Start
                 }
                 return $k;
             });
-            add_action('plugins_loaded', [self::class, 'bijwerken'], 30);
+            add_action('init', [self::class, 'bijwerken'], 20); // eerder bestaan berichttypes en linkregels nog niet
         }, 20);
     }
 

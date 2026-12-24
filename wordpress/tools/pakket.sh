@@ -15,7 +15,7 @@ cat > "$D/klusmaat-installatie.php" <<'PHP'
 /**
  * Plugin Name: Klusmaat Installatie
  * Description: Zet bij het activeren het thema en alle Klusmaat-plugins op hun plek en schakelt zichzelf daarna uit. Er wordt niets geactiveerd. Verwijder deze plugin als hij klaar is.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5
@@ -38,6 +38,11 @@ register_activation_hook(__FILE__, static function (): void {
             }
         }
     }
+    // Anders kan de server nog even de oude code uit zijn geheugen draaien.
+    if (function_exists('wp_opcache_invalidate_directory')) {
+        wp_opcache_invalidate_directory(WP_PLUGIN_DIR);
+        wp_opcache_invalidate_directory(get_theme_root());
+    }
     wp_clean_plugins_cache();
     wp_clean_themes_cache();
     set_transient('klusmaat_installatie', 1, 300);
@@ -48,7 +53,7 @@ add_action('admin_init', static function (): void {
         deactivate_plugins(plugin_basename(__FILE__));
         delete_transient('klusmaat_installatie');
         add_action('admin_notices', static function (): void {
-            echo '<div class="notice notice-success"><p>Klusmaat staat klaar. Activeer nu de Klusmaat-plugins en het thema. De plugin Klusmaat Installatie mag weg.</p></div>';
+            echo '<div class="notice notice-success"><p>Klusmaat is bijgewerkt. Wat al aan stond, blijft aan. Eerste installatie? Activeer dan nu de Klusmaat-plugins en het thema.</p></div>';
         });
     }
 });

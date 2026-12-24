@@ -37,6 +37,16 @@ final class Beheer
         exit;
     }
 
+    /** @param array<string,mixed> $v @return list<string> */
+    private static function vast(array $v): array
+    {
+        $w = $v['woorden'] ?? [];
+        foreach ($v['varianten'] ?? [] as $variant) {
+            $w = array_merge($w, (array) ($variant[0] ?? []));
+        }
+        return array_values(array_unique($w));
+    }
+
     public static function scherm(): void
     {
         $gemist = get_option(Pagina::GEMIST, []);
@@ -59,9 +69,9 @@ final class Beheer
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="klusmaat_hulp">';
         wp_nonce_field('klusmaat_hulp');
-        echo '<p><button class="button" name="wis" value="1">Lijst wissen</button></p><h2>Eigen zoekwoorden</h2><p>Gescheiden door komma\'s.</p><table class="form-table">';
+        echo '<p><button class="button" name="wis" value="1">Lijst wissen</button></p><h2>Zoekwoorden per klusvraag</h2><p>Elke klusvraag kent al vaste zoekwoorden; die staan eronder. Het vak is alleen voor extra woorden die je zelf wilt toevoegen, gescheiden door komma\'s. Leeg laten mag.</p><table class="form-table">';
         foreach (Vragen::LIJST as $slug => $v) {
-            echo '<tr><th><label for="w-' . esc_attr($slug) . '">' . esc_html($v['naam']) . '</label></th><td><textarea id="w-' . esc_attr($slug) . '" name="woorden[' . esc_attr($slug) . ']" rows="2" cols="70">' . esc_textarea(implode(', ', $extra[$slug] ?? [])) . '</textarea><br><a href="' . esc_url(Pagina::url($slug)) . '">Bekijk pagina</a></td></tr>';
+            echo '<tr><th><label for="w-' . esc_attr($slug) . '">' . esc_html($v['naam']) . '</label></th><td><textarea id="w-' . esc_attr($slug) . '" name="woorden[' . esc_attr($slug) . ']" rows="2" class="large-text" placeholder="Extra woorden, niet verplicht">' . esc_textarea(implode(', ', $extra[$slug] ?? [])) . '</textarea><p class="description"><strong>Kent al:</strong> ' . esc_html(implode(', ', self::vast($v))) . '</p><a href="' . esc_url(Pagina::url($slug)) . '">Bekijk pagina</a></td></tr>';
         }
         echo '</table>';
         submit_button('Opslaan', 'primary', 'opslaan');

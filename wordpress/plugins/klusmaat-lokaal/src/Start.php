@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 namespace Klusmaat\Lokaal;
 
+use Klusmaat\Core\Wp\WpCatalogus;
+
 final class Start
 {
-    public const VERSIE = '0.2.0';
+    public const VERSIE = '0.3.0';
     private const OPTIE_VERSIE = 'klusmaat_lokaal_versie';
+
+    /** @var array<int,string> */
+    private static array $oudeSlug = [];
 
     public static function start(): void
     {
@@ -22,6 +27,20 @@ final class Start
             return;
         }
         add_action('init', [Pagina::class, 'regels'], 6);
+        // Slug van een plaats gewijzigd: onthoud de oude en verhuis daarna de teksten.
+        add_action('edit_terms', static function (int $id, string $tax): void {
+            $t = $tax === WpCatalogus::PLAATS ? get_term($id, $tax) : null;
+            self::$oudeSlug[$id] = $t instanceof \WP_Term ? $t->slug : '';
+        }, 10, 2);
+        add_action('edited_' . WpCatalogus::PLAATS, static function (int $id): void {
+            $t = get_term($id, WpCatalogus::PLAATS);
+            if ($t instanceof \WP_Term) {
+                Gegevens::hernoem(self::$oudeSlug[$id] ?? '', $t->slug);
+            }
+        });
+        // Status van een klusser gewijzigd: tel meteen opnieuw hoeveel klussers er per plaats en vak zijn.
+        add_action('klusmaat_klusser_status_gewijzigd', [Gegevens::class, 'vergeetTelling']);
+        add_action('klusmaat_klusser_gewijzigd', [Gegevens::class, 'vergeetTelling']);
         Pagina::haken();
         Sitemap::haken();
         if (is_admin()) {
