@@ -1,11 +1,12 @@
 {
  "formaat": 1,
- "nummer": 2,
- "commit": "a60071504a7f72b42c507ea5fd0d4365603da737",
+ "nummer": 3,
+ "commit": "c9fd54efd6f6f4d8000ca70d051cc0b908ee2be3",
  "datum": "2026-12-25",
- "titel": "Betere controle bij updates",
+ "titel": "Claude kan inloggen zonder jouw wachtwoord",
  "nieuws": [
-  "De site merkt het nu als de beveiliging van de hosting haar eigen controle tegenhoudt"
+  "Claude krijgt een eigen account met minder rechten dan jij",
+  "Je krijgt bericht bij elke inlog en kunt het uitzetten bij Klusmaat > Updates"
  ],
  "eisen": {
   "php": "8.1",
@@ -287,15 +288,16 @@
   {
    "naam": "klusmaat-updates",
    "soort": "plugin",
-   "versie": "0.1.1",
+   "versie": "0.2.0",
    "aan": true,
    "bestanden": {
-    "klusmaat-updates.php": "f9b086199c4b0e83794c8f426fa55b1dcf9580faa6c379a8ff9fd346948de568",
-    "src/Beheer.php": "1f196b57f8c7d02afcb435324039ea976d76c7decdeabfd734a3be8fddf866e7",
+    "klusmaat-updates.php": "9894a9f6f165f85ba363f70f3151374931cab0b181d7e47de4fa3bb65b3b58bc",
+    "src/Beheer.php": "6d4e514d295a82f32ad1aa0c28badc92c3b5013d917ef367e9f44f11b90a0207",
     "src/Bijwerker.php": "2f73affa65a4e6621f06c93bfdd756e6d9125d030697404fd9eb19563c447097",
-    "src/Bron.php": "9597bde7a743e60632088132b2e5c049fbe2c14f5a3d30b282c8d9b33b830969",
+    "src/Bron.php": "a498224313024be47d58ca647c336089799c1d020599c919680b44c78750e6b5",
     "src/Proef.php": "6f13499c9ff8c0f66f6a4877e510ce5b5ad342002fb4856cb681049bcbac4d49",
-    "src/Stand.php": "91e632812de99a69c5b2aa17b10717e2348e8ce87ea0f570e582d40064afe5a2",
+    "src/Stand.php": "83757ae679d6c8139f0ffd98998c690f8d64f7e8e0474a15c6191eb29042463b",
+    "src/Toegang.php": "a7030b765cce21a2cf308c2beab9bec9db8ae9eaabab8583e8492a0cf8844459",
     "src/Wissel.php": "1093026ba64f6c639995caedf5e2cefca3a5d8b5c7bbdc42df1e1c99ef936e5e",
     "src/noodherstel.php": "3856e114303f01f3671bf81c3df1767f209d0883446c6a0177994c38b97f0090",
     "uninstall.php": "5175df0f14450f36c4e65ac82082ff7387d3a1cbebdbce0d2abbbfe5bd58a8f8"
