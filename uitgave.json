@@ -1,14 +1,11 @@
 {
  "formaat": 1,
- "nummer": 1,
- "commit": "0abc13684f8841c8bcd665f82fd436444bc9e05c",
+ "nummer": 2,
+ "commit": "a60071504a7f72b42c507ea5fd0d4365603da737",
  "datum": "2026-12-25",
- "titel": "Foto's, bedrijfsprofiel, beoordelingen en automatische updates",
+ "titel": "Betere controle bij updates",
  "nieuws": [
-  "Klanten voegen foto's toe, kiezen een beltijd en 3 tot 8 klussers",
-  "Klussers maken een bedrijfsprofiel met projecten",
-  "Klanten beoordelen klussers met sterren",
-  "De site werkt zichzelf voortaan bij"
+  "De site merkt het nu als de beveiliging van de hosting haar eigen controle tegenhoudt"
  ],
  "eisen": {
   "php": "8.1",
@@ -290,14 +287,14 @@
   {
    "naam": "klusmaat-updates",
    "soort": "plugin",
-   "versie": "0.1.0",
+   "versie": "0.1.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-updates.php": "f1e06e4e20f0d33291eebc51e5b8ab56089bc0d96bf2f2c66263283e00284729",
+    "klusmaat-updates.php": "f9b086199c4b0e83794c8f426fa55b1dcf9580faa6c379a8ff9fd346948de568",
     "src/Beheer.php": "1f196b57f8c7d02afcb435324039ea976d76c7decdeabfd734a3be8fddf866e7",
-    "src/Bijwerker.php": "26b5f7278fc6412cf59a968d0651285417a90ed5e28348b645398e3d63c62dd5",
+    "src/Bijwerker.php": "2f73affa65a4e6621f06c93bfdd756e6d9125d030697404fd9eb19563c447097",
     "src/Bron.php": "9597bde7a743e60632088132b2e5c049fbe2c14f5a3d30b282c8d9b33b830969",
-    "src/Proef.php": "557ffbbadaae6dd3a763d57df8eca75110302a2c2707cfb4f05250b4b666bbc3",
+    "src/Proef.php": "6f13499c9ff8c0f66f6a4877e510ce5b5ad342002fb4856cb681049bcbac4d49",
     "src/Stand.php": "91e632812de99a69c5b2aa17b10717e2348e8ce87ea0f570e582d40064afe5a2",
     "src/Wissel.php": "1093026ba64f6c639995caedf5e2cefca3a5d8b5c7bbdc42df1e1c99ef936e5e",
     "src/noodherstel.php": "3856e114303f01f3671bf81c3df1767f209d0883446c6a0177994c38b97f0090",
