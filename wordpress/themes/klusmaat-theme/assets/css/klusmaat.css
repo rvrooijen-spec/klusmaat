@@ -369,3 +369,46 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 /* Winkellinks bij benodigdheden */
 .km-winkellink { color: var(--km-balpen); text-decoration: underline; text-underline-offset: 3px; }
 .km-winkeluitleg { font-size: 15px; margin: 12px 0 0; }
+
+/* Foto's bij een klus en bestandsvelden */
+.km-fotorij { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.km-fotorij:empty { display: none; }
+.km-fotorij img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--km-rijlijn); }
+.km-fotorij p { grid-column: 1 / -1; }
+.km-bestand { font: inherit; font-size: 16px; padding: 12px 0; max-width: 100%; }
+.km-bestand::file-selector-button { font: inherit; font-weight: 700; min-height: 44px; margin-right: 12px; padding: 0 16px; border: 2px solid var(--km-inkt); border-radius: 0; background: transparent; color: var(--km-inkt); cursor: pointer; }
+.km-bestand::file-selector-button:hover { background: var(--km-inkt); color: var(--km-papier); }
+
+/* Bedrijfsprofiel */
+.km-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-pagina .km-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--km-inkt); color: var(--km-inkt); font-weight: 700; text-decoration: none; }
+.km-pagina .km-tabs a[aria-current] { background: var(--km-inkt); color: var(--km-papier); }
+.km-schakels { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-schakel { position: relative; cursor: pointer; }
+.km-schakel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.km-schakel span { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--km-veldlijn); font-size: 17px; color: var(--km-inkt); }
+.km-schakel input:checked + span { border-color: var(--km-inkt); background: var(--km-inkt); color: var(--km-papier); }
+.km-schakel input:checked + span::before { content: "✓"; margin-right: 8px; }
+.km-schakel input:focus-visible + span { outline: 3px solid var(--km-balpen); outline-offset: 2px; }
+.km-bon button.km-alles { align-self: flex-start; min-height: 44px; margin: 0 0 8px; padding: 0; border: 0; background: transparent; color: var(--km-balpen); font: inherit; font-size: 16px; text-decoration: underline; cursor: pointer; }
+.km-bon button.km-alles[hidden] { display: none; }
+.km-projectrij { flex-direction: row; gap: 18px; }
+.km-projectrij img { width: 96px; height: 96px; object-fit: cover; flex: 0 0 auto; }
+.km-projectrij > div { display: flex; flex-direction: column; gap: 10px; }
+.km-weg summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--km-fout); }
+.km-bedrijf-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.km-bedrijf-kop > div { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; }
+.km-bedrijf-kop img { width: 112px; height: 112px; object-fit: contain; background: var(--km-papier); }
+.km-bedrijf-over { max-width: 680px; font-size: 19px; }
+.km-bedrijf-over p { margin: 0 0 1em; }
+.km-project { border-top: 2px solid var(--km-inkt); padding-top: 18px; }
+.km-project h3 { margin: 0 0 8px; font-size: 24px; }
+.km-project p { max-width: 680px; margin: 0 0 1em; }
+.km-projectfotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.km-projectfotos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Beoordelen */
+.km-schaal { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; max-width: 620px; margin-bottom: 6px; }
+.km-schaal .km-schakel span { justify-content: center; padding: 0; font-family: var(--km-font-pen); font-size: 24px; font-weight: 700; }
+.km-schaal .km-schakel input:checked + span::before { content: none; }
+.km-nogeen summary { color: var(--km-balpen); }

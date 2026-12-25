@@ -16,7 +16,7 @@ final class Llms
         $r = [];
         $r[] = '# Klusmaat';
         $r[] = '';
-        $r[] = '> Klusmaat is een Nederlands platform dat klanten in Roosendaal, Bergen op Zoom en de dorpen tot ongeveer 10 kilometer eromheen koppelt aan goedgekeurde klussers. Een klant zet zijn klus gratis op een werkbon, zonder te registreren. Maximaal ' . self::woord($max) . ' ' . ($max === 1 ? 'klusser pakt' : 'klussers pakken') . ' de klus op en ' . ($max === 1 ? 'neemt' : 'nemen') . ' contact op.';
+        $r[] = '> Klusmaat is een Nederlands platform dat klanten in Roosendaal, Bergen op Zoom en de dorpen tot ongeveer 10 kilometer eromheen koppelt aan goedgekeurde klussers. Een klant zet zijn klus gratis op een werkbon, zonder te registreren. Maximaal ' . self::woord($max) . ' ' . ($max === 1 ? 'klusser pakt' : 'klussers pakken') . ' de klus op en ' . ($max === 1 ? 'neemt' : 'nemen') . ' contact op.' . ((int) apply_filters('klusmaat_max_klussers_klant', 0) > $max ? ' De klant kan op de werkbon zelf een hoger aantal kiezen.' : '');
         $r[] = '';
         $r[] = '## Vaste feiten';
         $r[] = '';
@@ -209,7 +209,7 @@ final class Llms
             ['Kost het iets om een klus te plaatsen?', 'Nee. Voor klanten is het gratis.'],
             ['Moet ik me registreren?', 'Nee. Na het invullen krijg je een persoonlijke link waarmee je je klus bekijkt en sluit.'],
             ['In welke plaatsen werkt Klusmaat?', self::opsomming($plaatsen) . '. Alleen in Nederland.'],
-            ['Wie ziet mijn gegevens?', 'Alleen de klussers die je klus oppakken, maximaal ' . $woord . '. Voordat een klusser je klus oppakt, ziet hij alleen je plaats en wat er moet gebeuren.'],
+            ['Wie ziet mijn gegevens?', 'Alleen de klussers die je klus oppakken, maximaal ' . $woord . ((int) apply_filters('klusmaat_max_klussers_klant', 0) > $max ? ', tenzij je zelf meer kiest' : '') . '. Voordat een klusser je klus oppakt, ziet hij alleen je plaats en wat er moet gebeuren.'],
             ['Zit ik ergens aan vast?', 'Nee. Prijs en planning spreek je zelf af met de klusser.'],
             ['Hoe word ik klusser?', 'Meld je aan op de pagina Klusser worden. Klusmaat bekijkt je aanmelding voordat je klussen ziet.'],
         ]);

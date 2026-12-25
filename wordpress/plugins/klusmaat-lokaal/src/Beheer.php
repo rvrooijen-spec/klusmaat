@@ -126,14 +126,14 @@ final class Beheer
                 $totaal++;
                 $klaar += $goed ? 1 : 0;
                 $inIndex += $index ? 1 : 0;
-                $rijen .= '<td><a href="' . esc_url(self::link(['plaats' => $p['slug']]) . '#vak-' . $b) . '" class="' . ($goed ? 'km-goed' : 'km-kort') . '">' . ($goed ? 'Tekst klaar' : ($w === 0 ? 'Leeg' : $w . ' woorden')) . '</a>' . ($index ? '<br><small>In Google</small>' : '') . '</td>';
+                $rijen .= '<td><a href="' . esc_url(self::link(['plaats' => $p['slug']]) . '#vak-' . $b) . '" class="' . ($goed ? 'km-goed' : 'km-kort') . '">' . ($goed ? 'Tekst klaar' : ($w === 0 ? 'Leeg' : $w . ' woorden')) . '</a>' . ($index ? '<br><small>Mag in Google</small>' : '') . '</td>';
             }
             $rijen .= '</tr>';
         }
         $rijen .= '<tr><td><strong>Algemeen</strong></td>';
         foreach (array_keys(Gegevens::BEROEPEN) as $b) {
             $goed = Gegevens::indexeerbaar($b, null)[0];
-            $rijen .= '<td><a href="' . esc_url(self::link(['vak' => $b])) . '" class="' . ($goed ? 'km-goed' : 'km-kort') . '">' . ($goed ? 'Tekst klaar' : 'Te kort') . '</a>' . ($goed ? '<br><small>In Google</small>' : '') . '</td>';
+            $rijen .= '<td><a href="' . esc_url(self::link(['vak' => $b])) . '" class="' . ($goed ? 'km-goed' : 'km-kort') . '">' . ($goed ? 'Tekst klaar' : 'Te kort') . '</a>' . ($goed ? '<br><small>Mag in Google</small>' : '') . '</td>';
         }
         $rijen .= '</tr>';
 
@@ -182,7 +182,7 @@ final class Beheer
         foreach (Gegevens::BEROEPEN as $b => $def) {
             [$mag, $reden] = Gegevens::indexeerbaar($b, $p['slug']);
             $n = Gegevens::klussers($b, $p['id']);
-            echo '<div class="km-vak" id="vak-' . esc_attr($b) . '"><h2>' . esc_html($def[0] . ' in ' . $p['naam']) . '</h2><p><a href="' . esc_url(Pagina::url($b, $p['slug'])) . '" target="_blank">Bekijk de pagina</a> &middot; ' . $n . ($n === 1 ? ' goedgekeurde klusser' : ' goedgekeurde klussers') . ' &middot; ' . ($mag ? '<span class="km-goed">In Google</span>' : 'Nog niet in Google: ' . esc_html($reden)) . '</p>';
+            echo '<div class="km-vak" id="vak-' . esc_attr($b) . '"><h2>' . esc_html($def[0] . ' in ' . $p['naam']) . '</h2><p><a href="' . esc_url(Pagina::url($b, $p['slug'])) . '" target="_blank">Bekijk de pagina</a> &middot; ' . $n . ($n === 1 ? ' goedgekeurde klusser' : ' goedgekeurde klussers') . ' &middot; ' . ($mag ? '<span class="km-goed">Mag in Google</span>' : 'Nog niet in Google: ' . esc_html($reden)) . '</p>';
             self::tekstveld('combo[' . $b . '|' . $p['slug'] . ']', 'km-t-' . $b, (string) ($o['combo'][$b . '|' . $p['slug']] ?? ''), (int) $o['min_woorden'], 10, $def[0] . ' in ' . $p['naam']);
             echo '</div>';
         }

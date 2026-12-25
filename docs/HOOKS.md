@@ -14,6 +14,20 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_dashboard_blokken | filter | $html, $userId; geeft html terug |
 | klusmaat_max_klussers | filter | geeft het maximum aantal klussers per klus uit de instellingen; thema en klusmaat-ai tonen het in hun teksten |
 | klusmaat_hoofdplaatsen | filter (thema) | slugs van de plaatsen die op de home groot staan; standaard roosendaal en bergen-op-zoom |
+| klusmaat_max_klussers_klant | filter | hoogste aantal klussers dat de klant zelf mag kiezen; niet hoger dan klusmaat_max_klussers betekent: geen keuze |
+| klusmaat_werkbon_na_omschrijving / klusmaat_werkbon_fouten | filter | $html, $fouten: extra velden op de werkbon / $fouten, $post: die velden controleren |
+| klusmaat_klus_details | filter | $html, $klus, 'klant'/'klusser'/'beheer', $token; klusser alleen na oppakken |
+| klusmaat_open_klus_details | filter | $html, $klus; ook voor klussers die nog niet oppakten, dus nooit gegevens van de klant |
+| klusmaat_mijnklus_gesloten | filter | $html, $klus, $token: op de klantpagina van een gesloten klus |
+| klusmaat_klant_ziet_klusser | filter | $html, $userId, $klus: achter de naam van een klusser op de klantpagina |
+| klusmaat_dashboard_boven | filter | $html, $userId |
+| klusmaat_klusser_pauze | filter | $uitleg, $userId; geef tekst terug en de klusser krijgt geen nieuwe klussen. Vraag het op met `Plugin::pauze($uid)`. Verandert het, roep dan actie klusmaat_klusser_pauze_gewijzigd aan |
+| klusmaat_beheer_klusser_regel / klusmaat_beheer_klusser_blokken | filter | $html, $userId: in de klusserslijst / op het scherm van één klusser |
+| klusmaat_logboek_acties | filter | code => leesbare naam |
+| klusmaat_gegevens_gewist | actie | $klusIds; verwijder wat je over deze klussen bewaart |
+| klusmaat_mail_stuur | actie (klusmaat-mail) | $type, $naar, $ctx (_blokken, _knop, _slot); meld het type aan met filter klusmaat_mail_typen |
+| klusmaat_lokaal_blokken | filter (klusmaat-lokaal) | $html, $soortId, $plaats |
+| klusmaat_profiel_onder_naam / klusmaat_profiel_onderaan | filter (klusmaat-profiel) | $html, $userId |
 | klusmaat_chat_zichtbaar | filter (klusmaat-chat) | true/false: staat de chat op deze pagina |
 | klusmaat_chat_max_nieuw_per_uur | filter (klusmaat-chat) | rem op nieuwe gesprekken voor de hele site, standaard 60 |
 | klusmaat_llms_regels / klusmaat_llms_vragen | filter (klusmaat-ai) | regels en veelgestelde vragen van /llms.txt aanpassen |

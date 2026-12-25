@@ -6,7 +6,7 @@ namespace Klusmaat\Mail;
 /** Opstart van klusmaat-mail: koppelt aan de haken van klusmaat-core en regelt activatie en plannen. */
 final class Start
 {
-    public const VERSIE = '0.1.0';
+    public const VERSIE = '0.2.0';
     private const OPTIE_VERSIE = 'klusmaat_mail_versie';
 
     public static function start(): void

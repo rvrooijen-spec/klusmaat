@@ -89,6 +89,12 @@ final class Berichten
                 $m['knop'] = ['Naar het beheer', (string) $ctx['beheer_url']];
                 break;
         }
+        // Mails van andere plugins geven hun knop, blokken en slottekst zelf mee.
+        foreach (['blokken', 'knop', 'slot'] as $deel) {
+            if (!isset($m[$deel]) && !empty($ctx['_' . $deel])) {
+                $m[$deel] = $ctx['_' . $deel];
+            }
+        }
         $voet = [];
         if ($afmeldUrl !== '') {
             $voet[] = 'Je krijgt deze mail omdat je klusser bent bij Klusmaat. <a href="' . esc_url($afmeldUrl) . '" style="color:#2547B5">Pas je meldingen aan of meld je af</a>.';
@@ -104,7 +110,7 @@ final class Berichten
     public static function voorbeeld(string $type): array
     {
         $dash = home_url('/mijn-klussen/');
-        return [
+        return (array) apply_filters('klusmaat_mail_voorbeeld', [], $type) + [
             'voornaam' => 'Jan', 'naam' => 'Jan de Vries', 'plaats' => 'Roosendaal', 'klus_soort' => 'Binnen schilderen', 'wanneer' => 'Binnen een week',
             'omschrijving_kort' => 'Woonkamer en gang schilderen, ongeveer 40 m2.', 'link' => home_url('/mijn-klus/?k=voorbeeld'), 'dashboard_url' => $dash,
             'beheer_url' => admin_url('admin.php?page=klusmaat-klussers'), 'saldo' => 5, 'kosten' => 1, 'max' => 3, 'n' => 1, 'plekken' => 2, 'aantal' => 3,

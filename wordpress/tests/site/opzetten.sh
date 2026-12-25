@@ -35,7 +35,7 @@ for p in "$REPO"/plugins/*; do ln -sfn "$p" "wp/wp-content/plugins/$(basename "$
 ln -sfn "$REPO/themes/klusmaat-theme" wp/wp-content/themes/klusmaat-theme
 $W theme activate klusmaat-theme
 # Kern eerst; de rest hangt ervan af.
-for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai klusmaat-vindbaar klusmaat-chat; do
+for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai klusmaat-vindbaar klusmaat-chat klusmaat-fotos klusmaat-profiel klusmaat-beoordelingen; do
   [ -d "wp/wp-content/plugins/$p" ] && $W plugin activate "$p"
 done
 # Met KM_RANKMATH=1 ook Rank Math, zoals op de echte site gepland (de registratie overgeslagen, zoals de wizard doet).

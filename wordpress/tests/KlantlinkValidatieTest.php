@@ -51,4 +51,26 @@ final class KlantlinkValidatieTest extends TestCase
             }
         }
     }
+
+    public function testBeltijdAlleenVoorWieDeKlusOppakte(): void
+    {
+        $r = $this->kern->aanvragen->plaats($this->klusInvoer(['bel_momenten' => ['avond', 'onzin']]));
+        $this->assertSame('avond', $this->kern->aanvragen->voorKlant($r['token'])['bel_momenten']);
+        $this->assertTrue(!in_array('bel_momenten', $this->openbareVelden(), true));
+    }
+
+    /** @return list<string> */
+    private function openbareVelden(): array
+    {
+        $c = new \ReflectionClassConstant(Aanvragen::class, 'OPENBAAR');
+        return array_map('trim', explode(',', (string) $c->getValue()));
+    }
+
+    public function testFoutenPlaatstNiets(): void
+    {
+        $voor = $this->db->fetchValue('SELECT COUNT(*) FROM ' . $this->db->tabel('aanvragen'), []);
+        $this->assertSame([], $this->kern->aanvragen->fouten($this->klusInvoer()));
+        $this->assertTrue(isset($this->kern->aanvragen->fouten($this->klusInvoer(['postcode' => 'x']))['postcode']));
+        $this->assertSame($voor, $this->db->fetchValue('SELECT COUNT(*) FROM ' . $this->db->tabel('aanvragen'), []));
+    }
 }

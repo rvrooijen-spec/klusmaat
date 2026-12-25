@@ -13,7 +13,7 @@ final class Aanvragen
     /** Velden die elke goedgekeurde klusser mag zien. */
     private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op';
     /** Velden die pas na het oppakken zichtbaar zijn. */
-    private const CONTACT = 'naam, email, telefoon, adres, postcode';
+    private const CONTACT = 'naam, email, telefoon, adres, postcode, bel_momenten';
 
     public function __construct(
         private Database $db,
@@ -35,15 +35,39 @@ final class Aanvragen
         $schoon = $this->valideer($invoer);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $id = $this->db->insert(
-            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, status, max_klussers, opgepakt_aantal, aangemaakt_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
+            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, bel_momenten, status, max_klussers, opgepakt_aantal, aangemaakt_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
             [
                 self::hashToken($token), $schoon['klustype_id'], $schoon['plaats_id'], $schoon['omschrijving'], $schoon['gewenst_moment'],
-                $schoon['naam'], $schoon['email'], $schoon['telefoon'], $schoon['adres'], $schoon['postcode'],
-                'open', $this->config->maxKlussersPerKlus, gmdate('Y-m-d H:i:s'),
+                $schoon['naam'], $schoon['email'], $schoon['telefoon'], $schoon['adres'], $schoon['postcode'], $schoon['bel_momenten'],
+                'open', $schoon['max_klussers'], gmdate('Y-m-d H:i:s'),
             ]
         );
         $this->logboek->schrijf('klant', 0, 'klus_geplaatst', 'aanvraag', $id, ['plaats_id' => $schoon['plaats_id'], 'klustype_id' => $schoon['klustype_id']]);
         return ['id' => $id, 'token' => $token];
+    }
+
+    /** Controleert de invoer zonder iets op te slaan. @param array<string,mixed> $invoer @return array<string,string> fouten per veld */
+    public function fouten(array $invoer): array
+    {
+        try {
+            $this->valideer($invoer);
+            return [];
+        } catch (KlusmaatFout $f) {
+            return array_map('strval', $f->velden);
+        }
+    }
+
+    /** De klusser heeft deze klus opgepakt en mag dus zien wat erbij hoort. */
+    public function heeftOpgepakt(int $aanvraagId, int $userId): bool
+    {
+        $status = $this->db->fetchValue('SELECT status FROM ' . $this->db->tabel('klussers') . ' WHERE user_id = ?', [$userId]);
+        return $status === 'goedgekeurd' && $this->isOpgepakt($aanvraagId, $userId);
+    }
+
+    /** @return list<int> Klussers die deze klus hebben opgepakt, in volgorde. */
+    public function klussersVan(int $aanvraagId): array
+    {
+        return array_map(static fn (array $r): int => (int) $r['user_id'], $this->db->fetchAll('SELECT user_id FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? ORDER BY id', [$aanvraagId]));
     }
 
     /**
@@ -186,7 +210,7 @@ final class Aanvragen
         $nu = gmdate('Y-m-d H:i:s');
         return (int) $this->db->transactional(function () use ($grens, $nu, $dagen): int {
             $aantal = $this->db->execute(
-                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', omschrijving = '', geanonimiseerd_op = ? WHERE status = 'gesloten' AND geanonimiseerd_op IS NULL AND gesloten_op IS NOT NULL AND gesloten_op < ?",
+                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', geanonimiseerd_op = ? WHERE status = 'gesloten' AND geanonimiseerd_op IS NULL AND gesloten_op IS NOT NULL AND gesloten_op < ?",
                 [$nu, $grens]
             );
             if ($aantal > 0) {
@@ -209,7 +233,7 @@ final class Aanvragen
         return (int) $this->db->transactional(function () use ($email, $beheerderId): int {
             $nu = gmdate('Y-m-d H:i:s');
             $aantal = $this->db->execute(
-                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', omschrijving = '', status = 'gesloten', gesloten_op = COALESCE(gesloten_op, ?), geanonimiseerd_op = ? WHERE email = ? AND geanonimiseerd_op IS NULL",
+                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', status = 'gesloten', gesloten_op = COALESCE(gesloten_op, ?), geanonimiseerd_op = ? WHERE email = ? AND geanonimiseerd_op IS NULL",
                 [$nu, $nu, $email]
             );
             $this->logboek->schrijf('beheerder', $beheerderId, 'gegevens_gewist_op_verzoek', 'aanvraag', 0, ['aantal' => $aantal]);
@@ -225,13 +249,13 @@ final class Aanvragen
     public function gegevensVanEmail(string $email): array
     {
         return $this->db->fetchAll(
-            'SELECT id, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, status, aangemaakt_op, gesloten_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE email = ? ORDER BY id',
+            'SELECT id, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, bel_momenten, status, aangemaakt_op, gesloten_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE email = ? ORDER BY id',
             [trim($email)]
         );
     }
 
     /** Staan er telefoonnummers, e-mailadressen of lange cijferreeksen in de tekst? */
-    private function bevatContactgegevens(string $tekst): bool
+    public static function bevatContactgegevens(string $tekst): bool
     {
         if (preg_match('/\S+@\S+/u', $tekst) === 1) {
             return true;
@@ -282,7 +306,7 @@ final class Aanvragen
     private function valideer(array $invoer): array
     {
         $fouten = [];
-        $tekst = fn (string $k): string => trim((string) ($invoer[$k] ?? ''));
+        $tekst = fn (string $k): string => is_scalar($invoer[$k] ?? null) ? trim((string) $invoer[$k]) : '';
         $lengte = fn (string $s): int => mb_strlen($s);
 
         $klustype = (int) ($invoer['klustype_id'] ?? 0);
@@ -299,7 +323,7 @@ final class Aanvragen
             $fouten['omschrijving'] = 'Vertel wat er moet gebeuren, in minstens 10 tekens.';
         } elseif ($lengte($omschrijving) > 2000) {
             $fouten['omschrijving'] = 'Houd de omschrijving onder de 2000 tekens.';
-        } elseif ($this->bevatContactgegevens($omschrijving)) {
+        } elseif (self::bevatContactgegevens($omschrijving)) {
             $fouten['omschrijving'] = 'Zet hier geen telefoonnummer of e-mailadres in. Die vul je op het volgende blad in; klussers zien ze pas als ze je klus oppakken.';
         }
 
@@ -336,12 +360,24 @@ final class Aanvragen
             $postcode = substr($postcode, 0, 4) . ' ' . substr($postcode, 4);
         }
 
+        $bel = array_values(array_intersect(Config::BELMOMENTEN, array_map('strval', array_filter((array) ($invoer['bel_momenten'] ?? []), 'is_scalar'))));
+
+        $standaard = $this->config->maxKlussersPerKlus;
+        $max = $standaard;
+        if ($this->config->maxKlussersKlant > $standaard && $tekst('max_klussers') !== '') {
+            $max = (int) $tekst('max_klussers');
+            if ($max < $standaard || $max > $this->config->maxKlussersKlant) {
+                $fouten['max_klussers'] = 'Kies een aantal van ' . $standaard . ' tot ' . $this->config->maxKlussersKlant . '.';
+            }
+        }
+
         if ($fouten !== []) {
             throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Controleer de gemarkeerde velden.', $fouten);
         }
         return [
             'klustype_id' => $klustype, 'plaats_id' => $plaats, 'omschrijving' => $omschrijving, 'gewenst_moment' => $moment,
             'naam' => $naam, 'email' => $email, 'telefoon' => $telefoon, 'adres' => $adres, 'postcode' => $postcode,
+            'bel_momenten' => implode(',', $bel), 'max_klussers' => $max,
         ];
     }
 }

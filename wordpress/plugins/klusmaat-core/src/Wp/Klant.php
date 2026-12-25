@@ -12,7 +12,7 @@ final class Klant
     private static ?array $geplaatst = null;
     /** @var array<string,string> */
     private static array $fouten = [];
-    /** @var array<string,string> */
+    /** @var array<string,mixed> */
     private static array $waarden = [];
     private static string $melding = '';
     private static string $sluitMelding = '';
@@ -28,6 +28,11 @@ final class Klant
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             return;
         }
+        // Is alles samen groter dan de server aanneemt, dan komt het formulier leeg binnen. Zeg dat, in plaats van een lege werkbon te tonen.
+        if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 && Plugin::isPagina('werkbon')) {
+            self::$melding = 'Je foto\'s zijn samen te groot, dus je werkbon is niet verstuurd. Ga terug in je browser: je tekst staat er dan nog. Kies minder of kleinere foto\'s.';
+            return;
+        }
         $actie = (string) ($_POST['km_actie'] ?? '');
         if ($actie === 'werkbon_versturen' && Plugin::isPagina('werkbon')) {
             self::versturen();
@@ -39,9 +44,10 @@ final class Klant
     private static function versturen(): void
     {
         $post = wp_unslash($_POST);
-        foreach (['klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'adres', 'postcode'] as $veld) {
+        foreach (['klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'adres', 'postcode', 'max_klussers'] as $veld) {
             self::$waarden[$veld] = is_scalar($post[$veld] ?? null) ? (string) $post[$veld] : '';
         }
+        self::$waarden['bel_momenten'] = array_values(array_filter((array) ($post['bel_momenten'] ?? []), 'is_string'));
         if (!wp_verify_nonce((string) ($post['km_nonce'] ?? ''), 'km_werkbon')) {
             self::$melding = 'Het formulier is verlopen. Je gegevens staan er nog; verstuur opnieuw.';
             return;
@@ -49,6 +55,19 @@ final class Klant
         $spam = Beveiliging::controleer($post);
         if ($spam !== null) {
             self::$melding = $spam;
+            return;
+        }
+        // Eerst controleren, dan pas tellen: wie een foutje maakt, loopt niet tegen de limiet aan.
+        if (!Beveiliging::mag('werkbon_poging', 40)) {
+            self::$melding = 'Dit formulier is te vaak verstuurd. Probeer het over een uur opnieuw.';
+            return;
+        }
+        $fouten = Plugin::kern()->aanvragen->fouten(self::$waarden);
+        // Aanvullingen, zoals foto's, controleren hier hun eigen velden.
+        $fouten = (array) apply_filters('klusmaat_werkbon_fouten', $fouten, $post);
+        if ($fouten !== []) {
+            self::$fouten = array_map('strval', $fouten);
+            self::$melding = 'Controleer de gemarkeerde velden.';
             return;
         }
         if (!Beveiliging::mag('werkbon', 5)) {
@@ -102,7 +121,7 @@ final class Klant
         }
         $w = self::$waarden;
         if ($w === []) {
-            $w = ['klustype_id' => '', 'plaats_id' => '', 'omschrijving' => '', 'gewenst_moment' => 'zo_snel_mogelijk', 'naam' => '', 'email' => '', 'telefoon' => '', 'adres' => '', 'postcode' => ''];
+            $w = ['klustype_id' => '', 'plaats_id' => '', 'omschrijving' => '', 'gewenst_moment' => 'zo_snel_mogelijk', 'naam' => '', 'email' => '', 'telefoon' => '', 'adres' => '', 'postcode' => '', 'bel_momenten' => [], 'max_klussers' => ''];
             $voorkeurSoort = sanitize_title((string) ($_GET['klus'] ?? ''));
             if ($voorkeurSoort !== '') {
                 $t = get_term_by('slug', $voorkeurSoort, WpCatalogus::KLUSTYPE);
@@ -123,7 +142,7 @@ final class Klant
             $plaatsen[(string) $p->term_id] = $p->name;
         }
 
-        $h .= '<form class="km-bladen" method="post" action="' . esc_url(Plugin::url('werkbon')) . '" novalidate>';
+        $h .= '<form class="km-bladen" method="post" action="' . esc_url(Plugin::url('werkbon')) . '" enctype="multipart/form-data" novalidate>';
         $h .= Weergave::verborgen('werkbon_versturen', 'km_werkbon') . Beveiliging::honeypotVeld() . Beveiliging::tijdVeld();
 
         $h .= '<div class="km-stapel km-stapel-formulier"><div class="km-bon">';
@@ -131,7 +150,9 @@ final class Klant
         $h .= self::selectVeld('klustype_id', 'Wat moet er gebeuren?', self::klustypeOpties(), $w['klustype_id'], $f);
         $h .= self::selectVeld('plaats_id', 'Plaats van de klus', $plaatsen, $w['plaats_id'], $f);
         $h .= Weergave::tekstvak('omschrijving', 'Beschrijf de klus (minimaal 10 tekens)', $w['omschrijving'], $f, 'Bijvoorbeeld: woonkamer en gang schilderen, ongeveer 40 m2, muren zijn al geplamuurd.', 'Zet hier geen telefoonnummer of e-mailadres in. Die vul je op blad 2 in.');
+        $h .= (string) apply_filters('klusmaat_werkbon_na_omschrijving', '', $f);
         $h .= Weergave::keuzerondjes('gewenst_moment', 'Wanneer moet het gebeuren?', Weergave::MOMENTEN, $w['gewenst_moment'], $f);
+        $h .= self::aantalVeld((string) $w['max_klussers'], $f);
         $h .= '</div></div>';
 
         $h .= '<div class="km-bon km-bon-geel km-bon-blad2">';
@@ -139,12 +160,30 @@ final class Klant
         $h .= Weergave::veld('naam', 'Naam', $w['naam'], $f, 'text', ['autocomplete' => 'name']);
         $h .= Weergave::veld('email', 'E-mailadres', $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
         $h .= Weergave::veld('telefoon', 'Telefoonnummer', $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel']);
+        $h .= Weergave::aanvinken('bel_momenten', 'Wanneer kunnen klussers je bellen? Niets aanvinken mag ook.', Weergave::BELMOMENTEN, (array) $w['bel_momenten'], $f);
         $h .= Weergave::veld('adres', 'Straat en huisnummer', $w['adres'], $f, 'text', ['autocomplete' => 'street-address']);
         $h .= Weergave::veld('postcode', 'Postcode', $w['postcode'], $f, 'text', ['autocomplete' => 'postal-code']);
-        $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er maximaal ' . (int) Instellingen::alle()['max_klussers'] . '.</p>';
+        $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er nooit meer dan het aantal dat op blad 1 staat.</p>';
         $h .= Weergave::knop('Werkbon versturen');
         $h .= '</div></form>';
         return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij.</p>' . $h);
+    }
+
+    /** Hoeveel klussers mogen reageren. Mag de klant niet kiezen, dan staat er alleen hoeveel het er zijn. */
+    private static function aantalVeld(string $gekozen, array $f): string
+    {
+        $i = Instellingen::alle();
+        $van = (int) $i['max_klussers'];
+        $tot = (int) $i['max_klussers_klant'];
+        if ($tot <= $van) {
+            return '<p class="km-hulp-klein">Er kunnen maximaal ' . $van . ' klussers op je klus reageren.</p>';
+        }
+        $opties = [];
+        for ($n = $van; $n <= $tot; $n++) {
+            $opties[(string) $n] = 'Maximaal ' . $n . ' klussers';
+        }
+        return self::selectVeld('max_klussers', 'Hoeveel klussers mogen je bellen?', $opties, $gekozen !== '' ? $gekozen : (string) $van, $f)
+            . '<p class="km-hulp-klein">Meer klussers geeft meer keus, maar ook meer telefoontjes.</p>';
     }
 
     /** @return array<string,string|array<string,string>> */
@@ -231,9 +270,14 @@ final class Klant
         $h .= '<dt>Plaats</dt><dd>' . esc_html(WpCatalogus::naam((int) $klus['plaats_id'], WpCatalogus::PLAATS)) . '</dd>';
         $h .= '<dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $klus['gewenst_moment'])) . '</dd>';
         $h .= '<dt>Omschrijving</dt><dd>' . nl2br(esc_html((string) $klus['omschrijving'])) . '</dd>';
+        $h .= '<dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $klus['bel_momenten'])) . '</dd>';
+        $h .= '<dt>Klussers</dt><dd>' . (int) $klus['opgepakt_aantal'] . ' van maximaal ' . (int) $klus['max_klussers'] . '</dd>';
         $h .= '<dt>Geplaatst op</dt><dd>' . esc_html(Weergave::datum((string) $klus['aangemaakt_op'])) . '</dd>';
         $h .= '<dt>Jouw gegevens</dt><dd>' . esc_html((string) $klus['naam']) . ', ' . esc_html((string) $klus['telefoon']) . ', ' . esc_html((string) $klus['adres']) . ', ' . esc_html((string) $klus['postcode']) . '</dd>';
-        $h .= '</dl></div>';
+        $h .= '</dl>' . (string) apply_filters('klusmaat_klus_details', '', $klus, 'klant', $token) . '</div>';
+        if (!$open) {
+            $h .= (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
+        }
 
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];
@@ -243,7 +287,7 @@ final class Klant
             $h .= '<ul class="km-lijst">';
             foreach ($klussers as $r) {
                 $u = get_userdata((int) $r['user_id']);
-                $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> pakte je klus op op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.</li>';
+                $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> heeft je klus opgepakt op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.' . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus) . '</li>';
             }
             $h .= '</ul>';
         }

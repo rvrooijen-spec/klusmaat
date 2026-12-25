@@ -61,6 +61,24 @@ final class WpCatalogus implements Catalogus
         return $t instanceof \WP_Term ? $t->term_id : 0;
     }
 
+    /**
+     * Alle typen klussen die deze klusser wil zien. Kiest hij binnen een soort alleen bepaalde categorieën
+     * (klusmaat_vakken), dan ziet hij van die soort alleen die, plus "iets anders".
+     *
+     * @return list<int>
+     */
+    public static function typenVan(int $uid): array
+    {
+        $vakken = array_map('intval', (array) (get_user_meta($uid, 'klusmaat_vakken', true) ?: []));
+        $uit = [];
+        foreach (array_map('intval', (array) (get_user_meta($uid, 'klusmaat_soorten', true) ?: [])) as $soort) {
+            $alles = self::metKinderen($soort);
+            $gekozen = array_intersect($alles, $vakken);
+            $uit = array_merge($uit, $gekozen === [] ? $alles : [$soort], $gekozen);
+        }
+        return array_values(array_unique($uit));
+    }
+
     /** @return list<int> Het type zelf plus alle onderliggende categorieën. */
     public static function metKinderen(int $soortId): array
     {

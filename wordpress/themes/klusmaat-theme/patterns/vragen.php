@@ -15,6 +15,7 @@ if (class_exists(\Klusmaat\Core\Wp\WpCatalogus::class)) {
         $km_dorpen = $km_namen;
     }
 }
+$km_kies = function_exists('klusmaat_klant_mag_kiezen') ? klusmaat_klant_mag_kiezen() : 0;
 $km_laatste = array_pop($km_dorpen);
 $km_dorpen_tekst = $km_dorpen ? implode(', ', $km_dorpen) . ' en ' . $km_laatste : (string) $km_laatste;
 ?>
@@ -29,7 +30,7 @@ $km_dorpen_tekst = $km_dorpen ? implode(', ', $km_dorpen) . ' en ' . $km_laatste
   <details><summary>Kost het iets om een klus te plaatsen?</summary><p>Nee. Voor jou als klant is het gratis.</p></details>
   <details><summary>Moet ik me registreren?</summary><p>Nee. Na het invullen krijg je een persoonlijke link. Bewaar die: daarmee bekijk je je klus en kun je hem sluiten.</p></details>
   <details><summary>In welke plaatsen werkt Klusmaat?</summary><p>In Roosendaal en Bergen op Zoom, en in de dorpen tot ongeveer 10 kilometer eromheen: <?php echo esc_html($km_dorpen_tekst); ?>. Alleen in Nederland.</p></details>
-  <details><summary>Wie ziet mijn gegevens?</summary><p>Alleen de klussers die jouw klus oppakken, en dat zijn er maximaal <?php echo esc_html($km_woord); ?>. Voordat een klusser je klus oppakt, ziet hij alleen je plaats en wat er moet gebeuren.</p></details>
+  <details><summary>Wie ziet mijn gegevens?</summary><p>Alleen de klussers die jouw klus oppakken, en dat zijn er maximaal <?php echo esc_html($km_woord . ($km_kies ? ', tenzij je op de werkbon zelf meer kiest' : '')); ?>. Voordat een klusser je klus oppakt, ziet hij alleen je plaats, wat er moet gebeuren en wanneer. Je foto's en gegevens nog niet.</p></details>
   <details><summary>Zit ik ergens aan vast?</summary><p>Nee. Je spreekt de prijs en de planning zelf af met de klusser. Klusmaat voert geen klussen uit.</p></details>
   <details><summary>Ik ben zelf klusser. Kan ik meedoen?</summary><p>Ja, als je in de regio werkt. <a href="<?php echo $km_klusser_worden; ?>">Meld je aan als klusser</a>. Wij bekijken je aanmelding voordat je klussen ziet.</p></details>
 </div>

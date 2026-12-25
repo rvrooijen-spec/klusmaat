@@ -180,6 +180,7 @@ final class BeheerKlusser
             echo '<div class="km-kaart"><h2>Wachtwoord</h2><p>Jij ziet of kiest nooit een wachtwoord. Maak een link en stuur die zelf door, bijvoorbeeld via WhatsApp. Een nieuwe link maakt de vorige ongeldig.</p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="klusmaat_klusser_link"><input type="hidden" name="user_id" value="' . $uid . '">';
             wp_nonce_field('klusmaat_klusser_link');
             echo '<button class="button">Link voor wachtwoord maken</button></form></div>';
+            echo (string) apply_filters('klusmaat_beheer_klusser_blokken', '', $uid);
         }
         echo '</div>';
     }

@@ -174,6 +174,13 @@ function klusmaat_max_klussers(): int
     return max(1, (int) apply_filters('klusmaat_max_klussers', 3));
 }
 
+/** Hoogste aantal klussers dat de klant zelf mag kiezen, of 0 als er niets te kiezen valt. */
+function klusmaat_klant_mag_kiezen(): int
+{
+    $hoogste = (int) apply_filters('klusmaat_max_klussers_klant', 0);
+    return $hoogste > klusmaat_max_klussers() ? $hoogste : 0;
+}
+
 /** Het maximum als woord voor in een zin: "drie", "vijf". Boven de tien als cijfer. */
 function klusmaat_max_klussers_woord(): string
 {

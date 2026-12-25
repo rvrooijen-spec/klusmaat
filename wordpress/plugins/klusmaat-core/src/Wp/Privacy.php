@@ -41,6 +41,7 @@ final class Privacy
                     ['name' => 'Naam', 'value' => (string) $r['naam']],
                     ['name' => 'Telefoon', 'value' => (string) $r['telefoon']],
                     ['name' => 'Adres', 'value' => $r['adres'] . ', ' . $r['postcode']],
+                    ['name' => 'Bellen', 'value' => Weergave::belmomenten((string) $r['bel_momenten'])],
                     ['name' => 'Geplaatst op', 'value' => Weergave::datum((string) $r['aangemaakt_op'])],
                 ],
             ];
@@ -51,7 +52,10 @@ final class Privacy
     /** @return array{items_removed:bool, items_retained:bool, messages:list<string>, done:bool} */
     public static function wis(string $email): array
     {
+        $ids = array_map('intval', array_column(Plugin::kern()->aanvragen->gegevensVanEmail($email), 'id'));
         $n = Plugin::kern()->aanvragen->wisGegevensVanEmail($email, get_current_user_id());
+        // Aanvullingen wissen hier wat zij bij deze klussen bewaren, zoals foto's.
+        do_action('klusmaat_gegevens_gewist', $ids);
         return ['items_removed' => $n > 0, 'items_retained' => false, 'messages' => $n > 0 ? [$n . ' werkbon(nen) gewist en gesloten.'] : [], 'done' => true];
     }
 
@@ -61,7 +65,7 @@ final class Privacy
             return;
         }
         wp_add_privacy_policy_content('Klusmaat', wp_kses_post(
-            '<h2>Werkbonnen</h2><p>Als je een klus plaatst, bewaren we je naam, e-mailadres, telefoonnummer, adres en de omschrijving van de klus. Klussers zien je naam, telefoon, e-mail en adres pas als ze je klus oppakken. Gesloten klussen worden na de ingestelde bewaartermijn gewist.</p><h2>Klussers</h2><p>Als klusser bewaren we je naam, e-mailadres, telefoonnummer, werkgebied, soorten klussen en je credits.</p>'
+            '<h2>Werkbonnen</h2><p>Als je een klus plaatst, bewaren we je naam, e-mailadres, telefoonnummer, adres, wanneer je gebeld wilt worden en de omschrijving van de klus. Klussers zien je naam, telefoon, e-mail en adres pas als ze je klus oppakken. Gesloten klussen worden na de ingestelde bewaartermijn gewist.</p><h2>Klussers</h2><p>Als klusser bewaren we je naam, e-mailadres, telefoonnummer, werkgebied, soorten klussen en je credits.</p>'
         ));
     }
 }

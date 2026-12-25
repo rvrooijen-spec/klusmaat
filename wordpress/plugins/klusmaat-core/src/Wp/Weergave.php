@@ -13,6 +13,13 @@ final class Weergave
         'flexibel' => 'Ik ben flexibel',
     ];
 
+    public const BELMOMENTEN = [
+        'ochtend' => 'Ochtend (9 tot 12 uur)',
+        'middag' => 'Middag (12 tot 17 uur)',
+        'avond' => 'Avond (17 tot 20 uur)',
+        'zaterdag' => 'Zaterdag overdag',
+    ];
+
     /**
      * Eén invulveld met label, foutmelding en de juiste koppelingen voor schermlezers.
      *
@@ -69,8 +76,8 @@ final class Weergave
     }
 
     /**
-     * @param array<int,string> $opties id => tekst
-     * @param list<int> $gekozen
+     * @param array<int|string,string> $opties id => tekst
+     * @param list<int|string> $gekozen
      */
     public static function aanvinken(string $naam, string $label, array $opties, array $gekozen, array $fouten): string
     {
@@ -78,7 +85,7 @@ final class Weergave
         $fout = $fouten[$naam] ?? '';
         $html = '<fieldset class="km-keuze"' . ($fout !== '' ? ' aria-describedby="' . esc_attr($id) . '-fout"' : '') . '><legend class="km-label">' . esc_html($label) . '</legend><div class="km-opties-rij">';
         foreach ($opties as $waarde => $tekst) {
-            $html .= '<label class="km-optie"><input type="checkbox" name="' . esc_attr($naam) . '[]" value="' . esc_attr((string) $waarde) . '"' . checked(in_array((int) $waarde, $gekozen, true), true, false) . '><span>' . esc_html($tekst) . '</span></label>';
+            $html .= '<label class="km-optie"><input type="checkbox" name="' . esc_attr($naam) . '[]" value="' . esc_attr((string) $waarde) . '"' . checked(in_array((string) $waarde, array_map('strval', $gekozen), true), true, false) . '><span>' . esc_html($tekst) . '</span></label>';
         }
         return $html . '</div>' . self::foutregel($id, $fout) . '</fieldset>';
     }
@@ -125,6 +132,13 @@ final class Weergave
     public static function moment(string $sleutel): string
     {
         return self::MOMENTEN[$sleutel] ?? '-';
+    }
+
+    /** "Ochtend (9 tot 12 uur), zaterdag overdag", of "Maakt niet uit" als de klant niets koos. */
+    public static function belmomenten(string $csv): string
+    {
+        $uit = array_values(array_intersect_key(self::BELMOMENTEN, array_flip(array_filter(explode(',', $csv)))));
+        return $uit === [] ? 'Maakt niet uit' : ucfirst(mb_strtolower(implode(', ', $uit)));
     }
 
     public static function pagina(string $html): string

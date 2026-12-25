@@ -125,7 +125,10 @@ final class Pagina
     public static function canonical(): void
     {
         $o = self::actief();
-        if ($o) {
+        $eigen = (string) apply_filters('klusmaat_canonical', '');
+        if ($eigen !== '') {
+            echo '<link rel="canonical" href="' . esc_url($eigen) . '">' . "\n";
+        } elseif ($o) {
             echo '<link rel="canonical" href="' . esc_url(self::url($o['b'], $o['pl']['slug'] ?? null)) . '">' . "\n";
         } elseif (is_singular() && (string) get_query_var('km_hulp') === '' && !defined('RANK_MATH_VERSION') && !defined('WPSEO_VERSION') && !defined('SEOPRESS_VERSION')) {
             rel_canonical(); // een SEO-plugin zet zelf de canonical van gewone pagina's
@@ -249,6 +252,8 @@ final class Pagina
         if ($k > 0) {
             $h .= '<div class="kl-blok"><strong>' . $k . ' goedgekeurde ' . ($k === 1 ? 'klusser is' : 'klussers zijn') . ' actief in ' . esc_html($pl['naam']) . '</strong> voor dit vak. Maximaal ' . (int) \Klusmaat\Core\Wp\Instellingen::alle()['max_klussers'] . ' van hen bellen je op. Jij kiest met wie je verder gaat.</div>';
         }
+        // Bijvoorbeeld bedrijfsprofielen van klussers die hier werken.
+        $h .= (string) apply_filters('klusmaat_lokaal_blokken', '', $soort['id'] ?? 0, $pl);
         $over = $pl ? (string) ($opt['plaats'][$pl['slug']] ?? '') : '';
         if ($over !== '') {
             $h .= '<h2>Klussen in ' . esc_html($pl['naam']) . '</h2>' . self::alinea($over);

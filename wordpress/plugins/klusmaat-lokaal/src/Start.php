@@ -40,6 +40,7 @@ final class Start
         });
         // Status van een klusser gewijzigd: tel meteen opnieuw hoeveel klussers er per plaats en vak zijn.
         add_action('klusmaat_klusser_status_gewijzigd', [Gegevens::class, 'vergeetTelling']);
+        add_action('klusmaat_klusser_pauze_gewijzigd', [Gegevens::class, 'vergeetTelling']);
         add_action('klusmaat_klusser_gewijzigd', [Gegevens::class, 'vergeetTelling']);
         Pagina::haken();
         Sitemap::haken();

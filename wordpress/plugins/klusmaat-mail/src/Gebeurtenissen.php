@@ -17,6 +17,12 @@ final class Gebeurtenissen
         add_action('klusmaat_klusser_aangemeld', [self::class, 'klusserAangemeld']);
         add_action('klusmaat_klusser_status_gewijzigd', [self::class, 'statusGewijzigd'], 10, 2);
         add_action('klusmaat_klus_opgepakt', [self::class, 'klusOpgepakt'], 10, 3);
+        add_action('klusmaat_mail_stuur', static function (string $type, string $naar, array $ctx): void {
+            $ctx['voornaam'] = self::voornaam((string) ($ctx['naam'] ?? ''));
+            Verzender::naAfloop(static function () use ($type, $naar, $ctx): void {
+                Verzender::stuur($type, $naar, $ctx);
+            });
+        }, 10, 3);
         add_action('klusmaat_controle_mislukt', [self::class, 'controle']);
     }
 

@@ -58,6 +58,11 @@ final class Meta
     /** @return array{url:string,tekst:string,beeld:string,soort:string}|null Null voor pagina's die niet gedeeld horen te worden. */
     private static function pagina(): ?array
     {
+        // Een andere plugin kan zijn eigen pagina beschrijven: ['url','tekst','beeld','soort'], of false voor een privépagina.
+        $eigen = apply_filters('klusmaat_deel_pagina', null);
+        if ($eigen !== null) {
+            return is_array($eigen) && !is_404() ? $eigen : null;
+        }
         if (is_404() || is_search() || (string) get_query_var('km_hulp') !== '' || is_page(['werkbon', 'mijn-klus', 'mijn-klussen', 'inloggen'])) {
             return null;
         }

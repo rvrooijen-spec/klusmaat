@@ -15,6 +15,7 @@ final class Instellingen
         'gratis_credits' => 6,
         'kosten_per_klus' => 1,
         'max_klussers' => 3,
+        'max_klussers_klant' => 8,
         'bewaar_dagen' => 365,
         'contact_email' => '',
     ];
@@ -39,6 +40,7 @@ final class Instellingen
             'gratis_credits' => $grens($in['gratis_credits'], 0, 100),
             'kosten_per_klus' => $grens($in['kosten_per_klus'], 0, 20),
             'max_klussers' => $grens($in['max_klussers'], 1, 10),
+            'max_klussers_klant' => $grens($in['max_klussers_klant'], 1, 20),
             'bewaar_dagen' => $grens($in['bewaar_dagen'], 30, 3650),
             'contact_email' => is_email((string) $in['contact_email']) ? (string) $in['contact_email'] : '',
         ];
@@ -48,6 +50,6 @@ final class Instellingen
     {
         $i = self::alle();
         $geheim = defined('KLUSMAAT_LOG_SECRET') ? (string) KLUSMAAT_LOG_SECRET : wp_salt('auth');
-        return new Config((bool) $i['credits_aan'], (int) $i['gratis_credits'], (int) $i['kosten_per_klus'], (int) $i['max_klussers'], $geheim);
+        return new Config((bool) $i['credits_aan'], (int) $i['gratis_credits'], (int) $i['kosten_per_klus'], (int) $i['max_klussers'], $geheim, (int) $i['max_klussers_klant']);
     }
 }

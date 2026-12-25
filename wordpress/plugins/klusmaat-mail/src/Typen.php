@@ -16,6 +16,13 @@ final class Typen
     /** @return array<string,array{doelgroep:string,naam:string,uitleg:string,aan:bool,onderwerp:string,intro:string,variabelen:string}> */
     public static function alle(): array
     {
+        // Andere plugins voegen hier hun eigen mails toe. Ze zijn dan ook in te stellen en te testen bij Klusmaat > Mail.
+        return self::eigen() + (array) apply_filters('klusmaat_mail_typen', []);
+    }
+
+    /** @return array<string,array<string,mixed>> */
+    private static function eigen(): array
+    {
         return [
             'klant_bevestiging' => [
                 'doelgroep' => self::KLANT, 'naam' => 'Werkbon ontvangen', 'aan' => true,

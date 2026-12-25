@@ -42,16 +42,14 @@ final class Meldingen
     /** @return list<int> Goedgekeurde klussers die deze klus mogen zien, met meldingen niet uit. */
     private static function ontvangers(array $klus, string $voorkeur): array
     {
-        $soort = WpCatalogus::soortVan((int) $klus['klustype_id']);
         $uit = [];
         foreach (get_users(['role' => Kern::ROL_KLUSSER, 'fields' => 'ID', 'number' => 500]) as $uid) {
             $uid = (int) $uid;
-            if (Kern::kern()->klussers->status($uid) !== 'goedgekeurd' || self::voorkeur($uid) !== $voorkeur) {
+            if (Kern::kern()->klussers->status($uid) !== 'goedgekeurd' || Kern::pauze($uid) !== '' || self::voorkeur($uid) !== $voorkeur) {
                 continue;
             }
             $plaatsen = array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true));
-            $soorten = array_map('intval', (array) get_user_meta($uid, 'klusmaat_soorten', true));
-            if (in_array((int) $klus['plaats_id'], $plaatsen, true) && (in_array($soort, $soorten, true) || in_array((int) $klus['klustype_id'], $soorten, true))) {
+            if (in_array((int) $klus['plaats_id'], $plaatsen, true) && in_array((int) $klus['klustype_id'], WpCatalogus::typenVan($uid), true)) {
                 $uit[] = $uid;
             }
         }
@@ -95,18 +93,14 @@ final class Meldingen
         $creditsAan = (int) KernInstellingen::alle()['credits_aan'] === 1;
         foreach (get_users(['role' => Kern::ROL_KLUSSER, 'fields' => 'ID', 'number' => 500]) as $uid) {
             $uid = (int) $uid;
-            if (Kern::kern()->klussers->status($uid) !== 'goedgekeurd' || self::voorkeur($uid) !== 'dagelijks') {
+            if (Kern::kern()->klussers->status($uid) !== 'goedgekeurd' || Kern::pauze($uid) !== '' || self::voorkeur($uid) !== 'dagelijks') {
                 continue;
             }
             if ($creditsAan && Kern::kern()->credits->saldo($uid) < 1) {
                 continue;
             }
-            $typen = [];
-            foreach (array_map('intval', (array) get_user_meta($uid, 'klusmaat_soorten', true)) as $s) {
-                $typen = array_merge($typen, WpCatalogus::metKinderen($s));
-            }
             try {
-                $open = Kern::kern()->aanvragen->lijstVoorKlusser($uid, array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true)), array_values(array_unique($typen)));
+                $open = Kern::kern()->aanvragen->lijstVoorKlusser($uid, array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true)), WpCatalogus::typenVan($uid));
             } catch (\Throwable) {
                 continue;
             }
@@ -136,7 +130,7 @@ final class Meldingen
         }
         $h .= '<form method="post" class="km-formulier" action="' . esc_url(Kern::url('dashboard')) . '"><p class="km-hulp-klein">Wil je een mail als er een klus in jouw plaatsen en vakgebieden bijkomt?</p>';
         foreach (self::KEUZES as $k => $naam) {
-            $h .= '<label class="km-keuze"><input type="radio" name="km_mail_voorkeur" value="' . esc_attr($k) . '"' . checked($v, $k, false) . '> ' . esc_html($naam) . '</label> ';
+            $h .= '<label class="km-optie"><input type="radio" name="km_mail_voorkeur" value="' . esc_attr($k) . '"' . checked($v, $k, false) . '><span>' . esc_html($naam) . '</span></label>';
         }
         $h .= wp_nonce_field('km_mail_voorkeur', 'km_mail_nonce', true, false) . '<p><button class="km-knop km-knop-licht" type="submit">Opslaan</button></p></form>';
         return $html . $h;

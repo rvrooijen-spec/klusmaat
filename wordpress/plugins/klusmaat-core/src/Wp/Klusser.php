@@ -213,6 +213,10 @@ final class Klusser
             self::$bevestig = $klusId;
             return;
         }
+        if (($pauze = Plugin::pauze(get_current_user_id())) !== '') {
+            self::$melding = $pauze;
+            return;
+        }
         try {
             $r = Plugin::kern()->oppakken->uitvoeren($klusId, get_current_user_id());
             do_action('klusmaat_klus_opgepakt', $klusId, get_current_user_id(), $r);
@@ -259,16 +263,16 @@ final class Klusser
             ? '<div class="km-saldo"><span class="km-saldo-getal">' . (int) $saldo . '</span> <span>credits &middot; een klus oppakken kost ' . (int) $i['kosten_per_klus'] . '</span></div>'
             : '<p>Een klus oppakken is nu gratis.</p>';
 
+        // Aanvullingen bovenaan, bijvoorbeeld een link naar het bedrijfsprofiel.
+        $h .= (string) apply_filters('klusmaat_dashboard_boven', '', $uid);
         // Klussen in de regio van deze klusser.
         $plaatsIds = array_map('intval', (array) get_user_meta($uid, self::META_PLAATSEN, true));
-        $soortIds = array_map('intval', (array) get_user_meta($uid, self::META_SOORTEN, true));
-        $typen = [];
-        foreach ($soortIds as $s) {
-            $typen = array_merge($typen, WpCatalogus::metKinderen($s));
-        }
-        $open = $kern->aanvragen->lijstVoorKlusser($uid, $plaatsIds, array_values(array_unique($typen)));
+        $pauze = Plugin::pauze($uid);
+        $open = $pauze !== '' ? [] : $kern->aanvragen->lijstVoorKlusser($uid, $plaatsIds, WpCatalogus::typenVan($uid));
         $h .= '<h2 class="km-sectiekop km-klein">Open klussen in jouw regio</h2>';
-        if ($open === []) {
+        if ($pauze !== '') {
+            $h .= '<div class="km-bon"><p>' . esc_html($pauze) . '</p></div>';
+        } elseif ($open === []) {
             $h .= '<p>Er staan nu geen open klussen voor jouw plaatsen en soorten. Kom later terug; nieuwe klussen verschijnen hier zodra ze binnenkomen.</p>';
         } else {
             $h .= '<ul class="km-klussen">';
@@ -287,7 +291,7 @@ final class Klusser
             foreach ($mijn as $k) {
                 $h .= '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
                 $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';
-                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd>' . esc_html((string) $k['telefoon']) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl></li>';
+                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd><a href="tel:' . esc_attr((string) preg_replace('/[^0-9+]/', '', (string) $k['telefoon'])) . '">' . esc_html((string) $k['telefoon']) . '</a></dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
             }
             $h .= '</ul>';
         }
@@ -342,7 +346,7 @@ final class Klusser
         $kostTekst = $creditsAan && $kosten > 0 ? 'Oppakken voor ' . $kosten . ($kosten === 1 ? ' credit' : ' credits') : 'Oppakken';
         $h = '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
         $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';
-        $h .= '<p class="km-hulp-klein">' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '. Geplaatst op ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '. Nog ' . (int) $k['plekken_vrij'] . ' van ' . (int) $k['max_klussers'] . ' plekken vrij.</p>';
+        $h .= '<p class="km-hulp-klein">' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '. Geplaatst op ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '. Nog ' . (int) $k['plekken_vrij'] . ' van ' . (int) $k['max_klussers'] . ' plekken vrij.</p>' . (string) apply_filters('klusmaat_open_klus_details', '', $k);
         $h .= '<form method="post" action="' . esc_url(Plugin::url('dashboard')) . '">' . Weergave::verborgen('oppakken', 'km_oppakken_' . $id) . '<input type="hidden" name="klus_id" value="' . $id . '">' . Weergave::knop($kostTekst) . '</form></li>';
         return $h;
     }
