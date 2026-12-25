@@ -27,7 +27,7 @@ Een gewone commit komt nooit op de site. Alleen de tak `uitgave` telt.
 2. `python3 wordpress/tools/toegang.py <kenmerk>`.
 3. Wacht ongeveer 5 minuten (GitHub houdt het oude bestand zolang vast) en druk in dezelfde browser op "Kijk of het is goedgekeurd".
 
-Keur alleen een kenmerk goed uit je eigen browser, nooit een dat iemand toestuurt. De sessie duurt 8 uur. Het account `claude` heeft geen bruikbaar wachtwoord en geen rechten op gebruikers, plugins installeren, code of algemene instellingen. De beheerder krijgt bij elke inlog bericht en kan de toegang uitzetten bij Klusmaat > Updates. Test: `tests/site/toegang.py`.
+Keur alleen een kenmerk goed uit je eigen browser, nooit een dat iemand toestuurt. De sessie duurt 8 uur. Het account `claude` heeft geen bruikbaar wachtwoord en de rechten van een beheerder, behalve: beheerders wijzigen of maken, zijn eigen toegang regelen en code bewerken in WordPress (dat gaat via GitHub). De beheerder krijgt bij elke inlog bericht en kan de toegang uitzetten bij Klusmaat > Updates. Test: `tests/site/toegang.py`.
 
 ## Vaste regels
 

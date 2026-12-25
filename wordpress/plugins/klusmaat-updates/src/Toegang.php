@@ -11,7 +11,8 @@ namespace Klusmaat\Updates;
  *    en die kan ook al code op de site zetten. Er komt dus geen nieuwe sleutel bij.
  * 3. De site leest de goedkeuring en laat alleen de browser met het bijbehorende koekje binnen, één keer.
  *
- * Het account heeft minder rechten dan een beheerder en kan niet met een wachtwoord inloggen.
+ * Het account mag bijna alles wat een beheerder mag, maar kan geen beheerders of zijn eigen toegang wijzigen, geen code bewerken
+ * en niet met een wachtwoord inloggen.
  */
 final class Toegang
 {
@@ -20,9 +21,10 @@ final class Toegang
     private const ACTIE = 'klusmaat_toegang';
     private const KOEKJE = 'km_toegang';
     private const DUUR = 8 * HOUR_IN_SECONDS;
-    /** Rechten die een beheerder wel heeft en dit account niet. */
-    private const NIET = ['create_users', 'edit_users', 'delete_users', 'promote_users', 'remove_users', 'list_users', 'install_plugins', 'activate_plugins', 'edit_plugins', 'delete_plugins',
-        'install_themes', 'switch_themes', 'edit_themes', 'delete_themes', 'edit_files', 'update_core', 'update_themes', 'export', 'import', 'delete_site', 'unfiltered_upload'];
+    /** Ophogen als de rechten hieronder veranderen; dan krijgt een bestaand account ze meteen. */
+    private const RECHTEN = 2;
+    /** Rechten die een beheerder wel heeft en dit account niet. Code wijzigen gaat via GitHub, zodat er altijd een vorige versie is. */
+    private const NIET = ['edit_plugins', 'edit_themes', 'edit_files', 'delete_site'];
 
     public static function haken(): void
     {
@@ -32,13 +34,31 @@ final class Toegang
         add_filter('allow_password_reset', static fn ($mag, $id) => self::is((int) $id) ? false : $mag, 99, 2);
         add_filter('wp_is_application_passwords_available_for_user', static fn (bool $mag, \WP_User $u): bool => $mag && !self::is($u->ID), 99, 2);
         add_filter('auth_cookie_expiration', static fn (int $d, int $id): int => self::is($id) ? self::DUUR : $d, 99, 2);
-        // De schermen van Klusmaat vragen manage_options. De algemene instellingen van WordPress horen daar voor dit account niet bij.
-        add_filter('user_has_cap', static function (array $heeft, array $c, array $a, \WP_User $u): array {
-            if (!empty($heeft['manage_options']) && self::is($u->ID) && (!self::aan() || (defined('REST_REQUEST') && REST_REQUEST) || str_starts_with((string) ($GLOBALS['pagenow'] ?? ''), 'options'))) {
-                unset($heeft['manage_options']);
+        // Uit is uit, ook als er nog een sessie zou lopen.
+        add_filter('user_has_cap', static fn (array $heeft, array $c, array $a, \WP_User $u): array => self::is($u->ID) && !self::aan() ? [] : $heeft, 99, 4);
+        // Een beheerder wijzigen, verwijderen of maken kan dit account niet. En ook niet zijn eigen rol.
+        add_filter('map_meta_cap', static function (array $nodig, string $recht, int $wie, array $a): array {
+            if (in_array($recht, ['edit_user', 'delete_user', 'remove_user', 'promote_user'], true) && self::is($wie)) {
+                $doel = (int) ($a[0] ?? 0);
+                if ($doel === $wie || self::beheerder($doel)) {
+                    return ['do_not_allow'];
+                }
             }
-            return $heeft;
+            return $nodig;
         }, 99, 4);
+        add_filter('editable_roles', static function (array $rollen): array {
+            if (self::is(get_current_user_id())) {
+                unset($rollen['administrator'], $rollen[self::ROL]);
+            }
+            return $rollen;
+        }, 99);
+        add_filter('pre_update_option_default_role', static fn ($nieuw, $oud) => self::is(get_current_user_id()) && in_array($nieuw, ['administrator', self::ROL], true) ? $oud : $nieuw, 99, 2);
+        add_action('init', static function (): void {
+            $s = Stand::alles();
+            if ($s['toegang_id'] && (int) $s['toegang_rechten'] !== self::RECHTEN) {
+                self::account();
+            }
+        }, 1);
     }
 
     public static function aan(): bool
@@ -49,6 +69,18 @@ final class Toegang
     private static function is(int $id): bool
     {
         return $id > 0 && $id === (int) Stand::alles()['toegang_id'];
+    }
+
+    private static function beheerder(int $id): bool
+    {
+        $u = $id > 0 ? get_userdata($id) : false;
+        return $u && in_array('administrator', $u->roles, true);
+    }
+
+    /** Alleen een echte beheerder gaat over deze toegang. */
+    public static function magRegelen(): bool
+    {
+        return self::beheerder(get_current_user_id());
     }
 
     public static function zetAan(bool $aan): void
@@ -145,6 +177,7 @@ final class Toegang
         } else {
             $u->set_role(self::ROL);
         }
+        Stand::zet(['toegang_rechten' => self::RECHTEN]);
         return $id;
     }
 }

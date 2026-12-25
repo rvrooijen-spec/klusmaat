@@ -64,7 +64,7 @@ final class Beheer
     /** Alleen een echte beheerder gaat over de toegang, niet het account van Claude zelf. */
     private static function eisBeheerder(): void
     {
-        if (!current_user_can('promote_users')) {
+        if (!Toegang::magRegelen()) {
             wp_die('Geen toegang.', '', ['response' => 403]);
         }
     }
@@ -90,9 +90,9 @@ final class Beheer
     {
         $s = Stand::alles();
         echo '<h2>Toegang voor Claude</h2><p>' . ($s['toegang'] ? 'Claude kan inloggen om de site na te lopen, zonder jouw wachtwoord. Elke keer geeft hij dat vrij via GitHub. Je krijgt dan bericht op Telegram en na 8 uur stopt het vanzelf.' : 'Staat uit. Claude kan niet inloggen.')
-            . ' Gebruikers, wachtwoorden, plugins installeren en algemene WordPress-instellingen kan hij niet wijzigen.</p>';
+            . ' Hij mag bijna alles wat jij mag. Beheerders wijzigen of maken, hun wachtwoorden en deze toegang zelf vallen daarbuiten.</p>';
         echo '<p>Laatst ingelogd: ' . esc_html(self::tijd((int) ($s['toegang_log'][0] ?? 0))) . '. ' . (Toegang::binnen() ? '<strong>Nu ingelogd.</strong>' : 'Nu niet ingelogd.') . '</p>';
-        if (current_user_can('promote_users')) {
+        if (Toegang::magRegelen()) {
             // phpcs:disable WordPress.Security.EscapeOutput -- knop() ontsnapt zelf
             echo '<p>' . self::knop('toegang', $s['toegang'] ? 'Toegang uitzetten' : 'Toegang aanzetten', '', '', $s['toegang'] ? '' : '<input type="hidden" name="aan" value="1">');
             echo (Toegang::binnen() ? self::knop('uitloggen', 'Claude nu uitloggen') : '') . '</p>';

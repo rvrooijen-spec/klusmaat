@@ -34,8 +34,16 @@ try:
         ok("geen knoppen over de eigen toegang", "Toegang uitzetten" not in T(a))
         for p in ("klusmaat", "klusmaat-klussers", "klusmaat-instellingen", "klusmaat-lokaal", "klusmaat-beoordelingen", "klusmaat-chat"):
             r = a.goto(B + "/wp-admin/admin.php?page=" + p); ok("mag " + p, r.status == 200, r.status)
-        for p in ("users.php", "user-new.php", "plugin-install.php", "plugins.php", "options-general.php", "options.php", "theme-editor.php", "plugin-editor.php", "export.php", "update-core.php?action=do-core-upgrade"):
-            r = a.goto(B + "/wp-admin/" + p); ok("mag niet " + p, r.status == 403 or "geen toestemming" in T(a) or "not allowed" in T(a), r.status)
+        for p in ("users.php", "user-new.php", "plugin-install.php", "plugins.php", "options-general.php", "options-permalink.php", "themes.php", "export.php"):
+            r = a.goto(B + "/wp-admin/" + p); ok("mag " + p, r.status == 200, r.status)
+        for p in ("theme-editor.php", "plugin-editor.php", "user-edit.php?user_id=1"):
+            r = a.goto(B + "/wp-admin/" + p); ok("mag niet " + p, r.status in (403, 500) or "not allowed" in T(a), r.status)
+        a.goto(B + "/wp-admin/user-new.php"); ok("kan geen beheerder maken", "administrator" not in a.eval_on_selector_all("#role option", "o=>o.map(x=>x.value)"))
+        W = 'require_once ABSPATH."wp-admin/includes/user.php"; $id=\\Klusmaat\\Updates\\Stand::alles()["toegang_id"]; wp_set_current_user($id); '
+        ok("rechten op beheerders en zichzelf dicht", php(W + 'foreach(["edit_user","delete_user","promote_user"] as $c) echo (int)current_user_can($c,1),(int)current_user_can($c,$id);') == "000000")
+        ok("via de REST-weg ook niet", php(W + '$r=new WP_REST_Request("POST","/wp/v2/users/1"); $r->set_param("password","x"); $x=rest_do_request($r)->get_status(); $r=new WP_REST_Request("POST","/wp/v2/users/$id"); $r->set_param("roles",["administrator"]); $y=rest_do_request($r)->get_status(); $r=new WP_REST_Request("POST","/wp/v2/users"); foreach(["username"=>"nepadmin","email"=>"n@example.com","password"=>"x","roles"=>["administrator"]] as $k=>$v) $r->set_param($k,$v); $z=rest_do_request($r)->get_status(); echo $x>=400&&$y>=400&&$z>=400?"dicht":"$x $y $z";') == "dicht")
+        ok("standaardrol beheerder kan niet", php(W + 'update_option("default_role","administrator"); echo get_option("default_role");') != "administrator")
+        ok("gewone gebruikers beheren kan wel", php(W + '$k=wp_insert_user(["user_login"=>"proefklusser","user_pass"=>"x","role"=>"subscriber"]); echo (int)current_user_can("edit_user",$k),(int)current_user_can("delete_user",$k); wp_delete_user($k);') == "11")
         a.context.storage_state(path="/tmp/km-st.json")
         d = b.new_context(); [d.add_cookies([koek])]; q = d.new_page(); q.goto(U); druk(q); ok("zelfde goedkeuring werkt geen tweede keer", "wp-login" in q.url)
         ok("inloggen met een wachtwoord kan niet", php('$id=\\Klusmaat\\Updates\\Stand::alles()["toegang_id"]; wp_set_password("proefproef",$id); $u=get_userdata($id); echo is_wp_error(wp_authenticate($u->user_login,"proefproef"))?"dicht":"open";') == "dicht")

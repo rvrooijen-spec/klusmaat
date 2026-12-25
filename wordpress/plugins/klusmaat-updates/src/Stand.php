@@ -22,6 +22,7 @@ final class Stand
         'bericht' => null,    // tekst en aantal pogingen
         'toegang' => 1,       // mag Claude inloggen na goedkeuring via GitHub?
         'toegang_id' => 0,
+        'toegang_rechten' => 0,
         'toegang_gebruikt' => '',
         'toegang_log' => [],
     ];
