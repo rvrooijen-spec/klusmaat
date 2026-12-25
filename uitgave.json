@@ -1,12 +1,12 @@
 {
  "formaat": 1,
- "nummer": 3,
- "commit": "c9fd54efd6f6f4d8000ca70d051cc0b908ee2be3",
+ "nummer": 4,
+ "commit": "700e2f29cb1b053b5972976fe51fe460cb85ab07",
  "datum": "2026-12-25",
- "titel": "Claude kan inloggen zonder jouw wachtwoord",
+ "titel": "Claude krijgt meer rechten",
  "nieuws": [
-  "Claude krijgt een eigen account met minder rechten dan jij",
-  "Je krijgt bericht bij elke inlog en kunt het uitzetten bij Klusmaat > Updates"
+  "Claude mag nu bijna alles wat jij mag op de site",
+  "Jouw account en zijn eigen toegang kan hij niet wijzigen"
  ],
  "eisen": {
   "php": "8.1",
@@ -288,16 +288,16 @@
   {
    "naam": "klusmaat-updates",
    "soort": "plugin",
-   "versie": "0.2.0",
+   "versie": "0.2.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-updates.php": "9894a9f6f165f85ba363f70f3151374931cab0b181d7e47de4fa3bb65b3b58bc",
-    "src/Beheer.php": "6d4e514d295a82f32ad1aa0c28badc92c3b5013d917ef367e9f44f11b90a0207",
+    "klusmaat-updates.php": "beebaaad75633aa2d2386bdaf43057a2d73d847da5b4ccf9745aa53c9b2d709f",
+    "src/Beheer.php": "7af137b9188d043a5d6d6d69fc692e65c07668117eac1b7026ede8cbd87a913c",
     "src/Bijwerker.php": "2f73affa65a4e6621f06c93bfdd756e6d9125d030697404fd9eb19563c447097",
     "src/Bron.php": "a498224313024be47d58ca647c336089799c1d020599c919680b44c78750e6b5",
     "src/Proef.php": "6f13499c9ff8c0f66f6a4877e510ce5b5ad342002fb4856cb681049bcbac4d49",
-    "src/Stand.php": "83757ae679d6c8139f0ffd98998c690f8d64f7e8e0474a15c6191eb29042463b",
-    "src/Toegang.php": "a7030b765cce21a2cf308c2beab9bec9db8ae9eaabab8583e8492a0cf8844459",
+    "src/Stand.php": "c67dc4828bf4a40f03f92b393a816e2b159214b19e062bc56c33eb916e5d9ecf",
+    "src/Toegang.php": "54125d38188bb1f75f7d724e176b2a35d4ba78875eee1b12a67ab1c35a8c7181",
     "src/Wissel.php": "1093026ba64f6c639995caedf5e2cefca3a5d8b5c7bbdc42df1e1c99ef936e5e",
     "src/noodherstel.php": "3856e114303f01f3671bf81c3df1767f209d0883446c6a0177994c38b97f0090",
     "uninstall.php": "5175df0f14450f36c4e65ac82082ff7387d3a1cbebdbce0d2abbbfe5bd58a8f8"
