@@ -1,13 +1,11 @@
 {
  "formaat": 1,
- "nummer": 5,
- "commit": "ee9639e34cf351caf6e6d5f7f1fb94566cc2e5f3",
+ "nummer": 6,
+ "commit": "0edac00eb0483b1b761a88595007147b2f6a9f52",
  "datum": "2026-12-25",
- "titel": "Telegram met knoppen en aparte onderwerpen",
+ "titel": "Knoppen laten zien wat er gebeurde",
  "nieuws": [
-  "Berichten hebben nu knoppen: antwoorden, klus sluiten, klusser goedkeuren, vorige versie terug",
-  "Nieuwe klussen en klussers komen ook in Telegram binnen",
-  "Opsplitsen in Opdrachten, Updates en Klantchats kan zodra jij Threaded Mode aanzet; de uitleg krijg je apart"
+  "Tik je op een knop bij Updates, dan staat de uitslag nu in het bericht zelf"
  ],
  "eisen": {
   "php": "8.1",
@@ -303,16 +301,16 @@
   {
    "naam": "klusmaat-updates",
    "soort": "plugin",
-   "versie": "0.3.0",
+   "versie": "0.3.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-updates.php": "b4039c91bce4eed5ca5d0664e53098128c6bb06a7caad277486502e80b978ed8",
+    "klusmaat-updates.php": "979a750feb22af51dcf2b2a6c371fa855802729228fb6623852db7315d95fbec",
     "src/Beheer.php": "7af137b9188d043a5d6d6d69fc692e65c07668117eac1b7026ede8cbd87a913c",
     "src/Bijwerker.php": "93a4fdf566e452c8206c879c24ef00010b9728a95fe2a6cd2c8f26201cc8211d",
     "src/Bron.php": "a498224313024be47d58ca647c336089799c1d020599c919680b44c78750e6b5",
     "src/Proef.php": "6f13499c9ff8c0f66f6a4877e510ce5b5ad342002fb4856cb681049bcbac4d49",
     "src/Stand.php": "c67dc4828bf4a40f03f92b393a816e2b159214b19e062bc56c33eb916e5d9ecf",
-    "src/Telegram.php": "0c4b64142abba40488f640e273550141761ace6e058fc4a299b1ad41ab57990e",
+    "src/Telegram.php": "2d7ff9e7b60f19aa0233e0a78da58d9934f198e347a546f692cbb4096ef78fef",
     "src/Toegang.php": "1d7befb0829973ef1f0d84af601be0f04a492b0a293d7cd00b95699f7c8012b5",
     "src/Wissel.php": "1093026ba64f6c639995caedf5e2cefca3a5d8b5c7bbdc42df1e1c99ef936e5e",
     "src/noodherstel.php": "3856e114303f01f3671bf81c3df1767f209d0883446c6a0177994c38b97f0090",
