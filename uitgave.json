@@ -1,11 +1,12 @@
 {
  "formaat": 1,
- "nummer": 6,
- "commit": "0edac00eb0483b1b761a88595007147b2f6a9f52",
+ "nummer": 7,
+ "commit": "4b5782d5793fb3b18d46e460b3e5162cf722d745",
  "datum": "2026-12-25",
- "titel": "Knoppen laten zien wat er gebeurde",
+ "titel": "Klantkaart vanuit Telegram",
  "nieuws": [
-  "Tik je op een knop bij Updates, dan staat de uitslag nu in het bericht zelf"
+  "De knop Klant bekijken opent een pagina met alle gegevens van de klant, zonder inloggen",
+  "Bellen, appen, mailen, route, notitie en klus sluiten werken na inloggen"
  ],
  "eisen": {
   "php": "8.1",
@@ -215,11 +216,11 @@
   {
    "naam": "klusmaat-fotos",
    "soort": "plugin",
-   "versie": "0.1.0",
+   "versie": "0.1.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-fotos.php": "032fe18db5460fd2f7cc604f237b89cb00b169cb722b730920ec53044676ec5e",
-    "src/Fotos.php": "05afd70071241d0b98a4daecab189604dff8efca1a2c1f917cacda4080c1a216",
+    "klusmaat-fotos.php": "fff9ef2f35d50ca0f28d0e6ed81c67baf179f71879cc019f550aa484b1cb39ff",
+    "src/Fotos.php": "9859f6f67f804add6073fb7b2aacd0c7c15a4afdb0d9c139d1d9fc0709c99cf0",
     "src/Opslag.php": "dcccc9380e70d0a71e43fbfd3bf63a266ce9a289af9fe20d8c8629a882bf0200"
    }
   },
@@ -235,6 +236,18 @@
     "src/Sitemap.php": "1275217656a313f34611b6c600bc402f520963e3f1ec6ae1e9ade35cfc8cf952",
     "src/Vragen.php": "66408857d9de643069ad0967060f7017cbf4d0a6efb5b584261dc77a24c2902d",
     "src/Zoek.php": "4321f836590679b8944411dff846a730eb733207bca16175e924e3d6004bb480"
+   }
+  },
+  {
+   "naam": "klusmaat-klantkaart",
+   "soort": "plugin",
+   "versie": "0.1.0",
+   "aan": true,
+   "bestanden": {
+    "klusmaat-klantkaart.php": "238cd96384bb709efdf6e6cc27c4e39db98dfec5ef1ddf3f1e9d1c67512874b5",
+    "src/Link.php": "1344de20c6987a64611e068e8f4bd74869489f651db46e6fe8ad40283e3044fb",
+    "src/Opslag.php": "2932495d254551ca83ceeec3b1d18133933afcb86d8e07cff5bb49bc2c48e402",
+    "src/Pagina.php": "d08279f219a5fe7befaa8b1db63d64eb69bb0ee5e850a17b9fa3a6a688ed82f3"
    }
   },
   {
@@ -275,11 +288,11 @@
   {
    "naam": "klusmaat-meldingen",
    "soort": "plugin",
-   "versie": "0.1.0",
+   "versie": "0.1.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-meldingen.php": "5c7e7c7246a580fd907f7e2c3d87efe7d141aebe5ec751ea9375ecd874095a38",
-    "src/Kaart.php": "112526ee13b53e884902a5a6f4e55659ba0597cb0223cedb5a5415543f134973",
+    "klusmaat-meldingen.php": "a5bdffdf2e8d0ff1a3b0a4316a502a6f00e43fe6fe62b8779055b523721eeacc",
+    "src/Kaart.php": "8986c900befb46f124e9f8069d51a34fa08811c3ba781fb9d7ce13b990357f14",
     "src/Start.php": "091f91dc73c1c63ce5a3baac4865c45382c355147b843101ea13f2ec924e4ccc",
     "src/Wachtrij.php": "75b080c0c9b82430b172bed7c0b37f701632b694134de1225bef58dd0f1f1ba4"
    }
