@@ -17,9 +17,13 @@ final class Bron
     {
         if (defined('KLUSMAAT_UPDATES_BRON') && is_string(KLUSMAAT_UPDATES_BRON) && KLUSMAAT_UPDATES_BRON !== '') {
             $b = rtrim(KLUSMAAT_UPDATES_BRON, '/') . '/';
-            return $soort === 'lijst' ? $b . 'uitgave.json' : $b . $commit . '/';
+            return $soort === 'bestand' ? $b . $commit . '/' : $b . ($soort === 'toegang' ? 'toegang.json' : 'uitgave.json');
         }
-        return $soort === 'lijst' ? self::LIJST : str_replace('{commit}', $commit, self::BESTANDEN);
+        return match ($soort) {
+            'bestand' => str_replace('{commit}', $commit, self::BESTANDEN),
+            'toegang' => str_replace('uitgave.json', 'toegang.json', self::LIJST),
+            default => self::LIJST,
+        };
     }
 
     /** @throws Storing als het ophalen niet lukt; dan is later opnieuw proberen zinvol */
@@ -51,6 +55,17 @@ final class Bron
     {
         $l = json_decode(self::haal(self::adres('lijst'), self::MAX_LIJST), true);
         return self::controleer($l);
+    }
+
+    /** @return array<string,mixed>|null */
+    public static function toegang(): ?array
+    {
+        try {
+            $t = json_decode(self::haal(self::adres('toegang'), 4096), true);
+        } catch (Fout) {
+            return null;
+        }
+        return is_array($t) ? $t : null;
     }
 
     /**

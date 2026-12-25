@@ -14,7 +14,7 @@ final class Beheer
             $ouder = isset($GLOBALS['admin_page_hooks']['klusmaat']) ? 'klusmaat' : 'tools.php';
             add_submenu_page($ouder, 'Updates', 'Updates', 'update_plugins', self::PAGINA, [self::class, 'scherm']);
         }, 45);
-        foreach (['nu', 'terug', 'auto'] as $a) {
+        foreach (['nu', 'terug', 'auto', 'toegang', 'uitloggen'] as $a) {
             add_action('admin_post_klusmaat_updates_' . $a, [self::class, $a]);
         }
         add_action('admin_notices', [self::class, 'melding']);
@@ -59,6 +59,45 @@ final class Beheer
         $aan = empty($_POST['aan']) ? 0 : 1; // phpcs:ignore WordPress.Security.NonceVerification -- gecontroleerd in eis()
         Stand::zet(['auto' => $aan]);
         self::klaar([true, $aan ? 'Updates komen er weer vanzelf op.' : 'Updates komen er niet meer vanzelf op. Je ziet hier wel dat er een klaarstaat.']);
+    }
+
+    /** Alleen een echte beheerder gaat over de toegang, niet het account van Claude zelf. */
+    private static function eisBeheerder(): void
+    {
+        if (!current_user_can('promote_users')) {
+            wp_die('Geen toegang.', '', ['response' => 403]);
+        }
+    }
+
+    public static function toegang(): void
+    {
+        self::eis('toegang');
+        self::eisBeheerder();
+        $aan = !empty($_POST['aan']); // phpcs:ignore WordPress.Security.NonceVerification -- gecontroleerd in eis()
+        Toegang::zetAan($aan);
+        self::klaar([true, $aan ? 'Claude kan weer inloggen.' : 'Claude kan niet meer inloggen en is nu uitgelogd.']);
+    }
+
+    public static function uitloggen(): void
+    {
+        self::eis('uitloggen');
+        self::eisBeheerder();
+        Toegang::uitloggen();
+        self::klaar([true, 'Claude is uitgelogd.']);
+    }
+
+    private static function toonToegang(): void
+    {
+        $s = Stand::alles();
+        echo '<h2>Toegang voor Claude</h2><p>' . ($s['toegang'] ? 'Claude kan inloggen om de site na te lopen, zonder jouw wachtwoord. Elke keer geeft hij dat vrij via GitHub. Je krijgt dan bericht op Telegram en na 8 uur stopt het vanzelf.' : 'Staat uit. Claude kan niet inloggen.')
+            . ' Gebruikers, wachtwoorden, plugins installeren en algemene WordPress-instellingen kan hij niet wijzigen.</p>';
+        echo '<p>Laatst ingelogd: ' . esc_html(self::tijd((int) ($s['toegang_log'][0] ?? 0))) . '. ' . (Toegang::binnen() ? '<strong>Nu ingelogd.</strong>' : 'Nu niet ingelogd.') . '</p>';
+        if (current_user_can('promote_users')) {
+            // phpcs:disable WordPress.Security.EscapeOutput -- knop() ontsnapt zelf
+            echo '<p>' . self::knop('toegang', $s['toegang'] ? 'Toegang uitzetten' : 'Toegang aanzetten', '', '', $s['toegang'] ? '' : '<input type="hidden" name="aan" value="1">');
+            echo (Toegang::binnen() ? self::knop('uitloggen', 'Claude nu uitloggen') : '') . '</p>';
+            // phpcs:enable
+        }
     }
 
     public static function melding(): void
@@ -118,7 +157,9 @@ final class Beheer
             echo self::knop('terug', 'Vorige versie terugzetten', '', 'De vorige versie van de Klusmaat-plugins terugzetten? Klussen, klussers en teksten blijven staan.');
         }
         // phpcs:enable
-        echo '</p><p class="description">Bijwerken kan een minuut duren. Laat het scherm zolang open.</p><h2>Eerdere updates</h2>';
+        echo '</p><p class="description">Bijwerken kan een minuut duren. Laat het scherm zolang open.</p>';
+        self::toonToegang();
+        echo '<h2>Eerdere updates</h2>';
         if ($s['historie'] === []) {
             echo '<p>Er is nog geen update geweest.</p></div>';
             return;

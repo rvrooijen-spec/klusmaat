@@ -21,6 +21,14 @@ Een gewone commit komt nooit op de site. Alleen de tak `uitgave` telt.
 - Tijdens de wissel staat er een vangnet in `mu-plugins`. Stopt de server het proces, dan zet het vangnet bij een bezoek na 4 minuten de vorige versie terug.
 - Nieuwe onderdelen gaan vanzelf aan, behalve Besloten en Vindbaar. Wat de beheerder verwijdert, komt niet terug.
 
+## Inloggen zonder wachtwoord (voor Claude)
+
+1. Open `<site>/wp-login.php?action=klusmaat_toegang` in de browser en lees het kenmerk.
+2. `python3 wordpress/tools/toegang.py <kenmerk>`.
+3. Wacht ongeveer 5 minuten (GitHub houdt het oude bestand zolang vast) en druk in dezelfde browser op "Kijk of het is goedgekeurd".
+
+Keur alleen een kenmerk goed uit je eigen browser, nooit een dat iemand toestuurt. De sessie duurt 8 uur. Het account `claude` heeft geen bruikbaar wachtwoord en geen rechten op gebruikers, plugins installeren, code of algemene instellingen. De beheerder krijgt bij elke inlog bericht en kan de toegang uitzetten bij Klusmaat > Updates. Test: `tests/site/toegang.py`.
+
 ## Vaste regels
 
 - **De database gaat niet mee terug.** Wijzig tabellen dus alleen toevoegend: de vorige versie moet met de nieuwe tabellen kunnen werken. Iets weghalen kan pas een uitgave later.

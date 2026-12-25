@@ -20,6 +20,10 @@ final class Stand
         'bekend' => [],       // onderdelen die hier ooit stonden; verwijder je er een, dan komt hij niet vanzelf terug
         'historie' => [],
         'bericht' => null,    // tekst en aantal pogingen
+        'toegang' => 1,       // mag Claude inloggen na goedkeuring via GitHub?
+        'toegang_id' => 0,
+        'toegang_gebruikt' => '',
+        'toegang_log' => [],
     ];
 
     /** @return array<string,mixed> */
