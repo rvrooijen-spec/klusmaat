@@ -2,7 +2,8 @@
 /**
  * Plugin Name: Klusmaat Besloten
  * Description: Houdt de site dicht tijdens de testfase. Bezoekers zien "Klusmaat komt eraan". Jij en je testers komen erin door in te loggen of via de toegangslink onder Klusmaat > Besloten. Telegram, cron en het beheer blijven werken. Zet deze plugin uit bij de livegang.
- * Version: 0.1.1
+ * Version: 0.1.2
+ * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Requires PHP: 8.1
  * Text Domain: klusmaat-besloten
  */
@@ -68,6 +69,10 @@ final class Klusmaat_Besloten
     private static function binnen(): bool
     {
         if (is_user_logged_in()) {
+            return true;
+        }
+        // De site zelf mag erin, bijvoorbeeld om na een update haar eigen pagina's te bekijken.
+        if (apply_filters('klusmaat_besloten_binnen', false) === true) {
             return true;
         }
         $k = isset($_COOKIE[self::KOEKJE]) ? (string) $_COOKIE[self::KOEKJE] : '';

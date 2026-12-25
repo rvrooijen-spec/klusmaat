@@ -53,6 +53,19 @@ final class Plugin
         }
         // Pas op init: bijwerken registreert berichttypes en linkregels, en die bestaan eerder nog niet.
         add_action('init', [self::class, 'bijwerken'], 20);
+        // Klusmaat Updates vraagt na een update of alles klopt. Wat hier terugkomt, zet de vorige versie terug.
+        add_filter('klusmaat_updates_controle', static function (array $p): array {
+            global $wpdb;
+            if (get_option('klusmaat_db_versie') !== self::VERSIE) {
+                $p[] = 'De tabellen van Klusmaat zijn niet bijgewerkt.';
+            }
+            foreach (['aanvragen', 'klussers', 'ontgrendelingen', 'credit_boekingen', 'logboek'] as $t) {
+                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'klusmaat_' . $t))) === null) {
+                    $p[] = 'De tabel ' . $t . ' ontbreekt.';
+                }
+            }
+            return $p;
+        });
     }
 
     /** Staat deze klusser op pauze? Dan ziet hij geen nieuwe klussen. Geeft de uitleg voor de klusser, of leeg. */

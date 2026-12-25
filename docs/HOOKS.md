@@ -30,6 +30,11 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_profiel_onder_naam / klusmaat_profiel_onderaan | filter (klusmaat-profiel) | $html, $userId |
 | klusmaat_chat_zichtbaar | filter (klusmaat-chat) | true/false: staat de chat op deze pagina |
 | klusmaat_chat_max_nieuw_per_uur | filter (klusmaat-chat) | rem op nieuwe gesprekken voor de hele site, standaard 60 |
+| klusmaat_beheer_bericht | filter | $klaar, $tekst: stuur de beheerder een bericht; geeft true terug als het is aangenomen (klusmaat-chat doet dit via Telegram) |
+| klusmaat_besloten_binnen | filter (klusmaat-besloten) | true laat dit verzoek de besloten site zien |
+| klusmaat_updates_controle | filter (klusmaat-updates) | lijst met problemen na een update; niet leeg = vorige versie terug |
+| klusmaat_updates_paginas | filter (klusmaat-updates) | naam => adres van pagina's die voor en na een update worden bekeken |
+| klusmaat_updates_klaar | actie (klusmaat-updates) | $nummer, $onderdelen |
 | klusmaat_llms_regels / klusmaat_llms_vragen | filter (klusmaat-ai) | regels en veelgestelde vragen van /llms.txt aanpassen |
 
 Bruikbare hulpen: `Klusmaat\Core\Wp\Plugin::url($sleutel, $args)`, `Plugin::kern()` (aanvragen, credits, klussers), `WpCatalogus::plaatsen()/soorten()/categorieen()/soortVan()/metKinderen()`.

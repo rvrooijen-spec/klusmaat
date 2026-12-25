@@ -56,4 +56,4 @@ Zie `docs/installeren-cpanel.md`: één zip uploaden, uitpakken in `wp-content`,
 
 ## Updates
 
-Het thema werkt bij via GitHub-releases: maak een tag `theme-v0.2.0` en WordPress toont "Nu bijwerken". Zie `wordpress/themes/klusmaat-theme/README.md`. Werken na livegang: `UPDATES.md` (nog geschreven voor de oude versie op Supabase; de regels over staging, back-ups en de smoke-test gelden ook voor WordPress).
+De site werkt thema en plugins zelf bij met Klusmaat Updates. Zie `docs/updates.md`. Werken na livegang: `UPDATES.md` (nog geschreven voor de oude versie op Supabase; de regels over staging, back-ups en de smoke-test gelden ook voor WordPress).

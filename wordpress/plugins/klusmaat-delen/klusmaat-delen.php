@@ -3,6 +3,7 @@
  * Plugin Name: Klusmaat Delen
  * Description: Deelknoppen (WhatsApp, Facebook, LinkedIn, X, e-mail, kopiëren) en voorbeeldkaartjes voor gedeelde links. Geen volgscripts.
  * Version: 0.2.2
+ * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5

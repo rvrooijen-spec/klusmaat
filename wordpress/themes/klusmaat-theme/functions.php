@@ -188,22 +188,3 @@ function klusmaat_max_klussers_woord(): string
     $woorden = [1 => 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
     return $woorden[$n] ?? (string) $n;
 }
-
-/*
- * Updates via GitHub-releases. Op GitHub bouwt een workflow bij een tag "theme-v*" een zip van dit
- * thema. WordPress toont daarna bij Weergave > Thema's "Nu bijwerken". Is de repository privé, zet dan
- * in wp-config.php: define('KLUSMAAT_GITHUB_TOKEN', '...'); (alleen-lezen token).
- */
-$klusmaat_puc = get_theme_file_path('inc/load-v5p7.php');
-if (is_readable($klusmaat_puc)) {
-    require_once $klusmaat_puc;
-    $klusmaat_updates = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-        'https://github.com/rvrooijen-spec/klusmaat/',
-        __FILE__,
-        'klusmaat-theme'
-    );
-    $klusmaat_updates->getVcsApi()->enableReleaseAssets('/klusmaat-theme\.zip$/');
-    if (defined('KLUSMAAT_GITHUB_TOKEN') && KLUSMAAT_GITHUB_TOKEN !== '') {
-        $klusmaat_updates->setAuthentication(KLUSMAAT_GITHUB_TOKEN);
-    }
-}

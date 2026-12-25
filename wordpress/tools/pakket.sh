@@ -14,8 +14,8 @@ cat > "$D/klusmaat-installatie.php" <<'PHP'
 <?php
 /**
  * Plugin Name: Klusmaat Installatie
- * Description: Zet bij het activeren het thema en alle Klusmaat-plugins op hun plek en schakelt zichzelf daarna uit. Er wordt niets geactiveerd. Verwijder deze plugin als hij klaar is.
- * Version: 1.2.0
+ * Description: Zet bij het activeren het thema en alle Klusmaat-plugins op hun plek en schakelt zichzelf daarna uit. Verwijder deze plugin als hij klaar is.
+ * Version: 1.3.0
  * Author: Klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5
@@ -25,6 +25,15 @@ defined('ABSPATH') || exit;
 
 register_activation_hook(__FILE__, static function (): void {
     global $wp_filesystem;
+    // Onthoud welke plugins er nog niet stonden. Bij een update zet hij die straks zelf aan.
+    $nieuw = [];
+    if (is_plugin_active('klusmaat-core/klusmaat-core.php')) {
+        foreach (['updates', 'fotos', 'profiel', 'beoordelingen'] as $n) {
+            if (!is_file(WP_PLUGIN_DIR . "/klusmaat-$n/klusmaat-$n.php")) {
+                $nieuw[] = "klusmaat-$n/klusmaat-$n.php";
+            }
+        }
+    }
     require_once ABSPATH . 'wp-admin/includes/file.php';
     if (!WP_Filesystem()) {
         wp_die('WordPress mag hier zelf geen bestanden schrijven. Pak de zip dan uit via Bestandsbeheer bij je hosting.');
@@ -45,15 +54,21 @@ register_activation_hook(__FILE__, static function (): void {
     }
     wp_clean_plugins_cache();
     wp_clean_themes_cache();
-    set_transient('klusmaat_installatie', 1, 300);
+    set_transient('klusmaat_installatie', ['nieuw' => $nieuw], 300);
 });
 
 add_action('admin_init', static function (): void {
-    if (get_transient('klusmaat_installatie')) {
+    if ($t = get_transient('klusmaat_installatie')) {
         deactivate_plugins(plugin_basename(__FILE__));
         delete_transient('klusmaat_installatie');
-        add_action('admin_notices', static function (): void {
-            echo '<div class="notice notice-success"><p>Klusmaat is bijgewerkt. Wat al aan stond, blijft aan. Eerste installatie? Activeer dan nu de Klusmaat-plugins en het thema.</p></div>';
+        $aan = [];
+        foreach (is_array($t) ? $t['nieuw'] : [] as $p) {
+            if (!is_wp_error(activate_plugin($p))) {
+                $aan[] = get_file_data(WP_PLUGIN_DIR . '/' . $p, ['n' => 'Plugin Name'])['n'];
+            }
+        }
+        add_action('admin_notices', static function () use ($aan): void {
+            echo '<div class="notice notice-success"><p>Klusmaat is bijgewerkt. Wat al aan stond, blijft aan.' . ($aan ? ' Nieuw en meteen aangezet: ' . esc_html(implode(', ', $aan)) . '.' : ' Eerste installatie? Activeer dan nu de Klusmaat-plugins en het thema.') . '</p></div>';
         });
     }
 });

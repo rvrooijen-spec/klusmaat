@@ -3,6 +3,7 @@
  * Plugin Name: Klusmaat Beoordelingen
  * Description: Klanten beoordelen de klusser na een gesloten klus. Met een drempel: zakt een klusser eronder, dan krijgen jij en de klusser bericht. Alles instelbaar onder Klusmaat > Beoordelingen.
  * Version: 0.1.0
+ * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5

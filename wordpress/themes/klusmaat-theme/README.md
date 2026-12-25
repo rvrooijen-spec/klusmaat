@@ -8,12 +8,7 @@ Blokthema in de stijl van het huisstijlboek (richting D, Werkbon). Alle kleuren,
 
 ## Updaten
 
-1. Pas het thema aan en commit.
-2. Maak een tag: `git tag theme-v0.2.0 && git push --tags`.
-3. De workflow `theme-release` maakt `klusmaat-theme.zip` en zet die in een GitHub-release.
-4. In WordPress verschijnt bij Weergave > Thema's "Nu bijwerken". Is de repository privé, zet dan in `wp-config.php` een alleen-lezen token: `define('KLUSMAAT_GITHUB_TOKEN', '...');`.
-
-Eerste installatie: upload `klusmaat-theme.zip` (Weergave > Thema's > Nieuw > Thema uploaden).
+Gaat via de plugin Klusmaat Updates. Zie `docs/updates.md`.
 
 ## Status
 

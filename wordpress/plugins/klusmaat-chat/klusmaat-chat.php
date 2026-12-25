@@ -2,7 +2,8 @@
 /**
  * Plugin Name: Klusmaat Chat
  * Description: Chat rechtsonder op de site. Vragen van bezoekers komen in Telegram op je telefoon; je antwoord daar verschijnt op de site. Instellen onder Klusmaat > Chat.
- * Version: 0.2.0
+ * Version: 0.2.1
+ * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5
@@ -38,6 +39,9 @@ add_action('plugins_loaded', static function (): void {
     \Klusmaat\Chat\Api::haken();
     \Klusmaat\Chat\Venster::haken();
     \Klusmaat\Chat\Koppeling::haken();
+    // Andere plugins sturen de beheerder zo een bericht. Geeft true terug als Telegram het aannam.
+    add_filter('klusmaat_beheer_bericht', static fn (bool $klaar, string $tekst): bool => $klaar
+        || (\Klusmaat\Chat\Koppeling::klaar() && \Klusmaat\Chat\Telegram::stuur((int) \Klusmaat\Chat\Koppeling::stand()['chat'], mb_substr($tekst, 0, 3500)) > 0), 10, 2);
     if (is_admin()) {
         \Klusmaat\Chat\Beheer::haken();
     }
