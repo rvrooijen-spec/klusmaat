@@ -9,7 +9,7 @@ use Klusmaat\Core\Wp\WpCatalogus;
 
 /**
  * Hoe een klus of klusser er in Telegram uitziet. Altijd opgebouwd uit de stand van nu.
- * Naam, adres, telefoon en e-mail van klanten gaan nooit naar Telegram. Die staan in het beheer.
+ * Naam, adres, telefoon en e-mail van klanten staan nooit in een bericht. Die staan op de klantkaart, achter een link die verloopt.
  */
 final class Kaart
 {
@@ -70,7 +70,7 @@ final class Kaart
         $tekst = trim((string) $k['omschrijving']);
         return [
             'tekst' => implode("\n", $r) . "\n\n" . ($tekst !== '' ? mb_strimwidth($tekst, 0, 1500, '…') : 'De omschrijving is gewist.'),
-            'knoppen' => array_merge([array_merge($open ? [['Sluit klus', "klus_sluitvraag:$id"]] : [], [['Klant bekijken', admin_url('admin.php?page=klusmaat-klussen')]])], [[['Open klussen', 'klussen']]]),
+            'knoppen' => array_merge([array_merge($open ? [['Sluit klus', "klus_sluitvraag:$id"]] : [], [['Klant bekijken', apply_filters('klusmaat_klantkaart_url', '', $id) ?: admin_url('admin.php?page=klusmaat-klussen')]])], [[['Open klussen', 'klussen']]]),
         ];
     }
 

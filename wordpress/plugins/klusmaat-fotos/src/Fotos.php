@@ -138,7 +138,7 @@ final class Fotos
         }
         $h = '<div class="km-fotorij"' . ($kijker === 'beheer' ? ' style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"' : '') . '>';
         foreach ($fotos as $i => $f) {
-            $url = add_query_arg(array_filter(['km_foto' => (int) $f['id'], 'k' => $kijker === 'klant' ? $token : '']), home_url('/'));
+            $url = add_query_arg(array_filter(['km_foto' => (int) $f['id'], 'k' => $kijker === 'klant' ? $token : '', 'kaart' => $kijker === 'kaart' ? $token : '']), home_url('/'));
             $h .= '<a href="' . esc_url($url) . '" target="_blank" rel="noopener"><img src="' . esc_url($url) . '" alt="Foto ' . ($i + 1) . ' van de klus" loading="lazy"' . ($kijker === 'beheer' ? ' style="width:64px;height:64px;object-fit:cover"' : '') . '></a>';
         }
         return $html . $h . '</div>';
@@ -178,6 +178,9 @@ final class Fotos
         if ($token !== '') {
             $k = Kern::kern()->aanvragen->voorKlant($token);
             return $k !== null && (int) $k['id'] === $aanvraagId;
+        }
+        if (apply_filters('klusmaat_foto_mag', false, $aanvraagId) === true) {
+            return true;
         }
         return is_user_logged_in() && (current_user_can(Kern::BEHEER) || Kern::kern()->aanvragen->heeftOpgepakt($aanvraagId, get_current_user_id()));
     }

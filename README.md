@@ -22,6 +22,7 @@ Alles staat in `wordpress/`. Eén kernplugin, losse child-plugins die elk zonder
 | `plugins/klusmaat-ai` | `/llms.txt`, volledige citeerbaarheid voor AI-zoekmachines, keuze om AI-training te blokkeren |
 | `plugins/klusmaat-vindbaar` | Search Console en Bing koppelen, IndexNow, Google-tag met toestemmingsmodus en conversies, samenwerking met Rank Math |
 | `plugins/klusmaat-besloten` | Houdt de site dicht in de testfase: bezoekers zien "komt eraan", testers komen erin met inloggen of een toegangslink |
+| `plugins/klusmaat-klantkaart` | Klantgegevens per klus op één pagina met eigen link; knoppen werken na inloggen |
 | `plugins/klusmaat-meldingen` | Nieuwe klussen en klussers in Telegram, onder Opdrachten, met knoppen om ze af te handelen |
 | `plugins/klusmaat-chat` | Chat rechtsonder op de site; vragen en foto's komen in Telegram op de telefoon, antwoorden verschijnen op de site |
 

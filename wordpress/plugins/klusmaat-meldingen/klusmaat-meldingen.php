@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Meldingen
  * Description: Stuurt nieuwe klussen en nieuwe klussers naar Telegram, in het onderwerp Opdrachten, met knoppen om ze af te handelen. Gebruikt de koppeling van Klusmaat Chat.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
