@@ -153,6 +153,10 @@ try:
     huidig["klusmaat-hulp"]["klusmaat-hulp.php"] = goede; goed = afdruk()
     zetklaar(9, formaat=2); s, _ = kijk(lambda s: "nieuwere versie" in s["fout"]); ok("onbekend formaat: uitleg, niets veranderd", "nieuwere versie van Klusmaat Updates" in s["fout"] and afdruk() == goed, s["fout"])
     zetklaar(9, {"klusmaat-hulp": {"klusmaat-hulp.php": lambda b: erbij(b, "\n//\n")}}, {"klusmaat-hulp": "1.9.8"}, eisen={"php": "99", "wp": "6.5"}); s, _ = kijk(lambda s: "PHP 99" in s["fout"]); ok("te nieuwe PHP gevraagd: niets veranderd", "PHP 99" in s["fout"] and afdruk() == goed, s["fout"])
+    WS = f"{SITE}/wp-content/mu-plugins/zz-wachtscherm.php"
+    open(WS, "w").write("<?php add_action('template_redirect', function(){ echo '<html><title>One moment, please...</title><body>Please wait while your request is being verified...</body></html>'; exit; }, 0); add_action('login_init', function(){ echo '<html><title>One moment, please...</title></html>'; exit; });")
+    zetklaar(9, {"klusmaat-hulp": {"klusmaat-hulp.php": lambda b: erbij(b, "\n//\n")}}, {"klusmaat-hulp": "1.9.8"}); s, _ = kijk(lambda s: "eigen pagina" in s["fout"]); os.remove(WS)
+    ok("wachtscherm van de hosting: niet blind bijwerken", "eigen pagina" in s["fout"] and afdruk() == goed, s["fout"])
     for wat, l in (("pad buiten de map", {"../../wp-config.php": "0" * 64}), ("verborgen bestand", {".htaccess": "0" * 64})):
         zetklaar(9); j = json.load(open(BRON + "/uitgave.json")); j["pakketten"][0]["bestanden"].update(l); json.dump(j, open(BRON + "/uitgave.json", "w"))
         s, _ = kijk(lambda s: "vreemd bestand" in s["fout"]); ok(wat + " geweigerd", "vreemd bestand" in s["fout"] and afdruk() == goed, s["fout"])

@@ -125,10 +125,16 @@ final class Proef
         $uit = [];
         foreach (self::paginas() as $naam => $url) {
             $r = self::bezoek($url);
-            $heel = ($r['code'] >= 300 && $r['code'] < 400) || (stripos($r['tekst'], '</html>') !== false && stripos($r['tekst'], 'Fatal error') === false && !str_contains($r['tekst'], 'wp-die-message'));
+            $heel = ($r['code'] >= 300 && $r['code'] < 400) || (stripos($r['tekst'], '</html>') !== false && stripos($r['tekst'], 'Fatal error') === false && !str_contains($r['tekst'], 'wp-die-message') && !self::wachtscherm($r['tekst']));
             $uit[$naam] = ['url' => $url, 'goed' => $r['code'] > 0 && $r['code'] < 500 && $heel, 'code' => $r['code']];
         }
         return $uit;
+    }
+
+    /** Hosting met botbescherming toont soms eerst een wachtscherm. Dat is niet de pagina zelf, dus telt het niet als goed. */
+    private static function wachtscherm(string $t): bool
+    {
+        return stripos($t, 'request is being verified') !== false || stripos($t, '<title>One moment, please') !== false || stripos($t, '<title>Just a moment') !== false;
     }
 
     /**

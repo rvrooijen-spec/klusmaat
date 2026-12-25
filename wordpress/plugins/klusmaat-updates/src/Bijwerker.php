@@ -124,6 +124,9 @@ final class Bijwerker
                 throw new Storing('De site kan zichzelf niet bezoeken, dus kan ik een update niet controleren. Er is niets veranderd. ' . $e->getMessage());
             }
             $voor = Proef::meetPaginas();
+            if (!in_array(true, array_column($voor, 'goed'), true)) {
+                throw new Storing('De site kan haar eigen pagina\'s niet bekijken, dus kan ik een update niet controleren. Er is niets veranderd. Mogelijk houdt de beveiliging van de hosting dit tegen.');
+            }
             Wissel::klaarzetten($u, $doen);
         } catch (Fout $e) {
             return self::nietBegonnen($e->getMessage());
