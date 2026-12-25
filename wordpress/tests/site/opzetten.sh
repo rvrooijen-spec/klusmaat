@@ -35,7 +35,7 @@ for p in "$REPO"/plugins/*; do ln -sfn "$p" "wp/wp-content/plugins/$(basename "$
 ln -sfn "$REPO/themes/klusmaat-theme" wp/wp-content/themes/klusmaat-theme
 $W theme activate klusmaat-theme
 # Kern eerst; de rest hangt ervan af.
-for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai klusmaat-vindbaar klusmaat-chat klusmaat-fotos klusmaat-profiel klusmaat-beoordelingen klusmaat-updates; do
+for p in klusmaat-core klusmaat-mail klusmaat-lokaal klusmaat-delen klusmaat-blog klusmaat-hulp klusmaat-winkel klusmaat-ai klusmaat-vindbaar klusmaat-chat klusmaat-fotos klusmaat-profiel klusmaat-beoordelingen klusmaat-meldingen klusmaat-updates; do
   [ -d "wp/wp-content/plugins/$p" ] && $W plugin activate "$p"
 done
 # Met KM_RANKMATH=1 ook Rank Math, zoals op de echte site gepland (de registratie overgeslagen, zoals de wizard doet).
@@ -49,6 +49,7 @@ if [ "${KM_RANKMATH:-0}" = "1" ]; then
 fi
 $W rewrite flush
 
-KM_WP="$DOEL/wp" nohup php -S "localhost:$POORT" -t "$DOEL/wp" "$REPO/tests/site/router.php" >"$DOEL/server.log" 2>&1 &
+# Meer werkers: de site bezoekt soms zichzelf.
+PHP_CLI_SERVER_WORKERS=6 KM_WP="$DOEL/wp" nohup php -S "localhost:$POORT" -t "$DOEL/wp" "$REPO/tests/site/router.php" >"$DOEL/server.log" 2>&1 &
 sleep 2
 echo "Klaar: http://localhost:$POORT  (beheer / beheer). PHP-meldingen: $DOEL/wp/wp-content/debug.log"

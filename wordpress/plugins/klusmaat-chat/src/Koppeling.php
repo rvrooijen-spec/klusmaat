@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Chat;
 
 /**
- * Verbindt één Telegram-account met de chat.
+ * Verbindt één Telegram-account met de site. Knoppen en opdrachten staan in Bediening, de onderwerpen in Onderwerpen.
  *
  * Twee manieren om antwoorden te krijgen:
  * - webhook: Telegram levert een antwoord direct af. Vereist een openbare site met https.
@@ -13,12 +13,24 @@ namespace Klusmaat\Chat;
 final class Koppeling
 {
     private const OPTIE = 'klusmaat_chat_telegram';
+    /** Ophogen als Telegram opnieuw moet worden ingesteld, bijvoorbeeld voor een nieuw soort bericht of een nieuwe opdracht. */
+    private const INRICHTING = 2;
+    private const SOORTEN = ['message', 'callback_query'];
 
     public static function haken(): void
     {
         add_action('init', [Opslag::class, 'bijwerken']);
         add_action('klusmaat_chat_verstuur', [self::class, 'verstuurWachtende']);
+        add_action('klusmaat_chat_inrichten', [self::class, 'inrichten']);
+        add_action('init', static function (): void {
+            if (self::klaar() && (int) self::stand()['inrichting'] !== self::INRICHTING && !get_transient('klusmaat_chat_inrichten') && !wp_next_scheduled('klusmaat_chat_inrichten')) {
+                wp_schedule_single_event(time(), 'klusmaat_chat_inrichten');
+            }
+        }, 30);
         add_action('klusmaat_dagelijks', static function (): void {
+            if (self::klaar() && !Onderwerpen::gesplitst()) {
+                Onderwerpen::splits(); // lukt pas als Threaded Mode aan staat
+            }
             Opslag::wisOude((int) Instellingen::alle()['bewaar_dagen']);
         });
     }
@@ -27,11 +39,11 @@ final class Koppeling
     public static function stand(): array
     {
         $o = get_option(self::OPTIE, []);
-        return array_merge(['token' => '', 'bot' => '', 'chat' => 0, 'naam' => '', 'code' => '', 'code_tot' => 0, 'wijze' => '', 'geheim' => '', 'offset' => 0], is_array($o) ? $o : []);
+        return array_merge(['token' => '', 'bot' => '', 'chat' => 0, 'naam' => '', 'code' => '', 'code_tot' => 0, 'wijze' => '', 'geheim' => '', 'offset' => 0, 'onderwerpen' => [], 'inrichting' => 0, 'gebruiker' => 0], is_array($o) ? $o : []);
     }
 
     /** @param array<string,mixed> $nieuw */
-    private static function bewaar(array $nieuw): void
+    public static function bewaar(array $nieuw): void
     {
         update_option(self::OPTIE, array_merge(self::stand(), $nieuw), true);
     }
@@ -66,6 +78,7 @@ final class Koppeling
         }
         self::bewaar([
             'token' => defined('KLUSMAAT_TELEGRAM_TOKEN') ? '' : $token, 'bot' => (string) ($r['result']['username'] ?? ''), 'chat' => 0, 'naam' => '', 'offset' => 0,
+            'onderwerpen' => [], 'inrichting' => 0, 'gebruiker' => get_current_user_id(),
         ]);
         self::nieuweCode();
         self::kiesWijze();
@@ -92,7 +105,7 @@ final class Koppeling
         if ($openbaar) {
             $geheim = bin2hex(random_bytes(24));
             self::bewaar(['geheim' => $geheim]); // eerst bewaren: Telegram kan direct na het instellen al leveren
-            $r = Telegram::roep('setWebhook', ['url' => $url, 'secret_token' => $geheim, 'allowed_updates' => ['message'], 'max_connections' => 2]);
+            $r = self::zetWebhook($geheim);
             if ($r['ok']) {
                 self::bewaar(['wijze' => 'webhook']);
                 return '';
@@ -101,6 +114,54 @@ final class Koppeling
         Telegram::roep('deleteWebhook');
         self::bewaar(['wijze' => 'ophalen']);
         return $openbaar ? 'Direct afleveren lukte niet. De site haalt antwoorden nu zelf op. ' . $r['fout'] : '';
+    }
+
+    private static function zetWebhook(string $geheim): array
+    {
+        return Telegram::roep('setWebhook', ['url' => rest_url('klusmaat-chat/v1/telegram'), 'secret_token' => $geheim, 'allowed_updates' => self::SOORTEN, 'max_connections' => 2]);
+    }
+
+    /** Na het koppelen en na een update van de plugin: knoppen, menu en onderwerpen regelen. Lukt het niet, dan later opnieuw. */
+    public static function inrichten(): void
+    {
+        if (!self::klaar()) {
+            return;
+        }
+        set_transient('klusmaat_chat_inrichten', 1, 10 * MINUTE_IN_SECONDS);
+        $s = self::stand();
+        if ($s['wijze'] === 'webhook') {
+            $r = self::zetWebhook((string) $s['geheim']);
+            if (!$r['ok']) {
+                self::meldFout($r['fout']);
+                return;
+            }
+        }
+        if (!Bediening::zetOpdrachten()) {
+            return;
+        }
+        if (Onderwerpen::splits() !== '') {
+            $u = Onderwerpen::uitnodiging();
+            if (Telegram::stuur((int) $s['chat'], $u['tekst'], Telegram::toetsen($u['knoppen'])) === 0) {
+                return;
+            }
+        }
+        self::bewaar(['inrichting' => self::INRICHTING]);
+    }
+
+    /** Namens welke beheerder gebeurt wat er in Telegram wordt getikt? Voor het logboek. */
+    public static function gebruiker(): int
+    {
+        $id = (int) self::stand()['gebruiker'];
+        if ($id > 0 && user_can($id, 'manage_options')) {
+            return $id;
+        }
+        return (int) (get_users(['role' => 'administrator', 'orderby' => 'ID', 'number' => 1, 'fields' => 'ID'])[0] ?? 0);
+    }
+
+    /** Het onderwerp waar een bericht in staat; 0 = het gewone gesprek. @param array<string,mixed> $m */
+    public static function onderwerpVan(array $m): int
+    {
+        return !empty($m['is_topic_message']) || self::stand()['onderwerpen'] !== [] ? (int) ($m['message_thread_id'] ?? 0) : 0;
     }
 
     public static function ontkoppel(): void
@@ -128,6 +189,7 @@ final class Koppeling
             self::bewaar(['wijze' => 'ophalen']);
         }
         wp_clear_scheduled_hook('klusmaat_chat_verstuur');
+        wp_clear_scheduled_hook('klusmaat_chat_inrichten');
     }
 
     public static function geheimKlopt(string $gegeven): bool
@@ -147,7 +209,7 @@ final class Koppeling
                 return '';
             }
             update_option('klusmaat_chat_gehaald', time(), true);
-            $r = Telegram::roep('getUpdates', ['offset' => (int) self::stand()['offset'], 'timeout' => 0, 'limit' => 50, 'allowed_updates' => ['message']], null, 6);
+            $r = Telegram::roep('getUpdates', ['offset' => (int) self::stand()['offset'], 'timeout' => 0, 'limit' => 50, 'allowed_updates' => self::SOORTEN], null, 6);
             if (!$r['ok']) {
                 self::meldFout($r['fout']);
                 return $r['fout'];
@@ -165,6 +227,10 @@ final class Koppeling
     /** Eén update van Telegram. @param array<string,mixed> $u */
     public static function verwerk(array $u): void
     {
+        if (is_array($u['callback_query'] ?? null)) {
+            Bediening::druk($u['callback_query']);
+            return;
+        }
         $m = $u['message'] ?? null;
         if (!is_array($m) || ($m['chat']['type'] ?? '') !== 'private') {
             return;
@@ -178,7 +244,8 @@ final class Koppeling
             if ($s['code'] !== '' && $s['code_tot'] > time() && hash_equals((string) $s['code'], $t[1])) {
                 $naam = trim(($m['from']['first_name'] ?? '') . ' ' . ($m['from']['last_name'] ?? ''));
                 self::bewaar(['chat' => $chat, 'naam' => sanitize_text_field($naam), 'code' => '', 'code_tot' => 0]);
-                Telegram::stuur($chat, "Gekoppeld. Vragen van de site komen vanaf nu hier binnen.\n\n" . self::uitleg());
+                Telegram::stuur($chat, "Gekoppeld. Vragen van de site komen vanaf nu hier binnen.\n\n" . Bediening::uitleg());
+                self::inrichten();
                 self::verstuurWachtende();
             }
             return;
@@ -187,55 +254,61 @@ final class Koppeling
             return; // onbekende afzender: niets doen en niets terugzeggen
         }
 
-        $doel = Opslag::gesprekVan($chat, (int) ($m['reply_to_message']['message_id'] ?? 0));
-        $opdracht = strtolower((string) preg_replace('/@\w+$/', '', $tekst));
-        if ($opdracht === '/weg' || $opdracht === '/terug') {
-            Instellingen::bewaar(['aanwezig' => $opdracht === '/terug' ? 1 : 0]);
-            Telegram::stuur($chat, $opdracht === '/terug' ? 'Je staat weer op aanwezig.' : 'Je staat op afwezig. Bezoekers zien dat in de chat. Vragen komen hier nog wel binnen. Terug? Stuur /terug');
-            return;
-        }
-        if ($opdracht === '/blokkeer') {
-            if ($doel === 0) {
-                Telegram::stuur($chat, 'Beantwoord een bericht van de bezoeker met /blokkeer. Dan weet ik welk gesprek je bedoelt.');
+        $onderwerp = self::onderwerpVan($m);
+        $vak = Onderwerpen::vak($onderwerp);
+        // In een onderwerp verwijst Telegram soms zelf naar het beginbericht. Dat is geen antwoord op iemand.
+        $op = is_array($m['reply_to_message'] ?? null) && empty($m['reply_to_message']['forum_topic_created']) && (int) ($m['reply_to_message']['message_id'] ?? 0) !== $onderwerp ? $m['reply_to_message'] : [];
+        $doel = $op === [] ? 0 : (Opslag::gesprekVan($chat, (int) ($op['message_id'] ?? 0)) ?: Bediening::gevraagd($op));
+
+        if (str_starts_with($tekst, '/')) {
+            $opdracht = strtolower((string) preg_replace('/^\/(\w+)(@\w+)?.*$/s', '$1', $tekst));
+            if ($opdracht === 'blokkeer') {
+                if ($doel === 0) {
+                    Bediening::stuur($onderwerp, 'Beantwoord een bericht van de bezoeker met /blokkeer, of gebruik de knop eronder.');
+                    return;
+                }
+                Opslag::blokkeer($doel, true);
+                Bediening::stuur($onderwerp, "Gesprek $doel is geblokkeerd.", [[['Blokkade opheffen', "vrij:$doel"]]]);
                 return;
             }
-            Opslag::blokkeer($doel, true);
-            Telegram::stuur($chat, "Gesprek $doel is geblokkeerd. Terugdraaien kan op de site onder Klusmaat > Chat.");
-            return;
-        }
-        if (str_starts_with($tekst, '/')) {
-            Telegram::stuur($chat, self::uitleg());
+            Bediening::opdracht($opdracht, $onderwerp) || Bediening::opdracht('uitleg', $onderwerp);
             return;
         }
         if ($tekst === '') {
-            Telegram::stuur($chat, 'Alleen tekst komt op de site aan. Foto\'s, spraak en bestanden niet.');
+            if (array_intersect_key($m, array_flip(['photo', 'video', 'video_note', 'voice', 'audio', 'document', 'sticker', 'animation', 'location', 'contact'])) !== []) {
+                Bediening::stuur($onderwerp, 'Alleen tekst komt op de site aan. Foto\'s, spraak en bestanden niet.');
+            }
+            return; // meldingen van Telegram zelf, zoals een nieuw onderwerp
+        }
+        if ($doel === 0 && $vak !== 'chats' && Onderwerpen::gesplitst()) {
+            // Wat je bij Opdrachten of Updates typt, mag nooit bij een klant terechtkomen.
+            Bediening::stuur($onderwerp, 'Dit is niet verstuurd. Een klant antwoord je in Klantchats. Hier werken de knoppen.', [[['Open het menu', 'menu']]]);
             return;
         }
 
         $los = false;
-        if ($doel === 0 && empty($m['reply_to_message'])) {
-            // Geen "Beantwoorden" gebruikt. Alleen raden als er maar één gesprek loopt.
+        if ($doel === 0) {
+            // Geen "Beantwoorden" gebruikt. Alleen zelf invullen als er maar één gesprek loopt en je nergens op reageert.
             $lopend = Opslag::lopend();
-            $doel = count($lopend) === 1 ? $lopend[0] : 0;
+            if ($op !== [] || count($lopend) !== 1) {
+                Bediening::kies($onderwerp, $id);
+                return;
+            }
+            $doel = $lopend[0];
             $los = true;
         }
-        $g = $doel ? Opslag::gesprek($doel) : null;
-        if ($g === null) {
-            Telegram::stuur($chat, 'Niet verstuurd: ik weet niet bij welk gesprek dit hoort. Houd het bericht van de bezoeker vast en kies Beantwoorden.');
+        $g = Opslag::gesprek($doel);
+        if ($g === null || $g['geblokkeerd']) {
+            Bediening::stuur($onderwerp, $g === null ? 'Niet verstuurd: dit gesprek is al gewist.' : 'Niet verstuurd: dit gesprek is geblokkeerd.', $g === null ? [] : [[['Blokkade opheffen', "vrij:$doel"]]]);
             return;
         }
         if (!Opslag::antwoord($doel, $tekst, $chat, $id)) {
             return; // al eerder afgeleverd
         }
-        $weg = strtotime($g['laatst_gezien'] . ' UTC') < time() - 90;
+        $weg = Opslag::weg($g);
         if ($los || $weg) {
-            Telegram::stuur($chat, trim(($los ? "Verstuurd naar gesprek $doel. " : '') . ($weg ? 'De bezoeker is nu niet op de site. Hij ziet je antwoord als hij terugkomt.' : '')));
+            Bediening::stuur($onderwerp, trim(($los ? "Verstuurd naar gesprek $doel. " : '') . ($weg ? 'De bezoeker is nu niet op de site. Hij ziet je antwoord als hij terugkomt.' : '')));
         }
-    }
-
-    private static function uitleg(): string
-    {
-        return "Zo werkt het:\n- Houd een vraag vast en kies Beantwoorden. Je antwoord verschijnt op de site.\n- /weg zet je op afwezig, /terug op aanwezig.\n- Beantwoord een vraag met /blokkeer om dat gesprek te stoppen.";
     }
 
     /** Stuurt alles wat nog wacht naar Telegram. Lukt het niet, dan volgt later een nieuwe poging. */
@@ -248,7 +321,8 @@ final class Koppeling
         for ($i = 0; $i < 20 && ($b = Opslag::claim()) !== null; $i++) {
             $g = Opslag::gesprek((int) $b['gesprek_id']);
             $tekst = self::bericht($b, $g ?? []);
-            $nummer = $b['foto'] !== '' ? Telegram::stuurFoto($chat, Foto::lees($b['foto']), $tekst) : Telegram::stuur($chat, $tekst);
+            $knoppen = $g ? Bediening::onder($g) : [];
+            $nummer = $b['foto'] !== '' ? Telegram::stuurFoto($chat, Foto::lees($b['foto']), $tekst, $knoppen) : Onderwerpen::stuur('chats', $tekst, $knoppen);
             if ($nummer === 0) {
                 Opslag::opnieuw((int) $b['id']);
                 if (!wp_next_scheduled('klusmaat_chat_verstuur')) {

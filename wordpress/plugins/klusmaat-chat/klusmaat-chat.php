@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Klusmaat Chat
- * Description: Chat rechtsonder op de site. Vragen van bezoekers komen in Telegram op je telefoon; je antwoord daar verschijnt op de site. Instellen onder Klusmaat > Chat.
- * Version: 0.2.1
+ * Description: Chat rechtsonder op de site. Vragen van bezoekers komen in Telegram op je telefoon; je antwoord daar verschijnt op de site. Regelt ook de knoppen en onderwerpen in Telegram. Instellen onder Klusmaat > Chat.
+ * Version: 0.3.0
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
@@ -40,8 +40,11 @@ add_action('plugins_loaded', static function (): void {
     \Klusmaat\Chat\Venster::haken();
     \Klusmaat\Chat\Koppeling::haken();
     // Andere plugins sturen de beheerder zo een bericht. Geeft true terug als Telegram het aannam.
-    add_filter('klusmaat_beheer_bericht', static fn (bool $klaar, string $tekst): bool => $klaar
-        || (\Klusmaat\Chat\Koppeling::klaar() && \Klusmaat\Chat\Telegram::stuur((int) \Klusmaat\Chat\Koppeling::stand()['chat'], mb_substr($tekst, 0, 3500)) > 0), 10, 2);
+    // Derde argument, mag weg: ['vak' => 'opdrachten'|'updates'|'chats', 'knoppen' => rijen van [tekst, code of adres, kleur?]].
+    add_filter('klusmaat_beheer_bericht', static fn (bool $klaar, string $tekst, array $o = []): bool => $klaar
+        || (\Klusmaat\Chat\Koppeling::klaar() && \Klusmaat\Chat\Onderwerpen::stuur((string) ($o['vak'] ?? 'updates'), mb_substr($tekst, 0, 3500), (array) ($o['knoppen'] ?? [])) > 0), 10, 3);
+    // Namens wie handelt een knop in Telegram? Voor het logboek.
+    add_filter('klusmaat_telegram_gebruiker', static fn (int $id): int => $id ?: \Klusmaat\Chat\Koppeling::gebruiker());
     if (is_admin()) {
         \Klusmaat\Chat\Beheer::haken();
     }

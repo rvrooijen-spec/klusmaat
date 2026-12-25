@@ -1,0 +1,93 @@
+<?php
+declare(strict_types=1);
+
+namespace Klusmaat\Meldingen;
+
+use Klusmaat\Core\Wp\Plugin as Kern;
+use Klusmaat\Core\Wp\Weergave;
+use Klusmaat\Core\Wp\WpCatalogus;
+
+/**
+ * Hoe een klus of klusser er in Telegram uitziet. Altijd opgebouwd uit de stand van nu.
+ * Naam, adres, telefoon en e-mail van klanten gaan nooit naar Telegram. Die staan in het beheer.
+ */
+final class Kaart
+{
+    /** @return array{tekst:string,knoppen:list<mixed>}|null null = er valt niets te melden */
+    public static function melding(string $soort, int $id, string $extra): ?array
+    {
+        $k = match ($soort) {
+            'klusser' => self::klusser($id),
+            default => self::klus($id),
+        };
+        if ($k === null) {
+            return null;
+        }
+        $kop = match ($soort) {
+            'klus' => 'Nieuwe klus',
+            'klusser' => 'Nieuwe klusser',
+            'opgepakt' => 'Klus opgepakt door ' . self::naam((int) $extra),
+            'gesloten' => 'Klant heeft zijn klus gesloten',
+            'cijfer' => self::cijfer($extra),
+            default => '',
+        };
+        return ['tekst' => trim($kop . "\n\n" . $k['tekst']), 'knoppen' => $k['knoppen']];
+    }
+
+    private static function cijfer(string $extra): string
+    {
+        [$uid, $cijfer] = array_map('intval', explode('.', $extra . '.0'));
+        return 'Beoordeling: een ' . $cijfer . ' van 10 voor ' . self::naam($uid) . (Kern::pauze($uid) !== '' ? "\nDeze klusser krijgt nu geen nieuwe klussen tot jij hem weer toelaat in het beheer." : '');
+    }
+
+    public static function naam(int $uid): string
+    {
+        $u = get_userdata($uid);
+        return $u ? $u->display_name : 'een klusser die er niet meer is';
+    }
+
+    /** @param array<string,mixed> $k */
+    public static function klusTitel(array $k): string
+    {
+        return WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE) . ' in ' . WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS);
+    }
+
+    /** @return array{tekst:string,knoppen:list<mixed>}|null */
+    public static function klus(int $id): ?array
+    {
+        $k = Kern::kern()->aanvragen->volledig($id);
+        if ($k === null) {
+            return null;
+        }
+        $open = $k['status'] === 'open';
+        $r = ["Klus $id: " . self::klusTitel($k), ($open ? 'Open' : 'Gesloten') . ', ' . (int) $k['opgepakt_aantal'] . ' van ' . (int) $k['max_klussers'] . ' klussers', 'Wanneer: ' . Weergave::moment((string) $k['gewenst_moment'])];
+        if (class_exists(\Klusmaat\Fotos\Opslag::class) && ($n = count(\Klusmaat\Fotos\Opslag::van($id))) > 0) {
+            $r[] = 'Foto\'s: ' . $n;
+        }
+        if ((int) $k['opgepakt_aantal'] > 0) {
+            $r[] = 'Opgepakt door: ' . implode(', ', array_map([self::class, 'naam'], Kern::kern()->aanvragen->klussersVan($id)));
+        }
+        $tekst = trim((string) $k['omschrijving']);
+        return [
+            'tekst' => implode("\n", $r) . "\n\n" . ($tekst !== '' ? mb_strimwidth($tekst, 0, 1500, '…') : 'De omschrijving is gewist.'),
+            'knoppen' => array_merge([array_merge($open ? [['Sluit klus', "klus_sluitvraag:$id"]] : [], [['Klant bekijken', admin_url('admin.php?page=klusmaat-klussen')]])], [[['Open klussen', 'klussen']]]),
+        ];
+    }
+
+    /** @return array{tekst:string,knoppen:list<mixed>}|null */
+    public static function klusser(int $id): ?array
+    {
+        $status = Kern::kern()->klussers->status($id);
+        if ($status === null || !get_userdata($id)) {
+            return null;
+        }
+        $namen = static function (string $meta, string $tax) use ($id): string {
+            $l = array_filter(array_map(static fn ($t): string => WpCatalogus::naam((int) $t, $tax), (array) get_user_meta($id, $meta, true)));
+            return $l === [] ? 'niets gekozen' : mb_strimwidth(implode(', ', $l), 0, 400, '…');
+        };
+        $labels = ['nieuw' => 'Wacht op goedkeuring', 'goedgekeurd' => 'Goedgekeurd', 'afgekeurd' => 'Afgekeurd', 'geblokkeerd' => 'Geblokkeerd'];
+        $k = $status === 'nieuw' ? [[['Goedkeuren', "klusser_goedvraag:$id", 'success'], ['Afkeuren', "klusser_afvraag:$id", 'danger']]] : [];
+        $k[] = [['Bekijk in het beheer', admin_url('admin.php?page=klusmaat-klussers&klusser=' . $id)], ['Wachtende klussers', 'klussers']];
+        return ['tekst' => self::naam($id) . "\n" . ($labels[$status] ?? $status) . "\n\nWerkt in: " . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . "\nDoet: " . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE), 'knoppen' => $k];
+    }
+}

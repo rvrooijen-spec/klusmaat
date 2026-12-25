@@ -27,6 +27,20 @@ final class Instellingen
         'privacy' => ['Regel onder het tekstveld', 'Je bericht komt via Telegram bij ons binnen. Stuur geen wachtwoorden of bankgegevens.'],
     ];
 
+    /** Teksten die je in Telegram met één tik verstuurt. */
+    public const SNEL = [
+        'snel1' => ['Snel antwoord 1', 'Bedankt voor je bericht. We zoeken het uit en antwoorden hier.'],
+        'snel2' => ['Snel antwoord 2', 'Kun je er een foto bij sturen? Dat kan hier in de chat.'],
+        'snel3' => ['Snel antwoord 3', 'Vul de werkbon op de site in, dan kunnen klussers op je klus reageren.'],
+    ];
+
+    /** @return array<int,string> nummer => tekst */
+    public static function snel(): array
+    {
+        $i = self::alle();
+        return [1 => $i['tekst_snel1'], 2 => $i['tekst_snel2'], 3 => $i['tekst_snel3']];
+    }
+
     /** @return array<string,mixed> */
     public static function alle(): array
     {
@@ -39,7 +53,7 @@ final class Instellingen
             'bewaar_dagen' => max(1, (int) ($o['bewaar_dagen'] ?? 30)),
             'paginas' => is_array($o['paginas'] ?? null) ? array_values(array_intersect($o['paginas'], array_keys(self::PAGINAS))) : ['home', 'lokaal', 'hulp', 'blog', 'klusser_worden', 'contact'],
         ];
-        foreach (self::TEKSTEN as $k => [, $standaard]) {
+        foreach (self::TEKSTEN + self::SNEL as $k => [, $standaard]) {
             $r['tekst_' . $k] = trim((string) ($o['tekst_' . $k] ?? '')) ?: $standaard;
         }
         return $r;

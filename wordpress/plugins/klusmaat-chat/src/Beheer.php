@@ -11,7 +11,7 @@ final class Beheer
     private const PAGINA = 'klusmaat-chat';
     /** Alleen een echte beheerder mag de koppeling en instellingen wijzigen: wie koppelt, leest alle gesprekken. */
     private const TECHNIEK = 'manage_options';
-    private const TECHNISCH = ['token', 'controleer', 'aflevering', 'ontkoppel', 'instellingen'];
+    private const TECHNISCH = ['token', 'controleer', 'aflevering', 'ontkoppel', 'splits', 'instellingen'];
 
     public static function haken(): void
     {
@@ -20,7 +20,7 @@ final class Beheer
         }, 30);
         add_action('admin_post_klusmaat_chat', [self::class, 'actie']);
         add_action('admin_init', static function (): void {
-            wp_add_privacy_policy_content('Klusmaat Chat', wp_kses_post('<h2>Chat</h2><p>Stel je een vraag in de chat, dan bewaren we je berichten en de pagina waarop je was. Je berichten gaan ook via Telegram naar onze telefoon. Telegram verwerkt ze dan op eigen servers, ook buiten de Europese Unie. Een foto die je meestuurt, wissen we van de site zodra hij in Telegram staat. Na ' . (int) Instellingen::alle()['bewaar_dagen'] . ' dagen zonder nieuwe vraag wissen we het gesprek op de site. In Telegram wissen we het zelf. Je browser onthoudt een sleutel, zodat je het gesprek terugziet als je terugkomt. We gebruiken voor de chat geen cookies.</p>'));
+            wp_add_privacy_policy_content('Klusmaat Chat', wp_kses_post('<h2>Chat en meldingen</h2><p>Plaats je een klus, dan krijgen wij daarvan een melding via Telegram: het soort klus, de plaats en je omschrijving. Je naam, adres, telefoonnummer en e-mailadres staan daar niet in. Meld je je aan als klusser, dan staan je naam, plaatsen en vakken in de melding.</p><p>Stel je een vraag in de chat, dan bewaren we je berichten en de pagina waarop je was. Je berichten gaan ook via Telegram naar onze telefoon. Telegram verwerkt ze dan op eigen servers, ook buiten de Europese Unie. Een foto die je meestuurt, wissen we van de site zodra hij in Telegram staat. Na ' . (int) Instellingen::alle()['bewaar_dagen'] . ' dagen zonder nieuwe vraag wissen we het gesprek op de site. In Telegram wissen we het zelf. Je browser onthoudt een sleutel, zodat je het gesprek terugziet als je terugkomt. We gebruiken voor de chat geen cookies.</p>'));
         });
     }
 
@@ -57,13 +57,16 @@ final class Beheer
             case 'ontkoppel':
                 Koppeling::ontkoppel();
                 self::terug('Telegram is ontkoppeld. De chat staat niet meer op de site.');
+            case 'splits':
+                $fout = Onderwerpen::splits();
+                self::terug($fout === '' ? 'Gelukt. Kijk in Telegram.' : 'Nog niet gelukt. ' . $fout, $fout === '');
             case 'test':
                 $ok = Telegram::stuur((int) Koppeling::stand()['chat'], 'Testbericht van Klusmaat. De koppeling werkt.') > 0;
                 self::terug($ok ? 'Testbericht verstuurd. Kijk op je telefoon.' : (string) get_option('klusmaat_chat_fout'), $ok);
             case 'instellingen':
                 $nieuw = ['aan' => empty($p['aan']) ? 0 : 1, 'aanwezig' => empty($p['aanwezig']) ? 0 : 1, 'bewaar_dagen' => min(365, max(1, absint($p['bewaar_dagen'] ?? 30))),
                     'paginas' => array_values(array_intersect(array_map('strval', (array) ($p['paginas'] ?? [])), array_keys(Instellingen::PAGINAS)))];
-                foreach (Instellingen::TEKSTEN as $k => $_) {
+                foreach (Instellingen::TEKSTEN + Instellingen::SNEL as $k => $_) {
                     $nieuw['tekst_' . $k] = sanitize_text_field((string) ($p['tekst_' . $k] ?? ''));
                 }
                 $wa = trim((string) ($p['whatsapp'] ?? ''));
@@ -152,6 +155,7 @@ final class Beheer
             . '<tr><td>Bot</td><td>@' . esc_html($s['bot']) . '</td></tr><tr><td>Vragen gaan naar</td><td>' . esc_html($s['naam'] ?: 'je gekoppelde telefoon') . '</td></tr>'
             . '<tr><td>Antwoorden komen binnen</td><td>' . ($s['wijze'] === 'webhook' ? 'Direct (webhook)' : 'De site haalt ze op zolang een bezoeker de chat open heeft. Komt de site op een openbaar https-adres, klik dan op Aflevering opnieuw instellen.') . '</td></tr>'
             . '<tr><td>Wacht op verzending</td><td>' . Opslag::wachtend() . '</td></tr>'
+            . '<tr><td>Onderwerpen</td><td>' . (Onderwerpen::gesplitst() ? 'Opdrachten, Updates en Klantchats staan apart' : 'Alles komt in één gesprek binnen') . '</td></tr>'
             . ($fout !== '' ? '<tr><td>Laatste fout</td><td><strong>' . esc_html($fout) . '</strong></td></tr>' : '');
         if ($s['wijze'] === 'webhook') {
             $w = Telegram::roep('getWebhookInfo', [], null, 4);
@@ -160,6 +164,9 @@ final class Beheer
             }
         }
         echo '</tbody></table><p>' . self::knop('test', 'Stuur testbericht') . self::knop('aflevering', 'Aflevering opnieuw instellen') . self::knop('ontkoppel', 'Ontkoppel', '', 'Telegram ontkoppelen? De chat verdwijnt dan van de site.') . '</p>';
+        if (!Onderwerpen::gesplitst()) {
+            echo '<h3>Splits op in Opdrachten, Updates en Klantchats</h3><ol><li>Open op je telefoon <a href="https://t.me/BotFather?startapp" target="_blank" rel="noopener">de app van BotFather</a>.</li><li>Kies @' . esc_html($s['bot']) . ', dan Bot Settings, dan Threads Settings.</li><li>Zet Threaded Mode aan.</li><li>Klik hier op Splits op.</li></ol><p>' . self::knop('splits', 'Splits op', 'button-primary') . '</p>';
+        }
     }
 
     private static function instellingen(): void
@@ -174,7 +181,7 @@ final class Beheer
             $v .= $vink('paginas[]', $naam, in_array($k, $i['paginas'], true), $k);
         }
         echo $rij('Pagina\'s', '<fieldset><legend class="screen-reader-text">Pagina\'s</legend>' . $v . '</fieldset><p class="description">Nooit op Werkbon, Mijn klus, Inloggen en Mijn klussen.</p>');
-        foreach (Instellingen::TEKSTEN as $k => [$naam]) {
+        foreach (Instellingen::TEKSTEN + Instellingen::SNEL as $k => [$naam]) {
             echo $rij('<label for="km-t-' . $k . '">' . esc_html($naam) . '</label>', '<input id="km-t-' . $k . '" name="tekst_' . $k . '" class="large-text" value="' . esc_attr($i['tekst_' . $k]) . '">');
         }
         echo $rij('<label for="km-wa">WhatsApp-nummer</label>', '<input id="km-wa" name="whatsapp" class="regular-text" inputmode="tel" value="' . esc_attr($i['whatsapp']) . '"><p class="description">Mag leeg blijven. Ingevuld staat in de chat ook "Liever via WhatsApp". Elke bezoeker kan dit nummer dan zien.</p>');

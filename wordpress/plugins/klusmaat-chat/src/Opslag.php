@@ -158,6 +158,12 @@ final class Opslag
         $wpdb->update(self::g(), ['laatst_gezien' => self::nu()], ['id' => $gesprek]);
     }
 
+    /** Is de bezoeker van de site af? @param array<string,mixed> $g */
+    public static function weg(array $g): bool
+    {
+        return strtotime($g['laatst_gezien'] . ' UTC') < time() - 90;
+    }
+
     public static function blokkeer(int $gesprek, bool $aan): void
     {
         global $wpdb;

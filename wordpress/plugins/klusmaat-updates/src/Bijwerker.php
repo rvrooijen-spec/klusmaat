@@ -235,7 +235,12 @@ final class Bijwerker
         }
         try {
             $s = Stand::alles();
+            $er = static fn (): array => array_filter($s['bekend'], static fn (string $n): bool => is_dir(WP_PLUGIN_DIR . '/' . $n));
+            $voor = $er();
             $goed = Wissel::terug();
+            clearstatcache();
+            // Wat pas met deze uitgave kwam, is nu weg. Vergeet het, anders lijkt het door de beheerder verwijderd en komt het nooit terug.
+            Stand::zet(['bekend' => array_values(array_diff($s['bekend'], array_diff($voor, $er())))]);
             $t = $goed ? 'De vorige versie staat weer aan. Uitgave ' . $s['nummer'] . ' wordt overgeslagen; de volgende komt weer vanzelf.' : 'Terugzetten lukte niet helemaal.';
             Stand::zet(['nummer' => (int) $s['vorig_nummer'], 'overslaan' => (int) $s['nummer'], 'fout' => $goed ? '' : $t]);
             Stand::schrijf((int) $s['nummer'], $goed ? 'teruggezet' : 'mislukt', $t);
@@ -244,6 +249,13 @@ final class Bijwerker
         } finally {
             \WP_Upgrader::release_lock(self::SLOT);
         }
+    }
+
+    /** Zet een bericht klaar en stuurt het meteen, in een vers proces. */
+    public static function meld(string $t): void
+    {
+        self::bericht($t);
+        self::bezorg(true);
     }
 
     private static function bericht(string $t): void
@@ -269,7 +281,7 @@ final class Bijwerker
             }
             return;
         }
-        $klaar = (bool) apply_filters('klusmaat_beheer_bericht', false, (string) $b['tekst']);
+        $klaar = (bool) apply_filters('klusmaat_beheer_bericht', false, (string) $b['tekst'], ['vak' => 'updates', 'knoppen' => Telegram::knoppen()]);
         $b['pogingen']++;
         Stand::zet(['bericht' => $klaar || $b['pogingen'] >= 5 ? null : $b]);
     }

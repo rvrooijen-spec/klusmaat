@@ -4,7 +4,7 @@
 Gebruik: python3 wordpress/tests/site/chat.py <map van opzetten.sh> [http://localhost:8099] [map voor schermafdrukken]
 Nodig: playwright en Chrome. Er gaat niets naar het echte Telegram. Wist de bestaande chatgegevens van de testsite.
 """
-import io, json, os, subprocess, sys, threading, time, urllib.error, urllib.request
+import io, json, os, re, subprocess, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -23,8 +23,13 @@ class Nep(BaseHTTPRequestHandler):
         ruw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         m = self.path.rsplit("/", 1)[1]
         if m == "sendPhoto":
-            velden = ruw.split(b"\r\n\r\n")
-            d = {"chat_id": int(velden[1].split(b"\r\n")[0]), "text": velden[2].split(b"\r\n--")[0].decode(), "foto": b"\r\n\r\n".join(velden[3:]).rsplit(b"\r\n--", 1)[0]}
+            d = {}
+            for deel in ruw.split(b"\r\n--" + ruw[2:ruw.index(b"\r\n")]):
+                kop, _, inhoud = deel.partition(b"\r\n\r\n")
+                n = re.search(rb'name="(\w+)"', kop)
+                if n:
+                    d[n[1].decode()] = inhoud if n[1] == b"photo" else inhoud.decode()
+            d = {"chat_id": int(d["chat_id"]), "text": d["caption"], "foto": d["photo"], "reply_markup": json.loads(d.get("reply_markup", "{}"))}
         else:
             d = json.loads(ruw or b"{}")
         code, r = 200, True
@@ -204,7 +209,7 @@ try:
         w.wait_for_selector(".km-chat-van-jou")
         ok("geen horizontaal schuiven op de telefoon", w.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         updates.append(update("Voor wie is dit?"))
-        ok("los antwoord bij twee gesprekken wordt niet geraden", wacht(lambda: "Niet verstuurd" in verstuurd[-1]["text"]))
+        ok("los antwoord bij twee gesprekken wordt niet geraden", wacht(lambda: "Voor wie is dit?" in verstuurd[-1]["text"]))
         if BEELD:
             w.screenshot(path=f"{BEELD}/mobiel-open.png")
         for pad in ["/werkbon/", "/inloggen/", "/mijn-klus/"]:
@@ -250,7 +255,7 @@ try:
     http(HOOK, u, G); http(HOOK, u, G)
     tekst = http(API, kop={"X-Klusmaat-Chat": sleutel})[1]
     ok("webhook levert af, dubbele levering telt één keer", tekst.count("Via webhook") == 1)
-    ok("bezoeker weg: jij krijgt dat te horen", True if wp("db", "query", "UPDATE wp_klusmaat_chat_gesprek SET laatst_gezien='2020-01-01'") == "" and http(HOOK, update("Nog daar?", op=vraag["id"]), G)[0] == 200 and "niet op de site" in verstuurd[-1]["text"] else False)
+    ok("bezoeker weg: jij krijgt dat te horen", wp("db", "query", "UPDATE wp_klusmaat_chat_gesprek SET laatst_gezien='2020-01-01'") is not None and http(HOOK, update("Nog daar?", op=vraag["id"]), G)[0] == 200 and "niet op de site" in verstuurd[-1]["text"])
     http(HOOK, update("/weg"), G)
     ok("/weg verandert de begroeting", "even niet" in http(API)[1])
     http(HOOK, update("/blokkeer", op=vraag["id"]), G)

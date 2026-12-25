@@ -150,7 +150,7 @@ final class Toegang
         setcookie(self::KOEKJE, '', ['expires' => 1, 'path' => SITECOOKIEPATH ?: '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Strict']);
         self::uitloggen();
         wp_set_auth_cookie($id, false);
-        apply_filters('klusmaat_beheer_bericht', false, 'Claude is ingelogd op je site. De toegang stopt vanzelf na 8 uur. Eerder stoppen kan bij Klusmaat > Updates.');
+        apply_filters('klusmaat_beheer_bericht', false, 'Claude is ingelogd op je site. De toegang stopt vanzelf na 8 uur. Eerder stoppen kan met de knop hieronder of bij Klusmaat > Updates.', ['vak' => 'updates', 'knoppen' => [[['Claude uitloggen', 'updates_claude_uit', 'danger']]]]);
         wp_safe_redirect(admin_url('admin.php?page=klusmaat-updates'));
         exit;
     }

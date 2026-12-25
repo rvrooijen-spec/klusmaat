@@ -30,7 +30,11 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_profiel_onder_naam / klusmaat_profiel_onderaan | filter (klusmaat-profiel) | $html, $userId |
 | klusmaat_chat_zichtbaar | filter (klusmaat-chat) | true/false: staat de chat op deze pagina |
 | klusmaat_chat_max_nieuw_per_uur | filter (klusmaat-chat) | rem op nieuwe gesprekken voor de hele site, standaard 60 |
-| klusmaat_beheer_bericht | filter | $klaar, $tekst: stuur de beheerder een bericht; geeft true terug als het is aangenomen (klusmaat-chat doet dit via Telegram) |
+| klusmaat_beheer_bericht | filter | $klaar, $tekst, $opties: stuur de beheerder een bericht; geeft true terug als het is aangenomen (klusmaat-chat doet dit via Telegram). $opties mag weg: `vak` (opdrachten, updates of chats; standaard updates) en `knoppen` (rijen van [tekst, code of https-adres, kleur?]) |
+| klusmaat_telegram_actie | filter | $uit, $naam, $gegeven: iemand drukt op knop "naam:gegeven" of typt /naam. Geef null als hij niet van jou is, anders melding, tekst, knoppen en eventueel nieuw (zie klusmaat-chat/src/Bediening.php) |
+| klusmaat_telegram_opdrachten | filter | opdracht => uitleg; komt in het menu van Telegram. Nieuwe opdracht: hoog Koppeling::INRICHTING op, dan stelt Telegram zich na de update opnieuw in |
+| klusmaat_telegram_menu | filter | regels en knoppen van /menu |
+| klusmaat_telegram_gebruiker | filter | nummer van de beheerder namens wie een knop handelt; voor het logboek |
 | klusmaat_besloten_binnen | filter (klusmaat-besloten) | true laat dit verzoek de besloten site zien |
 | klusmaat_updates_controle | filter (klusmaat-updates) | lijst met problemen na een update; niet leeg = vorige versie terug |
 | klusmaat_updates_paginas | filter (klusmaat-updates) | naam => adres van pagina's die voor en na een update worden bekeken |
