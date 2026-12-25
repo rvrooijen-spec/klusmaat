@@ -1,12 +1,13 @@
 {
  "formaat": 1,
- "nummer": 4,
- "commit": "700e2f29cb1b053b5972976fe51fe460cb85ab07",
+ "nummer": 5,
+ "commit": "ee9639e34cf351caf6e6d5f7f1fb94566cc2e5f3",
  "datum": "2026-12-25",
- "titel": "Claude krijgt meer rechten",
+ "titel": "Telegram met knoppen en aparte onderwerpen",
  "nieuws": [
-  "Claude mag nu bijna alles wat jij mag op de site",
-  "Jouw account en zijn eigen toegang kan hij niet wijzigen"
+  "Berichten hebben nu knoppen: antwoorden, klus sluiten, klusser goedkeuren, vorige versie terug",
+  "Nieuwe klussen en klussers komen ook in Telegram binnen",
+  "Opsplitsen in Opdrachten, Updates en Klantchats kan zodra jij Threaded Mode aanzet; de uitleg krijg je apart"
  ],
  "eisen": {
   "php": "8.1",
@@ -147,19 +148,21 @@
   {
    "naam": "klusmaat-chat",
    "soort": "plugin",
-   "versie": "0.2.1",
+   "versie": "0.3.0",
    "aan": true,
    "bestanden": {
     "assets/chat.css": "2734f58cbf4ef6af7a66130849d5cf2dce60bc546a4f71fce009c5a392468b23",
     "assets/chat.js": "64d050814f5ad283420a5ecae0d9c46dcaf9f33e6d19a7d26d236956a166c43c",
-    "klusmaat-chat.php": "f3220d8a2cb220b3f373d73b7392f5d43029a6c44ea669a8b6bc56dc75930346",
+    "klusmaat-chat.php": "30a427b48e84cb4cfdfd4cb731b04837be9813a97119a23f8e4f93a1548122f3",
     "src/Api.php": "dd0a635aabb75b3637a13b5ab2c470f574228ffaf7d31959762fdd4597db848f",
-    "src/Beheer.php": "1daa269e1a93a222e0e4cd247b3131261d169af9610c2ad642f3ccd13e3e10d5",
+    "src/Bediening.php": "d0d61ddfa5b2e45fa436e9280517e1cb1cacb124cadbe7278ddb10b6433886f8",
+    "src/Beheer.php": "d4cc77cad23a0fdddc226a1f97fcf58e287f46722d29528d2bac14b971bc8816",
     "src/Foto.php": "eeefd2d67f11796e39525e8097ee761c9a7d8b4fbe4f85e2e818598c389cb880",
-    "src/Instellingen.php": "7c2620e4b7769eef0a7f1969212221ba1139fd17db7e6cced10d3ddd353cd784",
-    "src/Koppeling.php": "051c0e943dd0026c88163d34670e0df816ca46af8d15d516fee70828bd200e3c",
-    "src/Opslag.php": "6dca859a2661f76464e5a369a4769c3f449655873e47c91c53b364b2c2fa5d3e",
-    "src/Telegram.php": "70b3a1d2f5c407ef08da91b31b8a34afb30c9c48e648af91c6a430d0b42e2657",
+    "src/Instellingen.php": "5b3537ccc7d72e32b6aa5fac9f31ed014a2383dd87bc3bf2c462e68d082500db",
+    "src/Koppeling.php": "486f27dfbc25ecfc72333deb7eee986bfa749b4eb4a7ffcd394a30190784c77e",
+    "src/Onderwerpen.php": "97e1f8c03ca30231d755638a74caafe250f2f9daf535b4fe2bb41cef4b1e16f4",
+    "src/Opslag.php": "1ec01be485ab3a61c4cba550cdbff7e8b3b39254766490a44809bd8cd8927ea1",
+    "src/Telegram.php": "8c4be0cc78ced551bfd0b6d8b77361f5fcded312782ffd687078a5893f758804",
     "src/Venster.php": "b891f689c774eccb7016a89671e1c17d30c6434e135e332e6e148779eb9bf3d9"
    }
   },
@@ -272,6 +275,18 @@
    }
   },
   {
+   "naam": "klusmaat-meldingen",
+   "soort": "plugin",
+   "versie": "0.1.0",
+   "aan": true,
+   "bestanden": {
+    "klusmaat-meldingen.php": "5c7e7c7246a580fd907f7e2c3d87efe7d141aebe5ec751ea9375ecd874095a38",
+    "src/Kaart.php": "112526ee13b53e884902a5a6f4e55659ba0597cb0223cedb5a5415543f134973",
+    "src/Start.php": "091f91dc73c1c63ce5a3baac4865c45382c355147b843101ea13f2ec924e4ccc",
+    "src/Wachtrij.php": "75b080c0c9b82430b172bed7c0b37f701632b694134de1225bef58dd0f1f1ba4"
+   }
+  },
+  {
    "naam": "klusmaat-profiel",
    "soort": "plugin",
    "versie": "0.1.0",
@@ -288,16 +303,17 @@
   {
    "naam": "klusmaat-updates",
    "soort": "plugin",
-   "versie": "0.2.1",
+   "versie": "0.3.0",
    "aan": true,
    "bestanden": {
-    "klusmaat-updates.php": "beebaaad75633aa2d2386bdaf43057a2d73d847da5b4ccf9745aa53c9b2d709f",
+    "klusmaat-updates.php": "b4039c91bce4eed5ca5d0664e53098128c6bb06a7caad277486502e80b978ed8",
     "src/Beheer.php": "7af137b9188d043a5d6d6d69fc692e65c07668117eac1b7026ede8cbd87a913c",
-    "src/Bijwerker.php": "2f73affa65a4e6621f06c93bfdd756e6d9125d030697404fd9eb19563c447097",
+    "src/Bijwerker.php": "93a4fdf566e452c8206c879c24ef00010b9728a95fe2a6cd2c8f26201cc8211d",
     "src/Bron.php": "a498224313024be47d58ca647c336089799c1d020599c919680b44c78750e6b5",
     "src/Proef.php": "6f13499c9ff8c0f66f6a4877e510ce5b5ad342002fb4856cb681049bcbac4d49",
     "src/Stand.php": "c67dc4828bf4a40f03f92b393a816e2b159214b19e062bc56c33eb916e5d9ecf",
-    "src/Toegang.php": "54125d38188bb1f75f7d724e176b2a35d4ba78875eee1b12a67ab1c35a8c7181",
+    "src/Telegram.php": "0c4b64142abba40488f640e273550141761ace6e058fc4a299b1ad41ab57990e",
+    "src/Toegang.php": "1d7befb0829973ef1f0d84af601be0f04a492b0a293d7cd00b95699f7c8012b5",
     "src/Wissel.php": "1093026ba64f6c639995caedf5e2cefca3a5d8b5c7bbdc42df1e1c99ef936e5e",
     "src/noodherstel.php": "3856e114303f01f3671bf81c3df1767f209d0883446c6a0177994c38b97f0090",
     "uninstall.php": "5175df0f14450f36c4e65ac82082ff7387d3a1cbebdbce0d2abbbfe5bd58a8f8"
