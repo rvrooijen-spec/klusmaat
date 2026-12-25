@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Updates
  * Description: Haalt nieuwe versies van het thema en de Klusmaat-plugins op uit GitHub, zet ze erop en controleert of de site het nog doet. Zo niet, dan komt de vorige versie terug. Zie Klusmaat > Updates.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Author: Klusmaat
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Requires PHP: 8.1

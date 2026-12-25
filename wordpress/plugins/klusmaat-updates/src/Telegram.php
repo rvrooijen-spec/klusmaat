@@ -64,10 +64,10 @@ final class Telegram
             case 'updates_kijk':
                 wp_schedule_single_event(time() - 1, Bijwerker::NU);
                 spawn_cron();
-                return ['melding' => 'De site kijkt nu. Is er iets nieuws, dan krijg je hier bericht.'];
+                return self::gedaan('De site kijkt nu of er iets nieuws is. Zo ja, dan krijg je hier bericht. Hoor je niets, dan ben je bij.');
             case 'updates_nu':
                 self::plan('hand');
-                return ['melding' => 'De site werkt zich nu bij. Je krijgt zo bericht.'];
+                return self::gedaan('De site werkt zich nu bij. Je krijgt zo bericht.');
             case 'updates_terugvraag':
                 return ['melding' => 'De site gaat dan terug naar de versie van voor de laatste update. Zeker weten?', 'knoppen' => [[['Ja, zet terug', 'updates_terug', 'danger'], ['Nee', 'updates']]]];
             case 'updates_terug':
@@ -75,12 +75,18 @@ final class Telegram
                     return ['melding' => 'Er is geen vorige versie meer.'] + self::scherm();
                 }
                 self::plan('terug');
-                return ['melding' => 'De vorige versie wordt teruggezet. Je krijgt zo bericht.', 'knoppen' => []];
+                return self::gedaan('De vorige versie wordt teruggezet. Je krijgt zo bericht.');
             case 'updates_claude_uit':
                 Toegang::uitloggen();
-                return ['melding' => 'Claude is uitgelogd.', 'knoppen' => self::knoppen()];
+                return self::gedaan('Claude is uitgelogd.');
         }
         return null;
+    }
+
+    /** Zet de uitslag in het bericht zelf. Alleen een melding in beeld is zo weer weg. @return array<string,mixed> */
+    private static function gedaan(string $t): array
+    {
+        return ['tekst' => $t . "\n\nGetikt om " . wp_date('H:i') . '.', 'knoppen' => [[['Updates', 'updates']]]];
     }
 
     /** @return array<string,mixed> */

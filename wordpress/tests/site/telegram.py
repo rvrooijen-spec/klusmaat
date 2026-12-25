@@ -242,8 +242,9 @@ try:
     l = druk("updates_terugvraag", b)
     ok("terugzetten vraagt eerst om zekerheid", codes(van(l, "editMessageReplyMarkup")[0]) == ["updates_terug", "updates"], l)
     php("$u=wp_insert_user(['user_login'=>'nepclaude','user_pass'=>'x','role'=>'subscriber']); if(is_wp_error($u)) $u=get_user_by('login','nepclaude')->ID; Klusmaat\\Updates\\Stand::zet(['toegang_id'=>$u]); WP_Session_Tokens::get_instance($u)->create(time()+999);")
-    l = typ("/updates", T["Updates"]); druk("updates_claude_uit", l[0])
+    l = typ("/updates", T["Updates"]); d = druk("updates_claude_uit", l[0])
     ok("Claude uitloggen met de knop", "updates_claude_uit" in codes(l[0]) and php("echo (int)Klusmaat\\Updates\\Toegang::binnen();") == "0")
+    ok("en de uitslag blijft in het bericht staan", "Claude is uitgelogd" in van(d, "editMessageText")[0]["text"], d)
     php("Klusmaat\\Updates\\Stand::zet(['toegang_id'=>0]); require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user(get_user_by('login','nepclaude')->ID);")
 
     print("Onderwerp gewist of weer uit")
