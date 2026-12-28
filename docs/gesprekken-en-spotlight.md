@@ -21,8 +21,17 @@
 - Elk verzoek heeft een eigen nummer: een oude knop keurt nooit een nieuwer verzoek goed.
 - In Telegram en in de mail naar de beheerder staan het nieuwe nummer en adres niet volledig.
 - De uitslag gaat per mail naar het oude en het nieuwe adres.
-- Plaatsen, vakken en het bedrijfsprofiel past de klusser zelf aan, zonder goedkeuring.
+- Plaatsen, vakken en de tekst en foto's van het bedrijfsprofiel past de klusser zelf aan, zonder goedkeuring.
 - Test: `tests/site/wijziging.py`.
+
+## Bedrijf en vragen van een klusser (kern, `Bedrijf.php`)
+
+- Verplicht: bedrijfsnaam, KVK-nummer, adres, postcode en woonplaats. Wijzigen gaat met goedkeuring, via `Wijziging.php`.
+- Verplicht: antwoorden over ervaring, verzekering, CO-certificaat, voorrijkosten, prijs komen geven en werktijden. Die past de klusser zelf aan.
+- Zolang er iets ontbreekt, kan een klusser geen klus oppakken (`Bedrijf::belet()`).
+- Klanten zien bedrijfsnaam, KVK-nummer en antwoorden, op de klantpagina en op het profiel. Het adres staat alleen in het beheer.
+- Het profiel gebruikt de goedgekeurde bedrijfsnaam en het KVK-nummer.
+- Test: `tests/site/bedrijf.py`.
 
 ## Gesprekken (klusmaat-gesprekken)
 

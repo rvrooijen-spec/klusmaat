@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.4.4';
+    public const VERSIE = '0.4.5';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -50,6 +50,7 @@ final class Plugin
         Beveiliging::haken();
         Contact::haken();
         Wijziging::haken();
+        Bedrijf::haken();
         if (is_admin()) {
             Beheer::haken();
         }

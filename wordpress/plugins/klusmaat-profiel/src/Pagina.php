@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Profiel;
 
+use Klusmaat\Core\Wp\Bedrijf;
 use Klusmaat\Core\Wp\Beveiliging;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
@@ -104,8 +105,10 @@ final class Pagina
         }
         $p = Gegevens::van($uid);
         $h = Gegevens::openbaar($uid) ? '' : Weergave::melding('Dit profiel staat niet op de site. Alleen jij en de beheerder zien het.', 'goed');
-        $h .= '<header class="km-bedrijf-kop">' . ($p['logo'] !== '' ? '<img src="' . esc_url(Gegevens::fotoUrl($p['logo'])) . '" alt="Logo van ' . esc_attr($p['naam']) . '">' : '') . '<div><h1 class="km-paginatitel">' . esc_html($p['naam']) . '</h1><p class="km-hulp-klein">Goedgekeurd door Klusmaat.' . ($p['kvk'] !== '' ? ' KvK ' . esc_html($p['kvk']) . '.' : '') . '</p>' . (string) apply_filters('klusmaat_profiel_onder_naam', '', $uid) . '</div></header>';
+        $h .= '<header class="km-bedrijf-kop">' . ($p['logo'] !== '' ? '<img src="' . esc_url(Gegevens::fotoUrl($p['logo'])) . '" alt="Logo van ' . esc_attr($p['naam']) . '">' : '') . '<div><h1 class="km-paginatitel">' . esc_html($p['naam']) . '</h1><p class="km-hulp-klein">Goedgekeurd door Klusmaat.' . ($p['kvk'] !== '' ? ' KVK ' . esc_html($p['kvk']) . '.' : '') . '</p>' . (string) apply_filters('klusmaat_profiel_onder_naam', '', $uid) . '</div></header>';
         $h .= '<div class="km-bedrijf-over">' . self::alineas($p['over']) . '</div>';
+        $weetjes = Bedrijf::lijst($uid);
+        $h .= $weetjes === '' ? '' : '<h2 class="km-sectiekop km-klein">Goed om te weten</h2>' . $weetjes . '<p class="km-hulp-klein">Dit geeft ' . esc_html($p['naam']) . ' zelf aan.</p>';
         $h .= '<dl class="km-gegevens">';
         foreach (Gegevens::vakwerk($uid) as $soort => $termen) {
             $h .= '<dt>' . esc_html($soort) . '</dt><dd>' . esc_html($termen === [] ? 'Ja' : implode(', ', array_map(static fn (\WP_Term $t): string => $t->name, $termen))) . '</dd>';

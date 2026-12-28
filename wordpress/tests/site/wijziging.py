@@ -8,7 +8,7 @@ W = "Klusmaat\\Core\\Wp\\Wijziging"
 php("$wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%transient%km_%'\");")
 A = klusser("wijzig", "Wim Wijzig"); C = klusser("ander", "Ander Persoon")
 php(f"update_user_meta({A},'klusmaat_telefoon','0611111111'); wp_update_user(['ID'=>{A},'user_email'=>'wijzig@example.com']);")
-nu = lambda: php(f"echo implode('|',{W}::huidig({A}));")
+nu = lambda: php(f"echo implode('|',array_slice({W}::huidig({A}),0,3));")
 nr = lambda: php(f"echo {W}::open({A})['nr'] ?? 'geen';")
 mails = lambda: php("echo $wpdb->get_var(\"SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}klusmaat_mail_log\");")
 sinds = lambda n: php(f"echo implode(',',$wpdb->get_col(\"SELECT CONCAT(type,'>',naar) FROM {{$wpdb->prefix}}klusmaat_mail_log WHERE id>{n} ORDER BY id\"));")

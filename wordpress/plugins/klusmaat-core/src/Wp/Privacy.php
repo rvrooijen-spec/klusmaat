@@ -48,6 +48,17 @@ final class Privacy
                 ],
             ];
         }
+        $u = get_user_by('email', $email);
+        if ($u && Plugin::isKlusser($u)) {
+            $rij = [];
+            foreach (array_filter(Wijziging::huidig($u->ID)) as $k => $v) {
+                $rij[] = ['name' => Wijziging::VELDEN[$k], 'value' => $v];
+            }
+            foreach (Bedrijf::regels($u->ID) as $r) {
+                $rij[] = ['name' => 'Antwoord voor klanten', 'value' => $r];
+            }
+            $data[] = ['group_id' => 'klusmaat-klusser', 'group_label' => 'Klusser', 'item_id' => 'klusser-' . $u->ID, 'data' => $rij];
+        }
         return ['data' => $data, 'done' => true];
     }
 
@@ -67,7 +78,7 @@ final class Privacy
             return;
         }
         wp_add_privacy_policy_content('Klusmaat', wp_kses_post(
-            '<h2>Werkbonnen</h2><p>Als je een klus plaatst, bewaren we je naam, e-mailadres, telefoonnummer, adres, wanneer je gebeld wilt worden en de omschrijving van de klus. Klussers zien je naam, telefoon, e-mail en adres pas als ze je klus oppakken. Gesloten klussen worden na de ingestelde bewaartermijn gewist.</p><h2>Klussers</h2><p>Als klusser bewaren we je naam, e-mailadres, telefoonnummer, werkgebied, soorten klussen en je credits. Klanten van klussen die je oppakt, zien je telefoonnummer alleen als je dat zelf aanzet.</p>'
+            '<h2>Werkbonnen</h2><p>Als je een klus plaatst, bewaren we je naam, e-mailadres, telefoonnummer, adres, wanneer je gebeld wilt worden en de omschrijving van de klus. Klussers zien je naam, telefoon, e-mail en adres pas als ze je klus oppakken. Gesloten klussen worden na de ingestelde bewaartermijn gewist.</p><h2>Klussers</h2><p>Als klusser bewaren we je naam, bedrijfsnaam, KVK-nummer, adres, e-mailadres, telefoonnummer, werkgebied, soorten klussen, je antwoorden voor klanten en je credits. Klanten zien je bedrijfsnaam, je KVK-nummer en die antwoorden, niet je adres. Klanten van klussen die je oppakt, zien je telefoonnummer alleen als je dat zelf aanzet.</p>'
         ));
     }
 }

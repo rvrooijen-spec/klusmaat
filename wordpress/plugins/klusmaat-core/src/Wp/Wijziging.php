@@ -13,7 +13,7 @@ final class Wijziging
 {
     public const META = 'klusmaat_wijziging';
     public const UITSLAG = 'klusmaat_wijziging_uitslag';
-    public const VELDEN = ['naam' => 'Naam', 'email' => 'E-mailadres', 'telefoon' => '06-nummer'];
+    public const VELDEN = ['naam' => 'Naam', 'email' => 'E-mailadres', 'telefoon' => '06-nummer'] + Bedrijf::VELDEN;
     /** @var array<string,string> */
     private static array $fouten = [];
     /** @var array<string,string> */
@@ -21,7 +21,7 @@ final class Wijziging
 
     public static function haken(): void
     {
-        add_filter('klusmaat_dashboard_blokken', static fn (string $h, int $uid): string => $h . self::blok($uid), 4, 2);
+        add_filter('klusmaat_dashboard_blokken', static fn (string $h, int $uid): string => $h . self::blok($uid) . Bedrijf::blok($uid), 4, 2);
         add_action('template_redirect', [self::class, 'opslaan'], 6);
         add_action('admin_post_klusmaat_wijziging', [self::class, 'beheerBesluit']);
         add_filter('klusmaat_beheer_klusser_regel', static fn (string $h, int $uid): string => $h . (self::open($uid) === null ? '' : '<br><strong><a href="' . esc_url(self::beheerUrl($uid)) . '">Wil gegevens wijzigen</a></strong>'), 1, 2);
@@ -36,11 +36,11 @@ final class Wijziging
         return admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid);
     }
 
-    /** @return array{naam:string, email:string, telefoon:string} */
+    /** @return array<string,string> per veld uit VELDEN */
     public static function huidig(int $uid): array
     {
         $u = get_userdata($uid);
-        return ['naam' => $u ? $u->display_name : '', 'email' => $u ? $u->user_email : '', 'telefoon' => Telefoon::normaal((string) get_user_meta($uid, 'klusmaat_telefoon', true))];
+        return ['naam' => $u ? $u->display_name : '', 'email' => $u ? $u->user_email : '', 'telefoon' => Telefoon::normaal((string) get_user_meta($uid, 'klusmaat_telefoon', true))] + Bedrijf::van($uid);
     }
 
     /** Het verzoek dat nog wacht. Alleen velden die echt anders zijn dan nu. @return array{nr:int, op:string, velden:array<string,string>}|null */
@@ -77,7 +77,7 @@ final class Wijziging
         if (!Telefoon::mobiel($w['telefoon'])) {
             $f['telefoon'] = 'Vul je 06-nummer in. Het begint met 06 en heeft 10 cijfers.';
         }
-        return $f;
+        return $f + Bedrijf::controleer($w);
     }
 
     // Klusser
@@ -104,7 +104,7 @@ final class Wijziging
             $naar('ingetrokken');
         }
         $tekst = static fn (string $k): string => is_scalar($post[$k] ?? null) ? trim(sanitize_text_field((string) $post[$k])) : '';
-        self::$waarden = ['naam' => $tekst('naam'), 'email' => $tekst('email'), 'telefoon' => Telefoon::normaal($tekst('telefoon'))];
+        self::$waarden = ['naam' => $tekst('naam'), 'email' => $tekst('email'), 'telefoon' => Telefoon::normaal($tekst('telefoon'))] + Bedrijf::lees($post);
         self::$fouten = self::controleer(self::$waarden, $uid);
         if (self::$fouten !== []) {
             return; // het formulier komt terug met de fouten erbij
@@ -146,17 +146,18 @@ final class Wijziging
         }
         $h .= '<div class="km-bon"><dl class="km-gegevens">';
         foreach (self::VELDEN as $k => $label) {
-            $h .= '<dt>' . $label . '</dt><dd>' . esc_html($nu[$k]) . (isset($w['velden'][$k]) ? '<br><span class="km-hulp-klein">Wacht op goedkeuring: ' . esc_html($w['velden'][$k]) . '</span>' : '') . '</dd>';
+            $h .= '<dt>' . $label . '</dt><dd>' . esc_html($nu[$k] !== '' ? $nu[$k] : 'Nog niet ingevuld') . (isset($w['velden'][$k]) ? '<br><span class="km-hulp-klein">Wacht op goedkeuring: ' . esc_html($w['velden'][$k]) . '</span>' : '') . '</dd>';
         }
         $h .= '</dl>';
         if ($w !== null) {
             $h .= '<form method="post" action="' . esc_url(Plugin::url('dashboard')) . '#km-gegevens">' . Weergave::verborgen('wijziging_intrekken', 'km_gegevens') . '<button class="km-knop km-knop-rand" type="submit">Trek wijziging in</button></form>';
         }
         $v = self::$fouten !== [] ? self::$waarden : array_merge($nu, $w['velden'] ?? []);
-        return $h . '<details class="km-vast"' . (self::$fouten !== [] ? ' open' : '') . '><summary>Gegevens wijzigen</summary><form method="post" action="' . esc_url(Plugin::url('dashboard')) . '#km-gegevens" novalidate>' . Weergave::verborgen('gegevens_wijzigen', 'km_gegevens')
+        return $h . '<details class="km-vast"' . (self::$fouten !== [] || ($w === null && in_array('', $nu, true)) ? ' open' : '') . '><summary>Gegevens wijzigen</summary><form method="post" action="' . esc_url(Plugin::url('dashboard')) . '#km-gegevens" novalidate>' . Weergave::verborgen('gegevens_wijzigen', 'km_gegevens')
             . Weergave::veld('naam', 'Naam', $v['naam'], self::$fouten, 'text', ['autocomplete' => 'name'])
             . Weergave::veld('email', 'E-mailadres', $v['email'], self::$fouten, 'email', ['autocomplete' => 'email', 'inputmode' => 'email'])
             . Weergave::veld('telefoon', '06-nummer', $v['telefoon'], self::$fouten, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1'])
+            . Bedrijf::velden($v, self::$fouten)
             . '<p class="km-hulp-klein">Wij kijken je wijziging eerst na. Tot die tijd blijven je oude gegevens staan.</p>' . Weergave::knop('Vraag wijziging aan') . '</form></details></div>' . Weergave::nummerScript();
     }
 
@@ -178,7 +179,7 @@ final class Wijziging
         }
         $oud = self::huidig($uid);
         if ($goed) {
-            $f = self::controleer(array_merge($oud, ['telefoon' => $w['velden']['telefoon'] ?? '0600000000'], $w['velden']), $uid);
+            $f = array_intersect_key(self::controleer(array_merge($oud, $w['velden']), $uid), $w['velden']);
             if ($f !== []) {
                 return ['goed' => false, 'tekst' => 'Dit kan niet meer: ' . implode(' ', $f)];
             }
@@ -197,6 +198,7 @@ final class Wijziging
             if (isset($w['velden']['telefoon'])) {
                 update_user_meta($uid, 'klusmaat_telefoon', $w['velden']['telefoon']);
             }
+            Bedrijf::bewaar($uid, $w['velden']);
         }
         delete_user_meta($uid, self::META);
         update_user_meta($uid, self::UITSLAG, $goed ? 'goedgekeurd' : 'afgekeurd');

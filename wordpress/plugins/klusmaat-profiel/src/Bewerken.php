@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Profiel;
 
+use Klusmaat\Core\Wp\Bedrijf;
 use Klusmaat\Core\Wp\Beeld;
 use Klusmaat\Core\Wp\Beveiliging;
 use Klusmaat\Core\Wp\Plugin as Kern;
@@ -90,6 +91,10 @@ final class Bewerken
     {
         $oud = Gegevens::van($uid);
         $w = ['naam' => self::tekst($p, 'naam'), 'over' => self::tekst($p, 'over', true), 'kvk' => (string) preg_replace('/\D/', '', self::tekst($p, 'kvk')), 'logo' => $oud['logo'], 'zichtbaar' => !empty($p['zichtbaar'])];
+        $b = Bedrijf::van($uid);
+        if ($b['bedrijf'] !== '') {
+            [$w['naam'], $w['kvk']] = [$b['bedrijf'], $b['kvk']];
+        }
         self::$waarden = $w;
         if (mb_strlen($w['naam']) < 2 || mb_strlen($w['naam']) > 80) {
             self::$fouten['naam'] = 'Vul de naam van je bedrijf in, van 2 tot 80 tekens.';
@@ -102,7 +107,7 @@ final class Bewerken
             self::$fouten['over'] = self::CONTACTFOUT;
         }
         if ($w['kvk'] !== '' && strlen($w['kvk']) !== 8) {
-            self::$fouten['kvk'] = 'Een KvK-nummer heeft 8 cijfers.';
+            self::$fouten['kvk'] = 'Een KVK-nummer heeft 8 cijfers.';
         }
         if (self::$fouten !== []) {
             return;
@@ -291,9 +296,10 @@ final class Bewerken
             $h .= '<p><a href="' . esc_url(Gegevens::url($uid)) . '">Bekijk hoe je profiel eruitziet</a>. Nu zie alleen jij het.</p>';
         }
         $h .= self::form('profiel_gegevens', 'gegevens') . '<div class="km-bon-kop"><h2>Je bedrijf</h2></div>';
-        $h .= Weergave::veld('naam', 'Bedrijfsnaam', (string) $w['naam'], self::$fouten, 'text', ['autocomplete' => 'organization']);
+        $vast = Bedrijf::van($uid);
+        $h .= $vast['bedrijf'] !== '' ? '<p><strong>' . esc_html($vast['bedrijf']) . '</strong>, KVK ' . esc_html($vast['kvk']) . '<br><a href="' . esc_url(Kern::url('dashboard')) . '#km-gegevens">Bedrijfsnaam of KVK-nummer wijzigen</a></p>' : Weergave::veld('naam', 'Bedrijfsnaam', (string) $w['naam'], self::$fouten, 'text', ['autocomplete' => 'organization']);
         $h .= Weergave::tekstvak('over', 'Wie ben je en wat doe je?', (string) $w['over'], self::$fouten, 'Bijvoorbeeld: ik schilder al twaalf jaar, vooral oudere huizen. Ik werk alleen en maak af waar ik aan begin.', 'Schrijf zoals je praat. Geen telefoonnummer, mailadres of website: klanten bereiken je via de werkbon.');
-        $h .= Weergave::veld('kvk', 'KvK-nummer (mag leeg blijven)', (string) $w['kvk'], self::$fouten, 'text', ['inputmode' => 'numeric', 'maxlength' => '10']);
+        $h .= $vast['bedrijf'] !== '' ? '' : Weergave::veld('kvk', 'KVK-nummer (mag leeg blijven)', (string) $w['kvk'], self::$fouten, 'text', ['inputmode' => 'numeric', 'maxlength' => '10']);
         if ($p['logo'] !== '') {
             $h .= '<div class="km-fotorij"><div><img src="' . esc_url(Gegevens::fotoUrl($p['logo'])) . '" alt="Je logo nu" style="object-fit:contain"><label class="km-optie"><input type="checkbox" name="logo_weg" value="1"><span>Weghalen</span></label></div></div>';
         }

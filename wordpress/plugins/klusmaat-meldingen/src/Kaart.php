@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Meldingen;
 
+use Klusmaat\Core\Wp\Bedrijf;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
 use Klusmaat\Core\Wp\Wijziging;
@@ -89,7 +90,9 @@ final class Kaart
             $r[] = match ($veld) {
                 'naam' => 'Naam wordt: ' . $nieuw,
                 'telefoon' => '06-nummer wordt een nummer dat eindigt op ' . substr($nieuw, -3),
-                default => 'E-mailadres wordt: ' . mb_substr($nieuw, 0, 1) . '…' . strstr($nieuw, '@'),
+                'email' => 'E-mailadres wordt: ' . mb_substr($nieuw, 0, 1) . '…' . strstr($nieuw, '@'),
+                'bedrijf', 'kvk' => Wijziging::VELDEN[$veld] . ' wordt: ' . $nieuw,
+                default => Wijziging::VELDEN[$veld] . ' verandert',
             };
         }
         $k = $id . '.' . $w['nr'];
@@ -110,6 +113,10 @@ final class Kaart
         $labels = ['nieuw' => 'Wacht op goedkeuring', 'goedgekeurd' => 'Goedgekeurd', 'afgekeurd' => 'Afgekeurd', 'geblokkeerd' => 'Geblokkeerd'];
         $k = $status === 'nieuw' ? [[['Goedkeuren', "klusser_goedvraag:$id", 'success'], ['Afkeuren', "klusser_afvraag:$id", 'danger']]] : [];
         $k[] = [['Bekijk in het beheer', admin_url('admin.php?page=klusmaat-klussers&klusser=' . $id)], ['Wachtende klussers', 'klussers']];
-        return ['tekst' => self::naam($id) . "\n" . ($labels[$status] ?? $status) . "\n\nWerkt in: " . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . "\nDoet: " . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE), 'knoppen' => $k];
+        $b = Bedrijf::van($id);
+        $a = Bedrijf::antwoorden($id);
+        $ja = static fn (string $x): string => ['ja' => 'ja', 'nee' => 'nee'][$a[$x] ?? ''] ?? 'niet ingevuld';
+        $over = ($b['kvk'] !== '' ? "\n\nBedrijf: " . $b['bedrijf'] . "\nKVK: " . $b['kvk'] : "\n\nBedrijf en KVK: niet ingevuld") . (Bedrijf::zelfdeKvk($id, $b['kvk']) !== [] ? "\nLet op: dit KVK-nummer hoort ook bij een andere klusser." : '') . "\nVerzekerd: " . $ja('verzekerd') . "\nCO-certificaat: " . $ja('co');
+        return ['tekst' => self::naam($id) . "\n" . ($labels[$status] ?? $status) . $over . "\n\nWerkt in: " . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . "\nDoet: " . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE), 'knoppen' => $k];
     }
 }

@@ -41,7 +41,7 @@ code = php("echo get_option('klusmaat_besloten_code');")
 php("require_once ABSPATH.'wp-admin/includes/user.php'; foreach(get_users(['search'=>'*@example.com','search_columns'=>['user_email']]) as $u) if(in_array($u->display_name,['Anna Klus','Bram Klus'],true)) wp_delete_user($u->ID);")
 klussers = {}
 for n in ("Anna", "Bram"):
-    klussers[n] = php(f"$s=get_term_by('name','Loodgieterswerk','klusmaat_klustype')->term_id; $p=get_term_by('name','Wouw','klusmaat_plaats')->term_id; $u=wp_insert_user(['user_login'=>'{n.lower()}{nr}','user_email'=>'{n.lower()}{nr}@example.com','user_pass'=>'keten','display_name'=>'{n} Klus','role'=>Klusmaat\\Core\\Wp\\Plugin::ROL_KLUSSER]); update_user_meta($u,'klusmaat_plaatsen',[$p]); update_user_meta($u,'klusmaat_soorten',[$s]); $k=Klusmaat\\Core\\Wp\\Plugin::kern()->klussers; $k->aanmelden($u); $k->goedkeuren($u,1); echo $u;")
+    klussers[n] = php(f"$s=get_term_by('name','Loodgieterswerk','klusmaat_klustype')->term_id; $p=get_term_by('name','Wouw','klusmaat_plaats')->term_id; $u=wp_insert_user(['user_login'=>'{n.lower()}{nr}','user_email'=>'{n.lower()}{nr}@example.com','user_pass'=>'keten','display_name'=>'{n} Klus','role'=>Klusmaat\\Core\\Wp\\Plugin::ROL_KLUSSER]); Klusmaat\\Core\\Wp\\Bedrijf::bewaar($u,['bedrijf'=>'{n} Loodgieters {nr}','kvk'=>'12345678','adres'=>'Klusstraat 1','postcode'=>'4701 AB','woonplaats'=>'Roosendaal']); Klusmaat\\Core\\Wp\\Bedrijf::bewaarAntwoorden($u,['sinds'=>'2015','verzekerd'=>'ja','co'=>'nee','voorrijkosten'=>'nee','offerte'=>'ja','tijden'=>['doordeweeks']]); update_user_meta($u,'klusmaat_plaatsen',[$p]); update_user_meta($u,'klusmaat_soorten',[$s]); $k=Klusmaat\\Core\\Wp\\Plugin::kern()->klussers; $k->aanmelden($u); $k->goedkeuren($u,1); echo $u;")
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     lek.uncheck(force=True); anna.click("button:text-is('Opslaan')"); anna.wait_for_load_state(); anna.goto(B + "/mijn-klussen/"); ok("vakwerk uit: klus verdwijnt", f"KETEN{nr}" not in T(anna))
     anna.goto(B + "/mijn-profiel/?deel=werk"); k = anna.locator("fieldset:has(legend:text-is('Loodgieterswerk')) [data-km-alles]"); k.click(); ok("knop alles aan werkt", anna.get_by_label("Lekkage", exact=True).is_checked() and k.inner_text() == "Alles uit")
     anna.click("button:text-is('Opslaan')"); anna.wait_for_load_state(); anna.goto(B + "/mijn-klussen/"); ok("vakwerk aan: klus terug", f"KETEN{nr}" in T(anna))
-    anna.goto(B + "/mijn-profiel/"); anna.fill("[name=naam]", f"Anna Loodgieters {nr}"); anna.fill("[name=over]", "Ik los lekkages op in oude en nieuwe huizen. Bel me op 0612345678 voor een afspraak."); anna.click("button:text-is('Opslaan')"); anna.wait_for_load_state()
+    anna.goto(B + "/mijn-profiel/"); anna.fill("[name=over]", "Ik los lekkages op in oude en nieuwe huizen. Bel me op 0612345678 voor een afspraak."); anna.click("button:text-is('Opslaan')"); anna.wait_for_load_state()
     ok("telefoonnummer in profiel geweigerd", "Zet hier geen telefoonnummer" in T(anna))
     anna.fill("[name=over]", "Ik los lekkages op in oude en nieuwe huizen. Ik werk alleen en maak af waar ik aan begin."); anna.set_input_files("#km-logo", bestand("l.jpg", foto("orange"))); anna.wait_for_selector(".km-fotorij img"); anna.click("button:text-is('Opslaan')"); anna.wait_for_load_state()
     ok("profiel opgeslagen", "opgeslagen" in T(anna), T(anna)[:300]); pad = f"{B}/bedrijf/anna-loodgieters-{nr}/"

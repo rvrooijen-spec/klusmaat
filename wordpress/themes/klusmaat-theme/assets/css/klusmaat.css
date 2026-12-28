@@ -429,3 +429,5 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-nummervraag { max-width: 600px; margin-top: 28px; align-items: flex-start; }
 .km-nummervraag > .km-bon-kop, .km-nummervraag > .km-veldgroep { width: 100%; }
 .km-nummervraag > p { margin: 0; }
+.km-weetjes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.km-melding-fout a { color: inherit; }

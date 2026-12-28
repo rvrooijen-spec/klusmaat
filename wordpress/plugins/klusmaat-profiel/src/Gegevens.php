@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Profiel;
 
 use Klusmaat\Core\Aanvragen;
+use Klusmaat\Core\Wp\Bedrijf;
 use Klusmaat\Core\Wp\Beeld;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\WpCatalogus;
@@ -52,6 +53,12 @@ final class Gegevens
     {
         $m = get_user_meta($uid, self::META, true);
         $m = is_array($m) ? $m : [];
+        // Bedrijfsnaam en KVK-nummer komen uit de gegevens die het beheer heeft goedgekeurd. Het profiel zelf is de terugval voor oude profielen.
+        $b = Bedrijf::van($uid);
+        if (($m['naam'] ?? '') !== '' && $b['bedrijf'] !== '') {
+            $m['naam'] = $b['bedrijf'];
+            $m['kvk'] = $b['kvk'];
+        }
         return ['naam' => (string) ($m['naam'] ?? ''), 'over' => (string) ($m['over'] ?? ''), 'kvk' => (string) ($m['kvk'] ?? ''), 'logo' => (string) ($m['logo'] ?? ''), 'zichtbaar' => empty($m['zichtbaar']) ? 0 : 1];
     }
 

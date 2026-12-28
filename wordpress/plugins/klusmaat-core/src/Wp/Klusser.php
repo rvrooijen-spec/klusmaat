@@ -57,7 +57,9 @@ final class Klusser
             'plaatsen' => array_values(array_unique(array_map('absint', (array) ($post['plaatsen'] ?? [])))),
             'soorten' => array_values(array_unique(array_map('absint', (array) ($post['soorten'] ?? [])))),
             'akkoord' => !empty($post['akkoord']),
-        ];
+        ] + Bedrijf::lees($post);
+        [$antwoorden, $antwoordFouten] = Bedrijf::leesAntwoorden($post);
+        $w += $antwoorden;
         $wachtwoord = (string) ($post['wachtwoord'] ?? '');
         self::$waarden = $w;
         if (!wp_verify_nonce((string) ($post['km_nonce'] ?? ''), 'km_aanmelden')) {
@@ -91,6 +93,7 @@ final class Klusser
         if ($geldigeSoorten === []) {
             $f['soorten'] = 'Kies minstens één soort klus die je doet.';
         }
+        $f += Bedrijf::controleer($w) + $antwoordFouten;
         if (!$w['akkoord']) {
             $f['akkoord'] = 'Ga akkoord met de voorwaarden om je aan te melden.';
         }
@@ -114,6 +117,8 @@ final class Klusser
         update_user_meta($id, self::META_PLAATSEN, array_values($geldigePlaatsen));
         update_user_meta($id, self::META_SOORTEN, array_values($geldigeSoorten));
         update_user_meta($id, self::META_TELEFOON, $w['telefoon']);
+        Bedrijf::bewaar((int) $id, $w);
+        Bedrijf::bewaarAntwoorden((int) $id, $w);
         try {
             Plugin::kern()->klussers->aanmelden((int) $id);
             do_action('klusmaat_klusser_aangemeld', (int) $id);
@@ -142,16 +147,19 @@ final class Klusser
         foreach (WpCatalogus::soorten() as $s) {
             $soorten[$s->term_id] = $s->name;
         }
-        $h = '<h1 class="km-paginatitel">Aanmelden als klusser</h1><p class="km-inleiding">Meld je aan. Wij bekijken je aanmelding. Na goedkeuring zie je de klussen in jouw regio.</p>';
+        $h = '<h1 class="km-paginatitel">Aanmelden als klusser</h1><p class="km-inleiding">Meld je aan. Wij bekijken je aanmelding. Na goedkeuring zie je de klussen in jouw regio. Houd je KVK-nummer bij de hand.</p>';
         $h .= self::melding();
         $h .= '<form class="km-bon km-formulier-smal" method="post" action="' . esc_url(Plugin::url('klusser_worden')) . '" novalidate>' . Weergave::verborgen('klusser_aanmelden', 'km_aanmelden') . Beveiliging::honeypotVeld() . Beveiliging::tijdVeld();
-        $h .= '<div class="km-bon-kop"><h2>Aanmelding</h2></div>';
-        $h .= Weergave::veld('naam', 'Naam', (string) $w['naam'], $f, 'text', ['autocomplete' => 'name']);
+        $h .= '<div class="km-bon-kop"><h2>Jij en je bedrijf</h2></div>';
+        $h .= Weergave::veld('naam', 'Je voornaam en achternaam', (string) $w['naam'], $f, 'text', ['autocomplete' => 'name']);
+        $h .= Bedrijf::velden($w, $f);
         $h .= Weergave::veld('email', 'E-mailadres (hiermee log je in)', (string) $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
         $h .= Weergave::veld('telefoon', '06-nummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1', 'required' => 'required'], 'Klanten zien dit nummer alleen als jij dat aanzet.');
         $h .= Weergave::veld('wachtwoord', 'Wachtwoord', '', $f, 'password', ['autocomplete' => 'new-password'], 'Minstens 12 tekens.');
+        $h .= '<div class="km-bon-kop"><h2>Je werk</h2></div>';
         $h .= Weergave::aanvinken('plaatsen', 'In welke plaatsen werk je?', $plaatsen, $w['plaatsen'], $f);
         $h .= Weergave::aanvinken('soorten', 'Welke klussen doe je?', $soorten, $w['soorten'], $f);
+        $h .= '<div class="km-bon-kop"><h2>Voor klanten</h2></div><p class="km-hulp-klein">Klanten zien deze antwoorden als je hun klus oppakt, en op je profiel.</p>' . Bedrijf::vragen($w, $f);
         $fout = $f['akkoord'] ?? '';
         $h .= '<div class="km-veldgroep"><label class="km-optie"><input type="checkbox" name="akkoord" value="1"' . checked(!empty($w['akkoord']), true, false) . ($fout !== '' ? ' aria-invalid="true" aria-describedby="km-akkoord-fout"' : '') . '><span>Ik ga akkoord met de <a href="' . esc_url(Plugin::url('voorwaarden')) . '">voorwaarden</a> en de <a href="' . esc_url(Plugin::url('privacy')) . '">privacyverklaring</a>.</span></label>';
         $h .= $fout !== '' ? '<p class="km-fout" id="km-akkoord-fout">' . esc_html($fout) . '</p>' : '';
@@ -207,6 +215,10 @@ final class Klusser
             self::$melding = 'Het scherm was verlopen. Probeer het opnieuw.';
             return;
         }
+        if (($belet = Bedrijf::belet(get_current_user_id())) !== '') {
+            self::$melding = str_replace('kvk', 'KVK', $belet);
+            return;
+        }
         // Kost oppakken credits, dan eerst bevestigen. Pas daarna worden de gegevens van de klant zichtbaar.
         $i = Instellingen::alle();
         if ($i['credits_aan'] && (int) $i['kosten_per_klus'] > 0 && ($post['akkoord'] ?? '') !== '1') {
@@ -252,7 +264,7 @@ final class Klusser
                 'afgekeurd' => ['Je aanmelding is niet goedgekeurd', 'Je kunt geen klussen oppakken. Vragen? Neem contact met ons op.'],
                 default => ['Je account is geblokkeerd', 'Je kunt geen klussen oppakken. Neem contact met ons op voor meer informatie.'],
             };
-            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . ($status === 'nieuw' ? Wijziging::blok($uid) : '') . $uitloggen);
+            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . ($status === 'nieuw' ? Wijziging::blok($uid) . Bedrijf::blok($uid) : '') . $uitloggen);
         }
 
         $i = Instellingen::alle();

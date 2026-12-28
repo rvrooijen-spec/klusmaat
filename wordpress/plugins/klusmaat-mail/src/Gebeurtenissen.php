@@ -83,7 +83,7 @@ final class Gebeurtenissen
     /** @param list<string> $velden */
     private static function veldnamen(array $velden): string
     {
-        $n = array_map(static fn (string $v): string => ['naam' => 'naam', 'email' => 'e-mailadres', 'telefoon' => '06-nummer'][$v] ?? $v, $velden);
+        $n = array_map(static fn (string $v): string => ['naam' => 'naam', 'email' => 'e-mailadres', 'telefoon' => '06-nummer', 'bedrijf' => 'bedrijfsnaam', 'kvk' => 'KVK-nummer', 'adres' => 'straat en huisnummer'][$v] ?? $v, $velden);
         $l = array_pop($n);
         return $n === [] ? (string) $l : implode(', ', $n) . ' en ' . $l;
     }

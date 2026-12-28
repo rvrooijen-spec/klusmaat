@@ -33,7 +33,7 @@ final class BeheerKlusser
             'telefoon' => Telefoon::normaal((string) ($p['telefoon'] ?? '')),
             'plaatsen' => array_values(array_unique(array_map('absint', (array) ($p['plaatsen'] ?? [])))),
             'soorten' => array_values(array_unique(array_map('absint', (array) ($p['soorten'] ?? [])))),
-        ];
+        ] + Bedrijf::lees($p);
         $cat = new WpCatalogus();
         $w['plaatsen'] = array_values(array_filter($w['plaatsen'], static fn (int $i): bool => $cat->plaatsBestaat($i)));
         $w['soorten'] = array_values(array_filter($w['soorten'], static fn (int $i): bool => $cat->klustypeBestaat($i)));
@@ -50,6 +50,8 @@ final class BeheerKlusser
         if (!Telefoon::mobiel($w['telefoon'])) {
             $f[] = 'Vul een 06-nummer in. Het begint met 06 en heeft 10 cijfers.';
         }
+        // Bedrijf en adres mogen leeg blijven: de klusser vult ze dan zelf aan voordat hij kan oppakken. Wat er staat, moet wel kloppen.
+        $f = array_merge($f, array_values(array_intersect_key(Bedrijf::controleer($w), array_filter(array_intersect_key($w, Bedrijf::VELDEN)))));
         if ($w['plaatsen'] === []) {
             $f[] = 'Kies minstens één plaats.';
         }
@@ -95,6 +97,7 @@ final class BeheerKlusser
         update_user_meta($uid, 'klusmaat_plaatsen', $w['plaatsen']);
         update_user_meta($uid, 'klusmaat_soorten', $w['soorten']);
         update_user_meta($uid, 'klusmaat_telefoon', $w['telefoon']);
+        Bedrijf::bewaar($uid, $w);
         if ($nieuw) {
             $k = Plugin::kern()->klussers;
             $k->aanmelden($uid);
@@ -145,7 +148,7 @@ final class BeheerKlusser
             'telefoon' => $u ? (string) get_user_meta($uid, 'klusmaat_telefoon', true) : '',
             'plaatsen' => $u ? array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true)) : [],
             'soorten' => $u ? array_map('intval', (array) get_user_meta($uid, 'klusmaat_soorten', true)) : [],
-        ];
+        ] + ($u ? Bedrijf::van($uid) : array_fill_keys(array_keys(Bedrijf::VELDEN), ''));
         echo '<div class="wrap km-adm"><h1>' . ($u ? esc_html($u->display_name) : 'Nieuwe klusser') . '</h1><p><a href="' . esc_url(self::url([])) . '">&larr; Alle klussers</a></p>';
         echo $u ? Wijziging::beheerKaart($uid) : '';
         if (isset($_GET['fout']) && is_array($t = get_transient(self::sleutel()))) {
@@ -166,6 +169,9 @@ final class BeheerKlusser
         echo '<table class="form-table" role="presentation"><tbody>';
         foreach ([['naam', 'Naam', 'text'], ['email', 'E-mailadres', 'email'], ['telefoon', '06-nummer', 'tel']] as [$n, $l, $type]) {
             echo '<tr><th scope="row"><label for="km-' . $n . '">' . $l . '</label></th><td><input id="km-' . $n . '" name="' . $n . '" type="' . $type . '" class="regular-text" required' . ($n === 'telefoon' ? ' data-km-tel="1"' : '') . ' value="' . esc_attr((string) $w[$n]) . '">' . ($n === 'email' ? '<p class="description">Hiermee logt de klusser in.</p>' : '') . '</td></tr>';
+        }
+        foreach (Bedrijf::VELDEN as $n => $l) {
+            echo '<tr><th scope="row"><label for="km-' . $n . '">' . $l . '</label></th><td><input id="km-' . $n . '" name="' . $n . '" type="text" class="regular-text" value="' . esc_attr((string) $w[$n]) . '">' . ($n === 'bedrijf' && !$u ? '<p class="description">Weet je dit nog niet? Laat het leeg, dan vult de klusser het zelf in.</p>' : '') . '</td></tr>';
         }
         foreach ([['plaatsen', 'Werkt in', WpCatalogus::plaatsen()], ['soorten', 'Doet', WpCatalogus::soorten()]] as [$n, $l, $termen]) {
             echo '<tr><th scope="row">' . $l . '</th><td><fieldset class="km-vinkjes"><legend class="screen-reader-text">' . $l . '</legend>';

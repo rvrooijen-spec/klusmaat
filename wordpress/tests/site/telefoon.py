@@ -2,7 +2,7 @@
 Gebruik: python3 telefoon.py <map met wp> [http://localhost:8099] [map voor afdrukken]"""
 import time
 from playwright.sync_api import sync_playwright
-from _hulp import ok, php, login, einde, B, D
+from _hulp import bedrijf_invullen, ok, php, login, einde, B, D
 
 T = lambda q: q.inner_text("body")
 php("$wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%transient%km_%'\");")
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     time.sleep(3.5); z.click("text=Werkbon versturen"); ok("zonder script: ook goed bewaard", "verstuurd" in T(z) and php("echo $wpdb->get_var(\"SELECT telefoon FROM {$wpdb->prefix}klusmaat_aanvragen WHERE omschrijving LIKE 'TELTEST zonder%' ORDER BY id DESC LIMIT 1\");") == "0612345678")
     # Klusser: alleen 06
     q.goto(B + "/klusser-worden/"); k = q.locator("#km-telefoon"); ok("klusser: geen vast nummer te kiezen", q.locator("#km-telefoon_vast").count() == 0 and "06-nummer" in T(q))
-    mail = f"tel{int(time.time())}@example.com"; q.fill("[name=naam]", "Tel Klusser"); q.fill("[name=email]", mail); q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.locator("[name='plaatsen[]']").first.check(); q.locator("[name='soorten[]']").first.check(); q.check("[name=akkoord]")
+    mail = f"tel{int(time.time())}@example.com"; q.fill("[name=naam]", "Tel Klusser"); q.fill("[name=email]", mail); q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.locator("[name='plaatsen[]']").first.check(); q.locator("[name='soorten[]']").first.check(); q.check("[name=akkoord]"); bedrijf_invullen(q)
     for fout in ("0165 123456", "+32 470 12 34 56", ""):
         k.fill(fout); q.wait_for_timeout(3500); q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.click("button:text-is('Aanmelden')"); q.wait_for_load_state(); ok(f"klusser: '{fout}' geweigerd", "Vul je 06-nummer in" in T(q), T(q)[:400])
     k.fill("+31 6 87654321"); q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.wait_for_timeout(3500); q.click("button:text-is('Aanmelden')"); q.wait_for_load_state()
