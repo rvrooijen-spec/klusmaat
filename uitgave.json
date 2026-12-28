@@ -1,13 +1,13 @@
 {
  "formaat": 1,
- "nummer": 9,
- "commit": "9e8f9623bf23026adac1296a378313ab28c94552",
+ "nummer": 10,
+ "commit": "383dbafe818bc6d5e66ff02d24a58998f70ba9c9",
  "datum": "2026-12-28",
- "titel": "Bellen en WhatsApp voorop, chat als keuze",
+ "titel": "Telefoonnummers: 06 of vast, altijd in dezelfde vorm",
  "nieuws": [
-  "Klussers appen of bellen de klant met één tik",
-  "Klanten kunnen de klusser appen of bellen als hij dat zelf aanzet",
-  "De chat staat eronder: Liever contact via de chat? Klik hier"
+  "Klant vult een 06-nummer in, of kiest voor een vast nummer",
+  "Klusser heeft altijd een 06-nummer",
+  "Nummers komen meteen in de goede vorm te staan"
  ],
  "eisen": {
   "php": "8.1",
@@ -169,11 +169,11 @@
   {
    "naam": "klusmaat-core",
    "soort": "plugin",
-   "versie": "0.4.2",
+   "versie": "0.4.3",
    "aan": true,
    "bestanden": {
-    "klusmaat-core.php": "58d9001ec0a8f8be74f4b2419e985d1574e865a06cf8310f9185a42155fd3262",
-    "src/Aanvragen.php": "c2591c1a2c8921bdb5f01a7a1d57e626c4564130da049424b08970c3d1b3dfee",
+    "klusmaat-core.php": "5b07c2010a13df2aabce11f855655bc41209f95a286c3d5ccfd3ed52cb74d2e4",
+    "src/Aanvragen.php": "930070dfebf89ca4cb38beeb1dd8f9a097a93589644ea11785915a5ee3bf4fb2",
     "src/Catalogus.php": "1896a5f5fbb8344743e1aa1834d0f6512455c3df9e58a83c39e651e1e224cdab",
     "src/Config.php": "7863b1c134dca8df5758d1a226c8ecf73c97678f4028b4fa04247e89faad64ac",
     "src/Controle.php": "26c7642e3f3dd12d04262648787acf050f52552116d7fe08982f7b8e24933501",
@@ -186,20 +186,21 @@
     "src/Logboek.php": "bf4324a016bf0d3072ca6887d686898155b2167720d478d08852892ee55e4e7a",
     "src/Oppakken.php": "2112ee189f87a5e1d0ff0c68dec1d9ef029b21bb30d7ef8eaed9ec815d06bb2d",
     "src/PdoDatabase.php": "80f73bcd91307ed65ea9ea14492746fd67971960a052dc717ac923c2ca1b7782",
-    "src/Schema.php": "c7e196c5c523f357911f1bae291d9784905a1a4d112807dd551c86fbf0e01dba",
+    "src/Schema.php": "69e390a4c54bed68d7cba9772e9590e3af589779677a568a9b2eb5bad348f7bc",
+    "src/Telefoon.php": "f0c936bee0302cf165fd414574aa5f42cef2e6a81e8aca703174d7b847aa9139",
     "src/VasteCatalogus.php": "3db8fb332e7bb8789c2ece34b0c39ce376a809da35a70b3b321c489841a9e3aa",
     "src/Wp/Beeld.php": "80eaf3db8d4d241c201e48ce324a0c879488fba5f45432f028c4a0590ee00aad",
-    "src/Wp/Beheer.php": "505d312e9c242a22f0b62991ad70b9ea6c49b08c8d3111007a565100b7cb4faf",
-    "src/Wp/BeheerKlusser.php": "b9dc5eb802a2c80bf8cb10bce9ce9d69774260a67fd57a51d1e0b44c6773ba1b",
+    "src/Wp/Beheer.php": "9851fa34713af1052f3725906602791798d7cd89ffa317a631a1ec17a3bf57e1",
+    "src/Wp/BeheerKlusser.php": "77d904533a93ad7fda7ed1b79a32467a5de24f6562401f12995726174e3d6f1a",
     "src/Wp/BeheerTermen.php": "59d02d0f3cc2e06d0f418bf7344ccb9480acc4312067722fa707434160c615ba",
     "src/Wp/Beveiliging.php": "d84b9da93a064149ba5d2a87b8c97ff6d0a1b0aa7551ab2582fb1155c4ca854f",
-    "src/Wp/Contact.php": "602112f00a051489c0dbe454ebcceeb5419a2bc37972f67eaaac752b706a1e93",
+    "src/Wp/Contact.php": "8493c397d2cb342849ad89d4fc5c255373f1bf95c8c9c627fd5f12ab8c615511",
     "src/Wp/Instellingen.php": "21fcd61000c5cb6282530eb758c1646a7603faa7d69af718f1e4541c373704c2",
-    "src/Wp/Klant.php": "cba029d5dfcb0cb6c45caa7aba8d89cc11547219f9af3db235ee5263ed513167",
-    "src/Wp/Klusser.php": "0e166acfd34de9e4e7269baa3739d3472e38f7534e6d48f09417d31375de799e",
-    "src/Wp/Plugin.php": "76451232ff96f09e525c74ef2057043a9c57cdc92596d8f98f9d212cd9050b98",
-    "src/Wp/Privacy.php": "f1b1767ce95ffce9914b22d32807c229e974ce6ea5f8cd9961872dcfc029f3d6",
-    "src/Wp/Weergave.php": "b47c3ec96ea0139dc3761559ec8bc92001a990aeb44da8ae70a28b66b1bb219f",
+    "src/Wp/Klant.php": "4e88abe748acedd1c27d39438180324f57a6cbcbf8200017967859be5a9dacf8",
+    "src/Wp/Klusser.php": "af9e1f3ca31624b63fba11b123783e4ea329c732190bf114961afcfc9f9e4df3",
+    "src/Wp/Plugin.php": "0efe15c0b4bc7514d50f30c1f58794fbc3d9e43a03a7b3d41ac01cae417b31b5",
+    "src/Wp/Privacy.php": "b7c2eff9be6af050e06cd674fa7ec7575508fb75e14881be8a937c7dfe29e3bf",
+    "src/Wp/Weergave.php": "8e83f7daa598801dc593e1d3cdc5197f98677d2b2b16352e053156c6ea2b2087",
     "src/Wp/WpCatalogus.php": "8b64f9f3249e69957a122a289321d8d2e823d92a36db27f23a107ddeea1f7718",
     "src/WpdbDatabase.php": "b334ecf7e1585206b2461da18a84b982f2a1d381f1729aefa17795aa7a66433b"
    }
@@ -262,13 +263,13 @@
   {
    "naam": "klusmaat-klantkaart",
    "soort": "plugin",
-   "versie": "0.1.0",
+   "versie": "0.1.1",
    "aan": true,
    "bestanden": {
-    "klusmaat-klantkaart.php": "238cd96384bb709efdf6e6cc27c4e39db98dfec5ef1ddf3f1e9d1c67512874b5",
+    "klusmaat-klantkaart.php": "88febeddc011390c60a1fda6f321541b46cacaccd73cf18b8901772ef7d2ad72",
     "src/Link.php": "1344de20c6987a64611e068e8f4bd74869489f651db46e6fe8ad40283e3044fb",
     "src/Opslag.php": "2932495d254551ca83ceeec3b1d18133933afcb86d8e07cff5bb49bc2c48e402",
-    "src/Pagina.php": "d08279f219a5fe7befaa8b1db63d64eb69bb0ee5e850a17b9fa3a6a688ed82f3"
+    "src/Pagina.php": "e6b329a8f7c7a98bb35503798007c407e420291ecf2e9fcd6872da936e28ab56"
    }
   },
   {
@@ -395,11 +396,11 @@
   {
    "naam": "klusmaat-theme",
    "soort": "thema",
-   "versie": "0.3.3",
+   "versie": "0.3.4",
    "aan": false,
    "bestanden": {
     "README.md": "ec89a53cab499b7e57956e13a872e161b2612442a87dd257c89c5657196e567d",
-    "assets/css/klusmaat.css": "2163d746119a63889ea50c36b16d02a0be4384b3fb0bd9fcf768937877670390",
+    "assets/css/klusmaat.css": "82aed7fd6ede705652f4bdedf968efd1492173ce2bb5c5b2d7c8a092a04d0de9",
     "assets/deel/elektra.jpg": "b77e32530fc63fe27df567837e72236795e9275b7b8ed585a79b73f30ce8b6e0",
     "assets/deel/gereedschap.jpg": "758bebdf2a8100a706a605a7da13feb0b53899fbff307cc98d25254b2abe30f5",
     "assets/deel/hero.jpg": "a3ca9903a85f3f6c3dc82b50bac9829b2d45b700f4b10a7115f764a6bdf22a7d",
@@ -507,7 +508,7 @@
     "patterns/vragen.php": "c916fd98e710d50cd482194bf6f800b29e96a1d24ddf62985c111af81ba33bc7",
     "patterns/zelf-doen.php": "a0081dcf6cae12a5daa36da4c870b4a229fcdf6525a1742790f976d86bd69c4e",
     "patterns/zoek.php": "a3c780d3ced7a43d06876efb52d3552a52e79ecd0471a3bdb564cc05f5b75e14",
-    "style.css": "f05883c2de62eba40378d41a3eaa78efbcbb3bbed271f2bc3d4698a5ed6ba02f",
+    "style.css": "56aec7bedb9d80177bbec32c0b1deacd4a1f6ece087e55c213910e3f2a9fc7b1",
     "templates/404.html": "65beb6b6a77f022f6cdd593fa333e5777e4a8614906efca44b0599b5be2c7c10",
     "templates/front-page.html": "acff0ecf0ac66282f80c451bc66751f7190422de4dca0791bba4deb38bd9f1f9",
     "templates/index.html": "c45311e9237c5c58ec5fc6ee3086a9f471734e8ab4455810c19b9c7bc969d4e0",
