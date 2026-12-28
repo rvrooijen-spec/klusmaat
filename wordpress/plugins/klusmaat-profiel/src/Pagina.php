@@ -133,29 +133,40 @@ final class Pagina
         return Weergave::pagina($h);
     }
 
-    /** Op /schilder/wouw/: welke klussers hier werken. Elke dag een andere volgorde, zodat iedereen een keer bovenaan staat. */
-    public static function opLokaal(string $html, int $soortId, ?array $plaats): string
+    /** Zichtbare klussers voor dit vak in deze plaats. Elke dag een andere volgorde, zodat iedereen een keer bovenaan staat. @return list<int> */
+    public static function klussersVoor(int $soortId, int $plaatsId): array
     {
-        if ($plaats === null) {
-            return $html;
-        }
         $rijen = [];
         foreach (get_users(['role' => Kern::ROL_KLUSSER, 'fields' => 'ID', 'number' => 500, 'meta_key' => Gegevens::SLUG]) as $uid) {
             $uid = (int) $uid;
             $soorten = array_map('intval', (array) (get_user_meta($uid, 'klusmaat_soorten', true) ?: []));
             $plaatsen = array_map('intval', (array) (get_user_meta($uid, 'klusmaat_plaatsen', true) ?: []));
-            if (in_array($plaats['id'], $plaatsen, true) && ($soortId === 0 || in_array($soortId, $soorten, true)) && Gegevens::openbaar($uid)) {
+            if (in_array($plaatsId, $plaatsen, true) && ($soortId === 0 || in_array($soortId, $soorten, true)) && Gegevens::openbaar($uid)) {
                 $rijen[md5(gmdate('Y-m-d') . $uid)] = $uid;
             }
         }
+        ksort($rijen);
+        return array_values($rijen);
+    }
+
+    /** Op /schilder/wouw/: welke klussers hier werken. Een betaalde plek staat bovenaan en is altijd als betaald te herkennen. */
+    public static function opLokaal(string $html, int $soortId, ?array $plaats): string
+    {
+        $rijen = $plaats === null ? [] : self::klussersVoor($soortId, (int) $plaats['id']);
         if ($rijen === []) {
             return $html;
         }
-        ksort($rijen);
-        $h = '<h2>Klussers in ' . esc_html($plaats['naam']) . '</h2><ul class="km-klusrijen">';
-        foreach (array_slice($rijen, 0, 12) as $uid) {
+        /** @var array<int,array{url:string,label:string}> $betaald */
+        $betaald = array_intersect_key((array) apply_filters('klusmaat_profiel_betaald', [], $soortId, (int) $plaats['id'], $rijen), array_flip($rijen));
+        $h = '<h2>Klussers in ' . esc_html($plaats['naam']) . '</h2>';
+        if ($betaald !== []) {
+            $h .= '<p class="km-hulp-klein">' . (count($betaald) === 1 ? 'De bovenste plek is betaald' : 'De bovenste ' . count($betaald) . ' plekken zijn betaald') . '. De rest staat elke dag in een andere volgorde.</p>';
+        }
+        $h .= '<ul class="km-klusrijen">';
+        foreach (array_slice(array_merge(array_keys($betaald), array_values(array_diff($rijen, array_keys($betaald)))), 0, 12) as $uid) {
             $p = Gegevens::van($uid);
-            $h .= '<li><a href="' . esc_url(Gegevens::url($uid)) . '"><span class="km-rij-naam">' . esc_html($p['naam']) . '</span><span class="km-rij-hulp">' . esc_html(self::kort($p['over'], 110)) . '</span></a></li>';
+            $b = $betaald[$uid] ?? null;
+            $h .= '<li><a href="' . esc_url($b['url'] ?? Gegevens::url($uid)) . '"' . ($b ? ' rel="sponsored nofollow"' : '') . '>' . ($b ? '<span class="km-betaald">' . esc_html($b['label']) . '</span>' : '') . '<span class="km-rij-naam">' . esc_html($p['naam']) . '</span><span class="km-rij-hulp">' . esc_html(self::kort($p['over'], 110)) . '</span></a></li>';
         }
         return $html . $h . '</ul>';
     }

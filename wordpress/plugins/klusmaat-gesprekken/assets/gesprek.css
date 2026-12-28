@@ -1,0 +1,20 @@
+/* Klusmaat Gesprekken. Huisstijl Werkbon: wat jij schrijft staat in pen, wat de ander schrijft is gedrukt. */
+.km-gesprek { max-width: 760px; }
+.km-gesprek [hidden] { display: none; }
+.km-gesprek-lijst { display: flex; flex-direction: column; gap: 16px; max-height: 60vh; max-height: 60dvh; overflow-y: auto; overscroll-behavior: contain; }
+.km-gesprek-lijst:empty { display: none; }
+.km-gesprek-lijst p { margin: 0; max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.km-van-ander { align-self: flex-start; font-size: 18px; line-height: 1.45; border-left: 3px solid var(--km-inkt); padding-left: 12px; }
+.km-van-mij { align-self: flex-end; font-family: var(--km-font-pen); font-size: 21px; line-height: 1.35; color: var(--km-balpen); border-bottom: 1px solid var(--km-rijlijn); }
+.km-gesprek-lijst time { display: block; margin-top: 2px; font-family: var(--km-font-gedrukt); font-size: 14px; color: var(--km-potlood); }
+.km-gesprek-gelezen { text-align: right; }
+.km-gesprek-leeg { margin: 0; color: var(--km-potlood); }
+.km-gesprek-dicht { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--km-rijlijn); font-weight: 700; }
+.km-gesprek-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--km-rijlijn); }
+.km-gesprek textarea, .km-gesprek-meer textarea { width: 100%; box-sizing: border-box; }
+.km-gesprek-form .km-acties { margin-top: 12px; }
+.km-gesprek button[aria-disabled="true"] { background: var(--km-potlood); }
+.km-gesprek-meer[hidden] { display: none; }
+.km-gesprek-meer { max-width: 760px; border-top: 1px solid var(--km-rijlijn); }
+.km-gesprek-meer summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.km-gesprek-meer textarea { border: 2px solid var(--km-veldlijn); background: #fff; padding: 8px 10px; margin-bottom: 12px; font-size: 20px; }

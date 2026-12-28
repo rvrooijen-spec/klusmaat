@@ -41,6 +41,10 @@ final class Tag
         if (is_admin() || is_user_logged_in() && current_user_can('edit_posts')) {
             return true; // beheerders tellen niet mee
         }
+        // Aanvullingen met een persoonlijke link in het adres sluiten hun pagina hier uit.
+        if (apply_filters('klusmaat_tag_uitgesloten', false)) {
+            return true;
+        }
         if (!class_exists(\Klusmaat\Core\Wp\Plugin::class)) {
             return false;
         }

@@ -28,6 +28,7 @@ final class Start
         }, 10, 2);
         add_filter('body_class', static fn (array $k): array => self::isPagina() ? array_merge($k, ['klusmaat-pagina']) : $k);
         add_filter('wp_robots', static fn (array $r): array => self::isPagina() ? ['noindex' => true, 'nofollow' => true] : $r, 30);
+        add_filter('klusmaat_tag_uitgesloten', static fn (bool $u): bool => $u || self::isPagina());
         add_filter('klusmaat_deel_pagina', static fn (mixed $p): mixed => self::isPagina() ? false : $p);
         add_filter('wp_sitemaps_posts_query_args', static function (array $a): array {
             $a['post__not_in'] = array_merge((array) ($a['post__not_in'] ?? []), array_filter([(int) get_option(self::PAGINA, 0)]));

@@ -176,7 +176,7 @@ final class Aanvragen
      */
     public function volledig(int $aanvraagId): ?array
     {
-        return $this->db->fetchRow('SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ' FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
+        return $this->db->fetchRow('SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ', gesloten_op, geanonimiseerd_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
     }
 
     /**
