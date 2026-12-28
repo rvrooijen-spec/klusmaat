@@ -35,7 +35,7 @@ final class Typen
                 'doelgroep' => self::KLANT, 'naam' => 'Klusser heeft je klus opgepakt', 'aan' => true,
                 'uitleg' => 'Bij elke klusser die de klus oppakt. Zonder naam of gegevens van de klusser: die staan achter de persoonlijke link.',
                 'onderwerp' => 'Een klusser heeft je klus opgepakt',
-                'intro' => 'Goed nieuws, {voornaam}. Een klusser uit de buurt heeft je klus ({klus_soort} in {plaats}) opgepakt en belt je op het nummer dat je hebt ingevuld.',
+                'intro' => 'Goed nieuws, {voornaam}. Een klusser uit de buurt heeft je klus ({klus_soort} in {plaats}) opgepakt en belt of appt je op het nummer dat je hebt ingevuld.',
                 'variabelen' => '{voornaam} {plaats} {klus_soort} {n} {max}',
             ],
             'klusser_ontvangen' => [

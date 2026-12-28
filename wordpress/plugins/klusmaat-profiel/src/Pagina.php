@@ -129,7 +129,7 @@ final class Pagina
             }
         }
         $h .= (string) apply_filters('klusmaat_profiel_onderaan', '', $uid);
-        $h .= '<p class="km-acties"><a class="km-knop" href="' . esc_url(Kern::url('werkbon')) . '">Zet je klus op de werkbon</a></p><p class="km-hulp-klein">Je klus is zichtbaar voor alle goedgekeurde klussers in jouw plaats. Wie hem oppakt, belt je.</p>';
+        $h .= '<p class="km-acties"><a class="km-knop" href="' . esc_url(Kern::url('werkbon')) . '">Zet je klus op de werkbon</a></p><p class="km-hulp-klein">Je klus is zichtbaar voor alle goedgekeurde klussers in jouw plaats. Wie hem oppakt, belt of appt je.</p>';
         return Weergave::pagina($h);
     }
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Hulp
  * Description: Pagina's per klusvraag (/hulp/lekkage/), een zoekbalk die de juiste pagina en kop kiest, en een lijst van zoekvragen zonder antwoord.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

@@ -29,7 +29,7 @@ final class Berichten
                 $m['blokken'] = [['kop' => 'Jouw klus', 'rijen' => $klus]];
                 $m['knop'] = ['Bekijk mijn klus', (string) $ctx['link']];
                 $m['slot'] = [
-                    'Wat gebeurt er nu? Een klusser die je klus oppakt, belt je op het nummer dat je hebt ingevuld. Dat zijn er maximaal ' . ($ctx['max'] ?? 3) . '. Jij kiest met wie je verder gaat.',
+                    'Wat gebeurt er nu? Een klusser die je klus oppakt, belt of appt je op het nummer dat je hebt ingevuld. Dat zijn er maximaal ' . ($ctx['max'] ?? 3) . '. Jij kiest met wie je verder gaat.',
                     'Bewaar deze mail. Met de knop hierboven zie je welke klussers je klus hebben opgepakt en sluit je de klus als hij klaar is. We bewaren je link nergens, dus we kunnen hem niet opnieuw sturen.',
                 ];
                 $m['regels'] = [['Je persoonlijke link', (string) $ctx['link']]];

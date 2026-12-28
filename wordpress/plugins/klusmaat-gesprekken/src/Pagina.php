@@ -77,6 +77,16 @@ final class Pagina
         return $n === 0 ? '' : ' (' . $n . ' nieuw)';
     }
 
+    /** Bellen of appen gaat voor. De chat is er voor wie dat liever niet doet. @param array<string,mixed>|null $g */
+    private static function regel(string $url, ?array $g, string $kant, bool $direct): string
+    {
+        $n = Opslag::aantalNieuw($g, $kant);
+        if ($n > 0) {
+            return '<p class="km-gesprek-regel"><a href="' . esc_url($url) . '"><strong>Open de chat' . self::nieuw($n) . '</strong></a></p>';
+        }
+        return '<p class="km-gesprek-regel km-hulp-klein">' . ($direct ? 'Direct contact opnemen is sneller. ' : 'De klusser belt of appt je. ') . '<a href="' . esc_url($url) . '">' . ($g === null ? 'Liever contact via de chat? Klik hier' : 'Verder in de chat? Klik hier') . '</a></p>';
+    }
+
     /** @param array<string,mixed> $klus */
     public static function bijKlant(string $h, int $uid, array $klus): string
     {
@@ -84,7 +94,7 @@ final class Pagina
         if (!Instellingen::alle()['aan'] && $g === null) {
             return $h;
         }
-        return $h . '<br><a class="km-gesprek-link" href="' . esc_url(self::klantUrl((int) $klus['id'], $uid)) . '">' . ($g === null ? 'Stuur een bericht' : 'Open het gesprek' . self::nieuw(Opslag::aantalNieuw($g, 'klant'))) . '</a>';
+        return $h . self::regel(self::klantUrl((int) $klus['id'], $uid), $g, 'klant', \Klusmaat\Core\Wp\Contact::open($uid));
     }
 
     /** @param array<string,mixed> $klus */
@@ -97,7 +107,7 @@ final class Pagina
         if (!Instellingen::alle()['aan'] && $g === null) {
             return $h;
         }
-        return $h . '<p class="km-acties"><a class="km-knop km-knop-rand" href="' . esc_url(self::klusserUrl((int) $klus['id'])) . '">' . ($g === null ? 'Stuur een bericht' : 'Open het gesprek' . self::nieuw(Opslag::aantalNieuw($g, 'klusser'))) . '</a></p>';
+        return $h . self::regel(self::klusserUrl((int) $klus['id']), $g, 'klusser', true);
     }
 
     public static function opDashboard(string $h, int $uid): string

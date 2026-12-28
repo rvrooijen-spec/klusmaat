@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Mail
  * Description: Alle mail van Klusmaat: bevestigingen, meldingen voor klussers en beheer, met voorbeeld, testmodus en logboek. Aanvulling op Klusmaat Core.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5

@@ -250,7 +250,7 @@ final class Pagina
 
         $k = $pl ? Gegevens::klussers($b, $pl['id']) : 0;
         if ($k > 0) {
-            $h .= '<div class="kl-blok"><strong>' . $k . ' goedgekeurde ' . ($k === 1 ? 'klusser is' : 'klussers zijn') . ' actief in ' . esc_html($pl['naam']) . '</strong> voor dit vak. Maximaal ' . (int) \Klusmaat\Core\Wp\Instellingen::alle()['max_klussers'] . ' van hen bellen je op. Jij kiest met wie je verder gaat.</div>';
+            $h .= '<div class="kl-blok"><strong>' . $k . ' goedgekeurde ' . ($k === 1 ? 'klusser is' : 'klussers zijn') . ' actief in ' . esc_html($pl['naam']) . '</strong> voor dit vak. Maximaal ' . (int) \Klusmaat\Core\Wp\Instellingen::alle()['max_klussers'] . ' van hen bellen of appen je. Jij kiest met wie je verder gaat.</div>';
         }
         // Bijvoorbeeld bedrijfsprofielen van klussers die hier werken.
         $h .= (string) apply_filters('klusmaat_lokaal_blokken', '', $soort['id'] ?? 0, $pl);
@@ -259,7 +259,7 @@ final class Pagina
             $h .= '<h2>Klussen in ' . esc_html($pl['naam']) . '</h2>' . self::alinea($over);
         }
 
-        $h .= '<h2>Zo werkt het</h2><ol><li>Vul de werkbon in met je klus, plaats en contactgegevens.</li><li>Goedgekeurde klussers uit de buurt zien je klus, zonder je gegevens.</li><li>Wie de klus oppakt, belt je. Jij kiest met wie je verder gaat.</li></ol>';
+        $h .= '<h2>Zo werkt het</h2><ol><li>Vul de werkbon in met je klus, plaats en contactgegevens.</li><li>Goedgekeurde klussers uit de buurt zien je klus, zonder je gegevens.</li><li>Wie de klus oppakt, belt of appt je. Jij kiest met wie je verder gaat.</li></ol>';
 
         $h .= self::artikelen($soort);
 

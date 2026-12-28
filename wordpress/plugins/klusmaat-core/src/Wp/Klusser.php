@@ -148,7 +148,7 @@ final class Klusser
         $h .= '<div class="km-bon-kop"><h2>Aanmelding</h2></div>';
         $h .= Weergave::veld('naam', 'Naam', (string) $w['naam'], $f, 'text', ['autocomplete' => 'name']);
         $h .= Weergave::veld('email', 'E-mailadres (hiermee log je in)', (string) $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
-        $h .= Weergave::veld('telefoon', 'Telefoonnummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel'], 'Klanten bellen je op dit nummer.');
+        $h .= Weergave::veld('telefoon', 'Telefoonnummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel'], 'Klanten zien dit nummer alleen als jij dat aanzet.');
         $h .= Weergave::veld('wachtwoord', 'Wachtwoord', '', $f, 'password', ['autocomplete' => 'new-password'], 'Minstens 12 tekens.');
         $h .= Weergave::aanvinken('plaatsen', 'In welke plaatsen werk je?', $plaatsen, $w['plaatsen'], $f);
         $h .= Weergave::aanvinken('soorten', 'Welke klussen doe je?', $soorten, $w['soorten'], $f);
@@ -291,7 +291,7 @@ final class Klusser
             foreach ($mijn as $k) {
                 $h .= '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
                 $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';
-                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd><a href="tel:' . esc_attr((string) preg_replace('/[^0-9+]/', '', (string) $k['telefoon'])) . '">' . esc_html((string) $k['telefoon']) . '</a></dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
+                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd><a href="tel:' . esc_attr((string) preg_replace('/[^0-9+]/', '', (string) $k['telefoon'])) . '">' . esc_html((string) $k['telefoon']) . '</a></dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . Contact::naarKlant($k) . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
             }
             $h .= '</ul>';
         }

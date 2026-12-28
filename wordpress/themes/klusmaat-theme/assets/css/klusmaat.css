@@ -49,7 +49,7 @@ textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--km-inkt
 .km-stapel::after { inset: 7px; background: var(--km-doorslag-geel); transform: rotate(0.5deg); }
 .km-bon { position: relative; z-index: 1; background: var(--km-papier); transform: rotate(-0.8deg);
   box-shadow: 0 1px 0 rgba(22, 27, 38, 0.35); padding: 28px 28px 20px; display: flex; flex-direction: column; gap: 22px; }
-.km-bon-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--km-inkt); padding-bottom: 12px; }
+.km-bon-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--km-inkt); padding-bottom: 12px; }
 .km-bon-kop h2 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
 .km-bon-kop span { font-size: 14px; color: var(--km-potlood); }
 .km-label { display: block; font-size: 15px; color: var(--km-potlood); margin-bottom: 4px; }
@@ -343,6 +343,10 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-klusrijen .km-rij-naam { font-family: var(--km-font-pen); font-weight: 700; font-size: 26px; color: var(--km-balpen); }
 .km-klusrijen .km-rij-hulp { font-size: 15px; color: var(--km-potlood); }
 .km-klusrijen a:hover, .km-klusrijen a:focus-visible { background: var(--km-papier); }
+.km-direct { margin: 14px 0 8px; }
+.km-direct .km-knop { display: inline-flex; align-items: center; }
+.km-gesprek-regel { margin: 8px 0 0; }
+.km-gesprek-regel a { display: inline-block; padding: 6px 0; }
 .km-spotlight { gap: 0; }
 .km-spotlight p, .km-spotlight ul { margin: 0 0 14px; }
 .km-betaald { align-self: flex-start; padding: 1px 8px; border: 1px solid var(--km-inkt); font-size: 14px; font-weight: 700; color: var(--km-inkt); }

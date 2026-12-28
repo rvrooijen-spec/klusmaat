@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Profiel
  * Description: Bedrijfsprofiel voor klussers: logo, verhaal, werkgebied, vakwerk en projecten met foto's. Met een eigen pagina op /bedrijf/naam/.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

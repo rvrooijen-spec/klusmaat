@@ -252,7 +252,7 @@ final class Pagina
     {
         $h = '<h1>Waar heb je hulp bij?</h1>';
         if (self::$nietGevonden) {
-            $h .= '<div class="kh-blok"><p><strong>Daar hebben we nog geen uitleg over.</strong> Je kunt de klus wel op de werkbon zetten. Een klusser leest hem en belt je als hij kan helpen.</p>'
+            $h .= '<div class="kh-blok"><p><strong>Daar hebben we nog geen uitleg over.</strong> Je kunt de klus wel op de werkbon zetten. Een klusser leest hem en belt of appt je als hij kan helpen.</p>'
                 . '<p><a class="km-knop" href="' . esc_url(Kern::url('werkbon', ['wat' => rawurlencode(self::invoer('zoek'))])) . '">Zet dit op de werkbon</a></p></div>';
         }
         $h .= self::formulier();

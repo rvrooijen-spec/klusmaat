@@ -1,5 +1,11 @@
 # Gesprekken en spotlight
 
+## Direct contact (kern, `Contact.php`)
+
+- Bellen en WhatsApp staan voorop, de chat staat eronder als keuze: "Liever contact via de chat? Klik hier".
+- De klusser ziet het nummer van de klant na het oppakken. De klant ziet het nummer van de klusser alleen als die dat aanzet op Mijn klussen. Standaard uit, en nooit op het openbare profiel.
+- De knop WhatsApp staat er alleen bij een 06-nummer, met een eerste zin die klaarstaat.
+
 ## Gesprekken (klusmaat-gesprekken)
 
 - Eén gesprek per klus en klusser, pas nadat de klusser de klus heeft opgepakt.

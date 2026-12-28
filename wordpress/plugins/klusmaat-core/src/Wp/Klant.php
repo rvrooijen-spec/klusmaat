@@ -238,7 +238,7 @@ final class Klant
     {
         $url = Plugin::url('mijn_klus', ['k' => $token]);
         $h = '<h1 class="km-paginatitel">Je werkbon is verstuurd</h1>';
-        $h .= '<p class="km-inleiding">Goedgekeurde klussers uit jouw buurt kunnen je klus nu oppakken. Wie dat doet, belt je.</p>';
+        $h .= '<p class="km-inleiding">Goedgekeurde klussers uit jouw buurt kunnen je klus nu oppakken. Wie dat doet, belt of appt je.</p>';
         $h .= '<div class="km-bon km-sleutel"><div class="km-bon-kop"><h2>Je persoonlijke link</h2></div>';
         $h .= '<p>Bewaar deze link. Je hebt hem nodig om je klus terug te vinden en te sluiten. We kunnen hem niet voor je opzoeken.</p>';
         $h .= '<label class="km-label" for="km-link">Persoonlijke link</label><input class="km-veld km-link" id="km-link" type="text" readonly value="' . esc_attr($url) . '">';
