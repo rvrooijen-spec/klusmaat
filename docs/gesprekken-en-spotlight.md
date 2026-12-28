@@ -13,6 +13,16 @@
 - Het script in `Weergave::nummerScript()` doet dit tijdens het typen, `Telefoon::normaal()` op de server. Wijzig je de een, wijzig dan ook de ander.
 - Lees nummers van een klus altijd via `Telefoon::van()`: oude klussen hebben soms een vast nummer in het 06-vak.
 - Test: `tests/site/telefoon.py`.
+- Heeft een klant alleen een vast nummer, dan vraagt zijn kluspagina (en de pagina na het versturen) om een 06-nummer, zodat klussers kunnen appen.
+
+## Gegevens van een klusser wijzigen (kern, `Wijziging.php`)
+
+- De klusser vraagt op Mijn klussen een nieuwe naam, e-mailadres of 06-nummer aan. De oude gegevens blijven gelden tot de beheerder goedkeurt, in Telegram of bij Klussers.
+- Elk verzoek heeft een eigen nummer: een oude knop keurt nooit een nieuwer verzoek goed.
+- In Telegram en in de mail naar de beheerder staan het nieuwe nummer en adres niet volledig.
+- De uitslag gaat per mail naar het oude en het nieuwe adres.
+- Plaatsen, vakken en het bedrijfsprofiel past de klusser zelf aan, zonder goedkeuring.
+- Test: `tests/site/wijziging.py`.
 
 ## Gesprekken (klusmaat-gesprekken)
 

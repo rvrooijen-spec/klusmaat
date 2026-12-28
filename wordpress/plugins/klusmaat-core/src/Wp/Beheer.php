@@ -194,7 +194,11 @@ final class Beheer
         $status = in_array($_GET['status'] ?? '', ['nieuw', 'goedgekeurd', 'afgekeurd', 'geblokkeerd'], true) ? (string) $_GET['status'] : null;
         $rijen = Plugin::kern()->klussers->overzicht($status);
         $labels = ['nieuw' => 'Nieuw', 'goedgekeurd' => 'Goedgekeurd', 'afgekeurd' => 'Afgekeurd', 'geblokkeerd' => 'Geblokkeerd'];
-        echo '<div class="wrap km-adm"><h1 class="wp-heading-inline">Klussers</h1> <a class="page-title-action" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=nieuw')) . '">Klusser toevoegen</a><hr class="wp-header-end"><p>';
+        echo '<div class="wrap km-adm"><h1 class="wp-heading-inline">Klussers</h1> <a class="page-title-action" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=nieuw')) . '">Klusser toevoegen</a><hr class="wp-header-end">';
+        if (($wacht = Wijziging::wachtend()) !== []) {
+            echo '<div class="notice notice-warning inline"><p>Wil gegevens wijzigen: ' . implode(', ', array_map(static fn (int $id): string => '<a href="' . esc_url(Wijziging::beheerUrl($id)) . '">' . esc_html(Wijziging::huidig($id)['naam']) . '</a>', $wacht)) . '</p></div>';
+        }
+        echo '<p>';
         foreach ([null => 'Alle'] + $labels as $s => $naam) {
             echo '<a class="button' . ((string) $s === (string) $status ? ' button-primary' : '') . '" href="' . esc_url(add_query_arg(['page' => 'klusmaat-klussers', 'status' => $s], admin_url('admin.php'))) . '">' . esc_html($naam) . '</a> ';
         }

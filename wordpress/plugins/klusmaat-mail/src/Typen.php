@@ -101,6 +101,27 @@ final class Typen
                 'intro' => '{naam} heeft zich aangemeld als klusser en wacht op goedkeuring.',
                 'variabelen' => '{naam}',
             ],
+            'klusser_wijziging_goed' => [
+                'doelgroep' => self::KLUSSER, 'naam' => 'Wijziging van gegevens goedgekeurd', 'aan' => true,
+                'uitleg' => 'Als je een wijziging van naam, e-mail of 06-nummer goedkeurt. Bij een nieuw e-mailadres gaat deze mail ook naar het oude adres.',
+                'onderwerp' => 'Je gegevens zijn aangepast',
+                'intro' => 'We hebben je wijziging verwerkt, {voornaam}. Aangepast: {velden}.',
+                'variabelen' => '{voornaam} {velden}',
+            ],
+            'klusser_wijziging_af' => [
+                'doelgroep' => self::KLUSSER, 'naam' => 'Wijziging van gegevens afgekeurd', 'aan' => true,
+                'uitleg' => 'Als je een wijziging van naam, e-mail of 06-nummer afkeurt.',
+                'onderwerp' => 'Je gegevens zijn niet aangepast',
+                'intro' => 'We hebben je wijziging niet verwerkt, {voornaam}. Je oude gegevens zijn gebleven. Het ging om: {velden}.',
+                'variabelen' => '{voornaam} {velden}',
+            ],
+            'beheer_wijziging' => [
+                'doelgroep' => self::BEHEER, 'naam' => 'Klusser wil gegevens wijzigen', 'aan' => true,
+                'uitleg' => 'Naar het beheeradres als een klusser zijn naam, e-mail of 06-nummer wil aanpassen. Zonder de nieuwe gegevens zelf.',
+                'onderwerp' => 'Klusser wil gegevens wijzigen: {naam}',
+                'intro' => '{naam} wil gegevens wijzigen: {velden}. Dat gaat pas in als jij het goedkeurt.',
+                'variabelen' => '{naam} {velden}',
+            ],
             'beheer_nieuwe_klus' => [
                 'doelgroep' => self::BEHEER, 'naam' => 'Nieuwe klus geplaatst', 'aan' => false,
                 'uitleg' => 'Elke nieuwe werkbon naar het beheeradres. Uit bij het starten; zet aan als je mee wilt kijken. Zonder gegevens van de klant.',

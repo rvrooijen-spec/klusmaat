@@ -22,6 +22,8 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_klant_ziet_klusser | filter | $html, $userId, $klus: achter de naam van een klusser op de klantpagina |
 | klusmaat_dashboard_boven | filter | $html, $userId |
 | klusmaat_klusser_pauze | filter | $uitleg, $userId; geef tekst terug en de klusser krijgt geen nieuwe klussen. Vraag het op met `Plugin::pauze($uid)`. Verandert het, roep dan actie klusmaat_klusser_pauze_gewijzigd aan |
+| klusmaat_klusser_wijziging_gevraagd | actie | $userId: klusser wil naam, e-mail of 06-nummer wijzigen (zie Wijziging::open) |
+| klusmaat_klusser_wijziging_besloten | actie | $userId, $goed, $oud, $velden: de beheerder heeft beslist |
 | klusmaat_beheer_klusser_regel / klusmaat_beheer_klusser_blokken | filter | $html, $userId: in de klusserslijst / op het scherm van één klusser |
 | klusmaat_logboek_acties | filter | code => leesbare naam |
 | klusmaat_gegevens_gewist | actie | $klusIds; verwijder wat je over deze klussen bewaart |

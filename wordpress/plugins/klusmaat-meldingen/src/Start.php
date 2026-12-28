@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Meldingen;
 
 use Klusmaat\Core\Wp\Plugin as Kern;
+use Klusmaat\Core\Wp\Wijziging;
 
 /** Hangt aan de gebeurtenissen van de kern en handelt de knoppen af. */
 final class Start
@@ -16,6 +17,9 @@ final class Start
         }, 50);
         add_action('klusmaat_klusser_aangemeld', static function ($id): void {
             Wachtrij::zet('klusser', (int) $id);
+        }, 50);
+        add_action('klusmaat_klusser_wijziging_gevraagd', static function ($id): void {
+            Wachtrij::zet('wijziging', (int) $id);
         }, 50);
         add_action('klusmaat_klus_opgepakt', static function ($klus, $uid): void {
             Wachtrij::zet('opgepakt', (int) $klus, (string) (int) $uid);
@@ -32,9 +36,11 @@ final class Start
         add_filter('klusmaat_telegram_menu', static function (array $m): array {
             $m['regels'][] = 'Open klussen: ' . Kern::kern()->aanvragen->overzichtBeheer('open', 1, 0)['totaal'];
             $m['regels'][] = 'Klussers die wachten: ' . count(Kern::kern()->klussers->overzicht('nieuw'));
+            $m['regels'][] = 'Klussers die gegevens willen wijzigen: ' . count(Wijziging::wachtend());
             $m['knoppen'][] = [['Klussen', 'klussen'], ['Klussers', 'klussers']];
             return $m;
         }, 10);
+        add_filter('klusmaat_telegram_actie', static fn ($uit, string $naam, string $gegeven) => $uit ?? (in_array($naam, ['wijziging_goed', 'wijziging_af'], true) ? self::wijziging($gegeven, $naam === 'wijziging_goed') : null), 9, 3);
         add_filter('klusmaat_telegram_actie', static fn ($uit, string $naam, string $gegeven) => $uit ?? self::actie($naam, (int) $gegeven), 10, 3);
     }
 
@@ -67,6 +73,14 @@ final class Start
                 return self::besluit($id, $naam === 'klusser_goed');
         }
         return null;
+    }
+
+    /** De knop hoort bij één verzoek. Vroeg de klusser intussen iets anders, dan komt eerst de nieuwe versie in beeld. @return array<string,mixed> */
+    private static function wijziging(string $gegeven, bool $goed): array
+    {
+        [$id, $nr] = array_map('intval', explode('.', $gegeven . '.0'));
+        $r = Wijziging::besluit($id, $nr, $goed, self::ik());
+        return ['melding' => Kaart::naam($id) . ': ' . $r['tekst']] + (Kaart::wijziging($id) ?? Kaart::klusser($id) ?? ['knoppen' => []]);
     }
 
     private static function ik(): int

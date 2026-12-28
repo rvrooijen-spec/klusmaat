@@ -101,6 +101,28 @@ final class Aanvragen
         return $this->sluiten((int) $rij['id'], 'klant', 0);
     }
 
+    /** De klant had alleen een vast nummer en vult alsnog zijn 06-nummer aan. Geeft waar als het is toegevoegd. */
+    public function voegMobielToe(string $token, string $nummer): bool
+    {
+        $rij = $this->voorKlant($token);
+        if ($rij === null) {
+            throw new KlusmaatFout(KlusmaatFout::NIET_GEVONDEN, 'Deze klus is niet gevonden.');
+        }
+        $n = Telefoon::normaal($nummer);
+        if (!Telefoon::mobiel($n) && !Telefoon::buitenlands($n)) {
+            throw new KlusmaatFout(KlusmaatFout::ONGELDIG, Telefoon::FOUT_MOBIEL, ['telefoon' => Telefoon::FOUT_MOBIEL]);
+        }
+        $nu = Telefoon::van($rij);
+        if ($nu['mobiel'] !== '' || $rij['status'] !== 'open') {
+            return false;
+        }
+        $goed = $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET telefoon = ?, telefoon_vast = ? WHERE id = ? AND status = 'open'", [$n, $nu['vast'], (int) $rij['id']]) === 1;
+        if ($goed) {
+            $this->logboek->schrijf('klant', 0, 'klus_nummer_toegevoegd', 'aanvraag', (int) $rij['id']);
+        }
+        return $goed;
+    }
+
     public function sluitenDoorBeheerder(int $aanvraagId, int $beheerderId): bool
     {
         return $this->sluiten($aanvraagId, 'beheerder', $beheerderId);

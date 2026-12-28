@@ -422,3 +422,10 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-vast summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--km-balpen); text-decoration: underline; }
 .km-vast summary::-webkit-details-marker { display: none; }
 .km-vast[open] summary { margin-bottom: 8px; }
+
+/* Gegevens van een klusser wijzigen, en de vraag om een 06-nummer */
+.km-vast > form { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.km-vast > form > .km-veldgroep { width: 100%; }
+.km-nummervraag { max-width: 600px; margin-top: 28px; align-items: flex-start; }
+.km-nummervraag > .km-bon-kop, .km-nummervraag > .km-veldgroep { width: 100%; }
+.km-nummervraag > p { margin: 0; }

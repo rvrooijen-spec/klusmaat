@@ -55,7 +55,9 @@ final class Contact
     /** @param array<string,mixed> $klus klus die deze klusser heeft opgepakt */
     public static function naarKlant(array $klus): string
     {
-        return self::knoppen(Telefoon::van($klus), 'Hoi ' . $klus['naam'] . ', met ' . wp_get_current_user()->display_name . '. Ik heb je klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer komt het jou uit?');
+        $n = Telefoon::van($klus);
+        return self::knoppen($n, 'Hoi ' . $klus['naam'] . ', met ' . wp_get_current_user()->display_name . '. Ik heb je klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer komt het jou uit?')
+            . ($n['mobiel'] === '' && $n['vast'] !== '' ? '<p class="km-hulp-klein">Deze klant gaf alleen een vast nummer op. Appen kan dus niet.</p>' : '');
     }
 
     /** Mag de klant deze klusser rechtstreeks bereiken? */

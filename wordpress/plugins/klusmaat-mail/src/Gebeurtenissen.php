@@ -6,6 +6,7 @@ namespace Klusmaat\Mail;
 use Klusmaat\Core\Wp\Instellingen as KernInstellingen;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
+use Klusmaat\Core\Wp\Wijziging;
 use Klusmaat\Core\Wp\WpCatalogus;
 
 /** Luistert naar de haken van klusmaat-core en stuurt de bijbehorende mails. Alles na het antwoord aan de bezoeker. */
@@ -23,6 +24,8 @@ final class Gebeurtenissen
                 Verzender::stuur($type, $naar, $ctx);
             });
         }, 10, 3);
+        add_action('klusmaat_klusser_wijziging_gevraagd', [self::class, 'wijzigingGevraagd']);
+        add_action('klusmaat_klusser_wijziging_besloten', [self::class, 'wijzigingBesloten'], 10, 4);
         add_action('klusmaat_controle_mislukt', [self::class, 'controle']);
     }
 
@@ -74,6 +77,38 @@ final class Gebeurtenissen
             $ctx = ['voornaam' => self::voornaam($u->display_name), 'naam' => $u->display_name, 'beheer_url' => admin_url('admin.php?page=klusmaat-klussers')];
             Verzender::stuur('klusser_ontvangen', $u->user_email, $ctx);
             Verzender::stuur('beheer_nieuwe_klusser', (string) Instellingen::alle()['beheer_email'], $ctx);
+        });
+    }
+
+    /** @param list<string> $velden */
+    private static function veldnamen(array $velden): string
+    {
+        $n = array_map(static fn (string $v): string => ['naam' => 'naam', 'email' => 'e-mailadres', 'telefoon' => '06-nummer'][$v] ?? $v, $velden);
+        $l = array_pop($n);
+        return $n === [] ? (string) $l : implode(', ', $n) . ' en ' . $l;
+    }
+
+    public static function wijzigingGevraagd(int $uid): void
+    {
+        $w = Wijziging::open($uid);
+        if ($w === null) {
+            return;
+        }
+        $ctx = ['naam' => Wijziging::huidig($uid)['naam'], 'velden' => self::veldnamen(array_keys($w['velden'])), 'beheer_url' => Wijziging::beheerUrl($uid)];
+        Verzender::naAfloop(static function () use ($ctx): void {
+            Verzender::stuur('beheer_wijziging', (string) Instellingen::alle()['beheer_email'], $ctx);
+        });
+    }
+
+    /** Ook naar het oude adres: zo merkt een klusser het als iemand anders dit vroeg. @param array<string,string> $oud @param list<string> $velden */
+    public static function wijzigingBesloten(int $uid, bool $goed, array $oud, array $velden): void
+    {
+        $nu = Wijziging::huidig($uid);
+        $ctx = ['voornaam' => self::voornaam($nu['naam']), 'naam' => $nu['naam'], 'velden' => self::veldnamen($velden)];
+        Verzender::naAfloop(static function () use ($goed, $oud, $nu, $ctx): void {
+            foreach (array_unique([$oud['email'], $nu['email']]) as $naar) {
+                Verzender::stuur($goed ? 'klusser_wijziging_goed' : 'klusser_wijziging_af', $naar, $ctx);
+            }
         });
     }
 

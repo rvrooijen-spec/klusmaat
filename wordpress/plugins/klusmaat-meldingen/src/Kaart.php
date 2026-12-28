@@ -5,6 +5,7 @@ namespace Klusmaat\Meldingen;
 
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
+use Klusmaat\Core\Wp\Wijziging;
 use Klusmaat\Core\Wp\WpCatalogus;
 
 /**
@@ -18,6 +19,7 @@ final class Kaart
     {
         $k = match ($soort) {
             'klusser' => self::klusser($id),
+            'wijziging' => self::wijziging($id),
             default => self::klus($id),
         };
         if ($k === null) {
@@ -26,6 +28,7 @@ final class Kaart
         $kop = match ($soort) {
             'klus' => 'Nieuwe klus',
             'klusser' => 'Nieuwe klusser',
+            'wijziging' => '',
             'opgepakt' => 'Klus opgepakt door ' . self::naam((int) $extra),
             'gesloten' => 'Klant heeft zijn klus gesloten',
             'cijfer' => self::cijfer($extra),
@@ -72,6 +75,25 @@ final class Kaart
             'tekst' => implode("\n", $r) . "\n\n" . ($tekst !== '' ? mb_strimwidth($tekst, 0, 1500, '…') : 'De omschrijving is gewist.'),
             'knoppen' => array_merge([array_merge($open ? [['Sluit klus', "klus_sluitvraag:$id"]] : [], [['Klant bekijken', apply_filters('klusmaat_klantkaart_url', '', $id) ?: admin_url('admin.php?page=klusmaat-klussen')]])], [[['Open klussen', 'klussen']]]),
         ];
+    }
+
+    /** Het nieuwe e-mailadres en nummer staan er niet helemaal in: genoeg om te herkennen, de rest staat in het beheer. @return array{tekst:string,knoppen:list<mixed>}|null */
+    public static function wijziging(int $id): ?array
+    {
+        $w = Wijziging::open($id);
+        if ($w === null) {
+            return null;
+        }
+        $r = [self::naam($id) . ' wil gegevens wijzigen', ''];
+        foreach ($w['velden'] as $veld => $nieuw) {
+            $r[] = match ($veld) {
+                'naam' => 'Naam wordt: ' . $nieuw,
+                'telefoon' => '06-nummer wordt een nummer dat eindigt op ' . substr($nieuw, -3),
+                default => 'E-mailadres wordt: ' . mb_substr($nieuw, 0, 1) . '…' . strstr($nieuw, '@'),
+            };
+        }
+        $k = $id . '.' . $w['nr'];
+        return ['tekst' => implode("\n", $r) . "\n\nTot jij beslist, blijven de oude gegevens staan.", 'knoppen' => [[['Goedkeuren', "wijziging_goed:$k", 'success'], ['Afkeuren', "wijziging_af:$k", 'danger']], [['Bekijk in het beheer', Wijziging::beheerUrl($id)]]]];
     }
 
     /** @return array{tekst:string,knoppen:list<mixed>}|null */

@@ -39,7 +39,51 @@ final class Klant
             self::versturen();
         } elseif ($actie === 'klus_sluiten' && Plugin::isPagina('mijn_klus')) {
             self::sluiten();
+        } elseif ($actie === 'nummer_toevoegen' && Plugin::isPagina('mijn_klus')) {
+            self::nummer();
         }
+    }
+
+    /** De klant vult zijn 06-nummer aan. */
+    private static function nummer(): void
+    {
+        $post = wp_unslash($_POST);
+        $nummer = is_scalar($post['telefoon'] ?? null) ? (string) $post['telefoon'] : '';
+        self::$waarden = ['telefoon' => $nummer];
+        self::$sluitSoort = 'fout';
+        if (!wp_verify_nonce((string) ($post['km_nonce'] ?? ''), 'km_nummer')) {
+            self::$sluitMelding = 'Het scherm was verlopen. Probeer het opnieuw.';
+            return;
+        }
+        if (!Beveiliging::mag('nummer', 20)) {
+            self::$sluitMelding = 'Dit is te vaak geprobeerd. Probeer het over een uur opnieuw.';
+            return;
+        }
+        try {
+            if (Plugin::kern()->aanvragen->voegMobielToe(is_scalar($post['k'] ?? null) ? (string) $post['k'] : '', $nummer)) {
+                self::$sluitMelding = 'Je 06-nummer staat erbij. Klussers kunnen je nu ook appen.';
+                self::$sluitSoort = 'goed';
+            } else {
+                self::$sluitMelding = 'Er staat al een 06-nummer bij deze klus, of de klus is gesloten.';
+            }
+        } catch (KlusmaatFout $f) {
+            self::$fouten = array_map('strval', $f->velden);
+            self::$sluitMelding = $f->velden === [] ? $f->getMessage() : 'Controleer je 06-nummer.';
+        }
+    }
+
+    /** Alleen een vast nummer? Dan is appen niet mogelijk. Leg uit wat een 06-nummer oplevert en laat het meteen invullen. */
+    private static function nummerVraag(array $klus, string $token): string
+    {
+        $n = Telefoon::van($klus);
+        if ($n['mobiel'] !== '' || $klus['status'] !== 'open' || ($klus['geanonimiseerd_op'] ?? null)) {
+            return '';
+        }
+        return '<form class="km-bon km-bon-geel km-nummervraag" method="post" action="' . esc_url(Plugin::url('mijn_klus')) . '" novalidate>' . Weergave::verborgen('nummer_toevoegen', 'km_nummer')
+            . '<input type="hidden" name="k" value="' . esc_attr($token) . '"><div class="km-bon-kop"><h2>Liever een appje?</h2></div>'
+            . '<p>Klussers kunnen je nu alleen bellen. Vul je 06-nummer in, dan kunnen ze je ook appen. Zo spreek je makkelijker iets af.</p>'
+            . Weergave::veld('telefoon', '06-nummer', self::$fouten !== [] ? (string) (self::$waarden['telefoon'] ?? '') : '', self::$fouten, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1'])
+            . Weergave::knop('Voeg 06-nummer toe') . '</form>' . Weergave::nummerScript();
     }
 
     private static function versturen(): void
@@ -167,7 +211,7 @@ final class Klant
         $h .= Weergave::veld('email', 'E-mailadres', $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email'], 'Hier sturen we de link naar je klus heen. Geen reclame.');
         $h .= Weergave::veld('telefoon', '06-nummer', $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1']);
         $h .= '<details class="km-vast"' . ($w['telefoon_vast'] !== '' || isset($f['telefoon']) || isset($f['telefoon_vast']) ? ' open' : '') . '><summary>Liever een vast nummer?</summary>'
-            . Weergave::veld('telefoon_vast', 'Vast nummer', $w['telefoon_vast'], $f, 'tel', ['autocomplete' => 'off', 'inputmode' => 'tel', 'data-km-tel' => '1']) . '</details>';
+            . Weergave::veld('telefoon_vast', 'Vast nummer', $w['telefoon_vast'], $f, 'tel', ['autocomplete' => 'off', 'inputmode' => 'tel', 'data-km-tel' => '1'], 'Op een vast nummer kunnen klussers je alleen bellen. Vul je ook je 06-nummer in, dan kunnen ze je appen.') . '</details>';
         $h .= Weergave::aanvinken('bel_momenten', 'Wanneer kunnen klussers je bellen? Niets aanvinken mag ook.', Weergave::BELMOMENTEN, (array) $w['bel_momenten'], $f);
         $h .= Weergave::veld('adres', 'Straat en huisnummer', $w['adres'], $f, 'text', ['autocomplete' => 'street-address']);
         $h .= Weergave::veld('postcode', 'Postcode', $w['postcode'], $f, 'text', ['autocomplete' => 'postal-code']);
@@ -251,6 +295,8 @@ final class Klant
         $h .= '<p>Bewaar deze link. Je hebt hem nodig om je klus terug te vinden en te sluiten. We kunnen hem niet voor je opzoeken.</p>';
         $h .= '<label class="km-label" for="km-link">Persoonlijke link</label><input class="km-veld km-link" id="km-link" type="text" readonly value="' . esc_attr($url) . '">';
         $h .= '<p class="km-acties"><button class="km-knop" type="button" data-kopieer="km-link">Kopieer link</button> <a class="km-knop km-knop-rand" href="' . esc_url($url) . '">Naar mijn klus</a></p></div>';
+        $klus = Plugin::kern()->aanvragen->voorKlant($token);
+        $h .= $klus !== null ? self::nummerVraag($klus, $token) : '';
         return Weergave::pagina($h);
     }
 
@@ -287,6 +333,7 @@ final class Klant
             $h .= (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
         }
 
+        $h .= self::nummerVraag($klus, $token);
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];
         if ($klussers === []) {

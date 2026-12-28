@@ -147,6 +147,7 @@ final class BeheerKlusser
             'soorten' => $u ? array_map('intval', (array) get_user_meta($uid, 'klusmaat_soorten', true)) : [],
         ];
         echo '<div class="wrap km-adm"><h1>' . ($u ? esc_html($u->display_name) : 'Nieuwe klusser') . '</h1><p><a href="' . esc_url(self::url([])) . '">&larr; Alle klussers</a></p>';
+        echo $u ? Wijziging::beheerKaart($uid) : '';
         if (isset($_GET['fout']) && is_array($t = get_transient(self::sleutel()))) {
             delete_transient(self::sleutel());
             $w = $t['w'];

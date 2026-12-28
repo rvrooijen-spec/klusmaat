@@ -230,6 +230,15 @@ try:
     l = druk(f"klusser_goed:{uid}", kk)
     ok("oude knop heft geen blokkade op", KS() == "geblokkeerd" and "al besloten" in van(l, "answerCallbackQuery")[0]["text"])
 
+    print("Gegevens wijzigen")
+    W = "Klusmaat\\Core\\Wp\\Wijziging"
+    zet = lambda tel, nr_: php(f"Klusmaat\\Core\\Wp\\Plugin::kern()->klussers->goedkeuren({uid},1); update_user_meta({uid},{W}::META,['nr'=>{nr_},'op'=>gmdate('Y-m-d H:i:s'),'velden'=>['telefoon'=>'{tel}','email'=>'nieuwadres@example.com']]); do_action('klusmaat_klusser_wijziging_gevraagd',{uid});")
+    n = len(log); zet("0655555555", 111111); w1 = van(log[n:], "sendMessage")[0]
+    ok("bericht met knoppen, zonder heel nummer of adres", "Bouw Best wil gegevens wijzigen" in w1["text"] and "eindigt op 555" in w1["text"] and "0655555555" not in w1["text"] and "nieuwadres" not in w1["text"] and f"wijziging_goed:{uid}.111111" in codes(w1), w1)
+    zet("0666666666", 222222); l = druk(f"wijziging_goed:{uid}.111111", w1); TEL = lambda: php(f"echo get_user_meta({uid},'klusmaat_telefoon',true);")
+    ok("oude knop keurt nieuwe vraag niet goed", TEL() == "" and "intussen aangepast" in van(l, "answerCallbackQuery")[0]["text"] and "eindigt op 666" in van(l, "editMessageText")[0]["text"], l)
+    l = druk(f"wijziging_goed:{uid}.222222", w1); ok("goedkeuren met een tik", TEL() == "0666666666" and "Goedgekeurd" in van(l, "answerCallbackQuery")[0]["text"], (TEL(), l))
+
     print("Menu en updates")
     for o, t in (("/menu", "Open klussen: "), ("/klussen", "Open klussen"), ("/klussers", "goedkeuring"), ("/chats", "gesprekken"), ("/updates@klusmaat_test_bot", "uitgave"), ("/uitleg", "Zo werkt het"), ("/raar", "Zo werkt het")):
         l = typ(o, T["Updates"])

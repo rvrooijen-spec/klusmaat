@@ -252,7 +252,7 @@ final class Klusser
                 'afgekeurd' => ['Je aanmelding is niet goedgekeurd', 'Je kunt geen klussen oppakken. Vragen? Neem contact met ons op.'],
                 default => ['Je account is geblokkeerd', 'Je kunt geen klussen oppakken. Neem contact met ons op voor meer informatie.'],
             };
-            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . $uitloggen);
+            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . ($status === 'nieuw' ? Wijziging::blok($uid) : '') . $uitloggen);
         }
 
         $i = Instellingen::alle();

@@ -77,6 +77,15 @@ final class Berichten
                 $m['knop'] = ['Naar mijn klussen', (string) $ctx['dashboard_url']];
                 $m['slot'] = ['Credits bijkopen kan binnenkort. Tot die tijd kun je antwoorden op deze mail voor extra credits.'];
                 break;
+            case 'klusser_wijziging_goed':
+                $m['slot'] = ['Heb je dit niet zelf gevraagd? Antwoord dan meteen op deze mail.'];
+                break;
+            case 'klusser_wijziging_af':
+                $m['slot'] = ['Klopt dit niet? Antwoord dan op deze mail.'];
+                break;
+            case 'beheer_wijziging':
+                $m['knop'] = ['Bekijk de wijziging', (string) $ctx['beheer_url']];
+                break;
             case 'beheer_nieuwe_klusser':
                 $m['knop'] = ['Aanmeldingen bekijken', (string) $ctx['beheer_url']];
                 break;
@@ -113,7 +122,7 @@ final class Berichten
         return (array) apply_filters('klusmaat_mail_voorbeeld', [], $type) + [
             'voornaam' => 'Jan', 'naam' => 'Jan de Vries', 'plaats' => 'Roosendaal', 'klus_soort' => 'Binnen schilderen', 'wanneer' => 'Binnen een week',
             'omschrijving_kort' => 'Woonkamer en gang schilderen, ongeveer 40 m2.', 'link' => home_url('/mijn-klus/?k=voorbeeld'), 'dashboard_url' => $dash,
-            'beheer_url' => admin_url('admin.php?page=klusmaat-klussers'), 'saldo' => 5, 'kosten' => 1, 'max' => 3, 'n' => 1, 'plekken' => 2, 'aantal' => 3,
+            'beheer_url' => admin_url('admin.php?page=klusmaat-klussers'), 'saldo' => 5, 'kosten' => 1, 'max' => 3, 'n' => 1, 'plekken' => 2, 'aantal' => 3, 'velden' => 'e-mailadres en 06-nummer',
             'meldingen' => ['Voorbeeld: het saldo van klusser 3 klopt niet met de boekingen.'],
             'lijst' => [
                 ['klus_soort' => 'Binnen schilderen', 'plaats' => 'Roosendaal', 'omschrijving_kort' => 'Woonkamer en gang schilderen.', 'plekken' => 3],
