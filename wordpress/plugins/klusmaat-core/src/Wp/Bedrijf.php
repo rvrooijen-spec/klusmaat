@@ -7,7 +7,7 @@ use Klusmaat\Core\Aanvragen;
 
 /**
  * Wat we van een klusser willen weten.
- * - VELDEN: bedrijf en adres. Voor het beheer; wijzigen gaat via Wijziging, dus met goedkeuring. Klanten zien alleen bedrijfsnaam en KVK-nummer.
+ * - VELDEN: bedrijf en adres. Wijzigen gaat via Wijziging, dus met goedkeuring. Een klant ziet ze als de klusser zijn klus oppakt; op het openbare profiel staan alleen bedrijfsnaam en KVK-nummer.
  * - Vragen: verzekering, voorrijkosten enzovoort. Klanten zien de antwoorden; de klusser past ze zelf aan.
  * Alles is verplicht. Zolang er iets ontbreekt, kan een klusser geen klus oppakken.
  */
@@ -32,7 +32,7 @@ final class Bedrijf
     {
         add_action('template_redirect', [self::class, 'opslaan'], 6);
         add_filter('klusmaat_dashboard_boven', [self::class, 'waarschuwing'], 1, 2);
-        add_filter('klusmaat_klant_ziet_klusser', static fn (string $h, int $uid): string => $h . self::kort($uid), 12, 2);
+        add_filter('klusmaat_klant_ziet_klusser', static fn (string $h, int $uid): string => $h . self::voorKlant($uid), 12, 2);
         add_filter('klusmaat_beheer_klusser_blokken', static fn (string $h, int $uid): string => $h . self::beheerKaart($uid), 1, 2);
         add_filter('klusmaat_beheer_klusser_regel', static fn (string $h, int $uid): string => $h . (self::mist($uid) === [] ? '' : '<br><span class="km-klein">Gegevens nog niet compleet</span>'), 2, 2);
         add_filter('klusmaat_open_klus_details', static function (string $h, array $k): string {
@@ -153,7 +153,7 @@ final class Bedrijf
     public static function velden(array $w, array $f): string
     {
         $extra = ['bedrijf' => ['autocomplete' => 'organization'], 'kvk' => ['inputmode' => 'numeric', 'maxlength' => '12', 'autocomplete' => 'off'], 'adres' => ['autocomplete' => 'street-address'], 'postcode' => ['autocomplete' => 'postal-code'], 'woonplaats' => ['autocomplete' => 'address-level2']];
-        $hulp = ['bedrijf' => 'Klanten zien je bedrijfsnaam en KVK-nummer.', 'adres' => 'Je adres is alleen voor Klusmaat. Klanten zien het niet.'];
+        $hulp = ['bedrijf' => 'Je bedrijfsnaam en KVK-nummer mogen ook op je profiel.', 'adres' => 'Pak je een klus op, dan ziet die klant je adres, e-mailadres en 06-nummer. Dat hoort bij de regels voor online platforms. Andere bezoekers zien ze niet.'];
         $h = '';
         foreach (self::VELDEN as $k => $label) {
             $h .= Weergave::veld($k, $label, (string) ($w[$k] ?? ''), $f, 'text', $extra[$k], $hulp[$k] ?? '');
@@ -225,12 +225,18 @@ final class Bedrijf
         return $r === [] ? '' : '<ul class="km-weetjes">' . implode('', array_map(static fn (string $x): string => '<li>' . esc_html($x) . '</li>', $r)) . '</ul>';
     }
 
-    /** Op de klantpagina, bij een klusser die de klus heeft opgepakt. */
-    private static function kort(int $uid): string
+    /** Op de klantpagina, bij een klusser die de klus heeft opgepakt: wie is dit bedrijf en hoe bereik je het. Ook als de klusser later stopt: de afspraak kan er al zijn. */
+    private static function voorKlant(int $uid): string
     {
         $v = self::van($uid);
         $lijst = self::lijst($uid);
-        return ($v['bedrijf'] !== '' && $v['kvk'] !== '' ? '<p class="km-hulp-klein">' . esc_html($v['bedrijf']) . ', KVK ' . esc_html($v['kvk']) . '</p>' : '') . ($lijst === '' ? '' : '<details class="km-vast"><summary>Wat deze klusser zelf aangeeft</summary>' . $lijst . '</details>');
+$u = Wijziging::huidig($uid);
+        $rijen = ['Bedrijf' => $v['bedrijf'], 'KVK-nummer' => $v['kvk'], 'Adres' => trim($v['adres'] . ', ' . $v['postcode'] . ' ' . $v['woonplaats'], ', '), 'E-mail' => $u['email'], 'Telefoon' => $u['telefoon']];
+        $dl = '';
+        foreach (array_filter($rijen) as $kop => $w) {
+            $dl .= '<dt>' . $kop . '</dt><dd>' . ($kop === 'E-mail' ? '<a href="mailto:' . esc_attr($w) . '">' . esc_html($w) . '</a>' : esc_html($w)) . '</dd>';
+        }
+        return ($v['bedrijf'] === '' ? '' : '<dl class="km-gegevens km-wie">' . $dl . '</dl>') . ($lijst === '' ? '' : '<details class="km-vast"><summary>Wat deze klusser zelf aangeeft</summary>' . $lijst . '</details>');
     }
 
     /** Andere klussers met hetzelfde KVK-nummer. Kan kloppen (twee mensen van één bedrijf), maar kijk het na. @return list<int> */

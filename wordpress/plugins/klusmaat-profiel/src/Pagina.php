@@ -105,7 +105,7 @@ final class Pagina
         }
         $p = Gegevens::van($uid);
         $h = Gegevens::openbaar($uid) ? '' : Weergave::melding('Dit profiel staat niet op de site. Alleen jij en de beheerder zien het.', 'goed');
-        $h .= '<header class="km-bedrijf-kop">' . ($p['logo'] !== '' ? '<img src="' . esc_url(Gegevens::fotoUrl($p['logo'])) . '" alt="Logo van ' . esc_attr($p['naam']) . '">' : '') . '<div><h1 class="km-paginatitel">' . esc_html($p['naam']) . '</h1><p class="km-hulp-klein">Goedgekeurd door Klusmaat.' . ($p['kvk'] !== '' ? ' KVK ' . esc_html($p['kvk']) . '.' : '') . '</p>' . (string) apply_filters('klusmaat_profiel_onder_naam', '', $uid) . '</div></header>';
+        $h .= '<header class="km-bedrijf-kop">' . ($p['logo'] !== '' ? '<img src="' . esc_url(Gegevens::fotoUrl($p['logo'])) . '" alt="Logo van ' . esc_attr($p['naam']) . '">' : '') . '<div><h1 class="km-paginatitel">' . esc_html($p['naam']) . '</h1><p class="km-hulp-klein">Dit is een bedrijf, goedgekeurd door Klusmaat.' . ($p['kvk'] !== '' ? ' KVK ' . esc_html($p['kvk']) . '.' : '') . '</p>' . (string) apply_filters('klusmaat_profiel_onder_naam', '', $uid) . '</div></header>';
         $h .= '<div class="km-bedrijf-over">' . self::alineas($p['over']) . '</div>';
         $weetjes = Bedrijf::lijst($uid);
         $h .= $weetjes === '' ? '' : '<h2 class="km-sectiekop km-klein">Goed om te weten</h2>' . $weetjes . '<p class="km-hulp-klein">Dit geeft ' . esc_html($p['naam']) . ' zelf aan.</p>';
@@ -132,7 +132,7 @@ final class Pagina
             }
         }
         $h .= (string) apply_filters('klusmaat_profiel_onderaan', '', $uid);
-        $h .= '<p class="km-acties"><a class="km-knop" href="' . esc_url(Kern::url('werkbon')) . '">Zet je klus op de werkbon</a></p><p class="km-hulp-klein">Je klus is zichtbaar voor alle goedgekeurde klussers in jouw plaats. Wie hem oppakt, belt of appt je.</p>';
+        $h .= '<p class="km-acties"><a class="km-knop" href="' . esc_url(Kern::url('werkbon')) . '">Zet je klus op de werkbon</a></p><p class="km-hulp-klein">Je klus is zichtbaar voor alle goedgekeurde klussers in jouw plaats. Wie hem oppakt, belt of appt je. Je ziet dan ook zijn adres, e-mailadres en telefoonnummer.</p><p class="km-hulp-klein">De afspraak over je klus maak je met de klusser, niet met Klusmaat.</p>';
         return Weergave::pagina($h);
     }
 
@@ -164,6 +164,9 @@ final class Pagina
         $h = '<h2>Klussers in ' . esc_html($plaats['naam']) . '</h2>';
         if ($betaald !== []) {
             $h .= '<p class="km-hulp-klein">' . (count($betaald) === 1 ? 'De bovenste plek is betaald' : 'De bovenste ' . count($betaald) . ' plekken zijn betaald') . '. De rest staat elke dag in een andere volgorde.</p>';
+        }
+        if ($betaald === []) {
+            $h .= '<p class="km-hulp-klein">De volgorde is elke dag anders. Klussers kunnen hier geen betere plek kopen.</p>';
         }
         $h .= '<ul class="km-klusrijen">';
         foreach (array_slice(array_merge(array_keys($betaald), array_values(array_diff($rijen, array_keys($betaald)))), 0, 12) as $uid) {

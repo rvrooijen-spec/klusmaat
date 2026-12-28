@@ -3,7 +3,7 @@
 ## Direct contact (kern, `Contact.php`)
 
 - Bellen en WhatsApp staan voorop, de chat staat eronder als keuze: "Liever contact via de chat? Klik hier".
-- De klusser ziet het nummer van de klant na het oppakken. De klant ziet het nummer van de klusser alleen als die dat aanzet op Mijn klussen. Standaard uit, en nooit op het openbare profiel.
+- Na het oppakken zien klant en klusser elkaars nummer. Een nummer staat nooit op het openbare profiel.
 - De knop WhatsApp hoort bij het 06-nummer (ook een buitenlands mobiel nummer), met een eerste zin die klaarstaat. Een vast nummer kun je alleen bellen.
 
 ## Telefoonnummers (kern, `Telefoon.php`)
@@ -29,7 +29,7 @@
 - Verplicht: bedrijfsnaam, KVK-nummer, adres, postcode en woonplaats. Wijzigen gaat met goedkeuring, via `Wijziging.php`.
 - Verplicht: antwoorden over ervaring, verzekering, CO-certificaat, voorrijkosten, prijs komen geven en werktijden. Die past de klusser zelf aan.
 - Zolang er iets ontbreekt, kan een klusser geen klus oppakken (`Bedrijf::belet()`).
-- Klanten zien bedrijfsnaam, KVK-nummer en antwoorden, op de klantpagina en op het profiel. Het adres staat alleen in het beheer.
+- Op het profiel staan bedrijfsnaam, KVK-nummer en antwoorden. De klant van een opgepakte klus ziet ook adres, e-mail en telefoon.
 - Het profiel gebruikt de goedgekeurde bedrijfsnaam en het KVK-nummer.
 - Test: `tests/site/bedrijf.py`.
 
@@ -54,3 +54,14 @@
 - Stopt vanzelf en verlengt nooit vanzelf.
 
 Tests: `tests/site/gesprekken.py` en `tests/site/spotlight.py`.
+
+## Regels van de ACM (kern, `Platform.php`)
+
+Bron: acm.nl, Bedrijfsgegevens vermelden en Reviews en beoordelingen gebruiken (gelezen op 28 december 2026).
+
+- Bij elke klusser die een klus oppakt: bedrijfsnaam, KVK-nummer, adres, e-mail, telefoon, en dat het een bedrijf is.
+- Bij wie de klant moet zijn: op de klantpagina, kort op de werkbon en op het profiel.
+- Volgorde van klussers op een plaatspagina: altijd uitgelegd, ook als er geen betaalde plek is.
+- Beoordelingen: uitleg over het cijfer staat bij het cijfer.
+- Klusmaat zelf: in te vullen bij Klusmaat > Instellingen. De contactpagina toont het pas als alles compleet is.
+- Haal deze onderdelen niet weg zonder overleg met Co.

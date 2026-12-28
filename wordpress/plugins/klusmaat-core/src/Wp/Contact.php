@@ -7,17 +7,13 @@ use Klusmaat\Core\Telefoon;
 
 /**
  * Direct contact tussen klant en klusser: bellen en WhatsApp.
- * De klusser ziet het nummer van de klant na het oppakken. Andersom alleen als de klusser dat zelf aanzet: het is zijn nummer.
+ * De klusser ziet het nummer van de klant na het oppakken, en de klant dat van de klusser. Dat laatste hoort bij de regels voor online platforms (ACM).
  */
 final class Contact
 {
-    public const META = 'klusmaat_direct_contact';
-
     public static function haken(): void
     {
         add_filter('klusmaat_klant_ziet_klusser', [self::class, 'bijKlant'], 15, 3);
-        add_filter('klusmaat_dashboard_blokken', [self::class, 'keuze'], 5, 2);
-        add_action('template_redirect', [self::class, 'opslaan'], 6);
     }
 
     /**
@@ -63,7 +59,7 @@ final class Contact
     /** Mag de klant deze klusser rechtstreeks bereiken? */
     public static function open(int $uid): bool
     {
-        return (bool) get_user_meta($uid, self::META, true) && self::knoppen(self::vanKlusser($uid), '') !== '' && Plugin::kern()->klussers->status($uid) === 'goedgekeurd';
+        return self::knoppen(self::vanKlusser($uid), '') !== '' && Plugin::kern()->klussers->status($uid) === 'goedgekeurd';
     }
 
     /** @param array<string,mixed> $klus */
@@ -71,28 +67,5 @@ final class Contact
     {
         $u = self::open($uid) ? get_userdata($uid) : false;
         return $u ? $h . self::knoppen(self::vanKlusser($uid), 'Hoi ' . $u->display_name . ', je hebt mijn klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer kun je komen kijken?') : $h;
-    }
-
-    public static function keuze(string $h, int $uid): string
-    {
-        $aan = (bool) get_user_meta($uid, self::META, true);
-        return $h . '<h2 class="km-sectiekop km-klein" id="km-contact">Mogen klanten jou bellen of appen?</h2>'
-            . (($_GET['contact'] ?? '') === 'ok' ? Weergave::melding($aan ? 'Aan. Klanten van klussen die jij oppakt, zien nu knoppen om je te bellen of te appen.' : 'Uit. Klanten zien je nummer niet.', 'goed') : '') // phpcs:ignore WordPress.Security.NonceVerification
-            . '<form method="post" action="' . esc_url(Plugin::url('dashboard')) . '">' . Weergave::verborgen('direct_contact', 'km_direct_contact')
-            . '<label class="km-optie"><input type="checkbox" name="aan" value="1"' . checked($aan, true, false) . '><span>Ja, geef mijn nummer aan klanten van klussen die ik oppak</span></label>'
-            . '<p class="km-hulp-klein">Andere bezoekers zien je nummer nooit.</p>' . Weergave::knop('Opslaan') . '</form>';
-    }
-
-    public static function opslaan(): void
-    {
-        if (($_POST['km_actie'] ?? '') !== 'direct_contact' || !Plugin::isPagina('dashboard') || !is_user_logged_in() || !wp_verify_nonce((string) wp_unslash($_POST['km_nonce'] ?? ''), 'km_direct_contact')) {
-            return;
-        }
-        $uid = get_current_user_id();
-        if (Plugin::kern()->klussers->status($uid) === 'goedgekeurd') {
-            update_user_meta($uid, self::META, empty($_POST['aan']) ? 0 : 1);
-        }
-        wp_safe_redirect(Plugin::url('dashboard', ['contact' => 'ok']) . '#km-contact', 303);
-        exit;
     }
 }

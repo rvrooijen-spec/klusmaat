@@ -12,10 +12,10 @@ final class Tonen
     public static function haken(): void
     {
         add_filter('klusmaat_klant_ziet_klusser', static function (string $h, int $uid): string {
-            return Instellingen::alle()['bij_klant'] ? $h . '<br>' . esc_html(self::regel($uid)) : $h;
+            return Instellingen::alle()['bij_klant'] ? $h . '<br>' . esc_html(self::regel($uid)) . self::uitleg($uid) : $h;
         }, 5, 2);
         add_filter('klusmaat_profiel_onder_naam', static function (string $h, int $uid): string {
-            return Instellingen::alle()['openbaar'] ? $h . '<p>' . esc_html(self::regel($uid)) . '</p>' : $h;
+            return Instellingen::alle()['openbaar'] ? $h . '<p>' . esc_html(self::regel($uid)) . '</p>' . self::uitleg($uid) : $h;
         }, 10, 2);
         add_filter('klusmaat_profiel_onderaan', [self::class, 'opProfiel'], 10, 2);
         add_filter('klusmaat_dashboard_blokken', [self::class, 'opDashboard'], 5, 2);
@@ -28,6 +28,15 @@ final class Tonen
             return 'Nog geen beoordelingen.';
         }
         return (Instellingen::sterren() ? 'Beoordeling: ' : 'Cijfer: ') . Instellingen::tekst($g['gemiddeld']) . ' (' . $g['aantal'] . ($g['aantal'] === 1 ? ' beoordeling' : ' beoordelingen') . ').';
+    }
+
+    /** Hoe het cijfer tot stand komt. De ACM vraagt dat bij beoordelingen. */
+    private static function uitleg(int $uid): string
+    {
+        if (Opslag::gemiddelde($uid)['aantal'] < Instellingen::alle()['min_tonen']) {
+            return '';
+        }
+        return '<details class="km-vast"><summary>Hoe komt dit cijfer tot stand?</summary><p class="km-hulp-klein">Het is het gemiddelde van alle beoordelingen via Klusmaat. Beoordelen kan alleen met de persoonlijke link van een klus, over een klusser die deze klus heeft opgepakt. Klanten krijgen er niets voor. Klusmaat kan een beoordeling buiten het cijfer laten, bijvoorbeeld als die nep is.</p></details>';
     }
 
     /** @param array<string,mixed> $r */

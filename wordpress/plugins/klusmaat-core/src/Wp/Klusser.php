@@ -154,7 +154,7 @@ final class Klusser
         $h .= Weergave::veld('naam', 'Je voornaam en achternaam', (string) $w['naam'], $f, 'text', ['autocomplete' => 'name']);
         $h .= Bedrijf::velden($w, $f);
         $h .= Weergave::veld('email', 'E-mailadres (hiermee log je in)', (string) $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
-        $h .= Weergave::veld('telefoon', '06-nummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1', 'required' => 'required'], 'Klanten zien dit nummer alleen als jij dat aanzet.');
+        $h .= Weergave::veld('telefoon', '06-nummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1', 'required' => 'required'], 'Hierop kunnen klanten je bellen en appen als je hun klus oppakt.');
         $h .= Weergave::veld('wachtwoord', 'Wachtwoord', '', $f, 'password', ['autocomplete' => 'new-password'], 'Minstens 12 tekens.');
         $h .= '<div class="km-bon-kop"><h2>Je werk</h2></div>';
         $h .= Weergave::aanvinken('plaatsen', 'In welke plaatsen werk je?', $plaatsen, $w['plaatsen'], $f);

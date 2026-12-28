@@ -216,6 +216,7 @@ final class Klant
         $h .= Weergave::veld('adres', 'Straat en huisnummer', $w['adres'], $f, 'text', ['autocomplete' => 'street-address']);
         $h .= Weergave::veld('postcode', 'Postcode', $w['postcode'], $f, 'text', ['autocomplete' => 'postal-code']);
         $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er nooit meer dan het aantal dat op blad 1 staat.</p>';
+        $h .= '<p class="km-hulp-klein">Klussers op Klusmaat zijn bedrijven. De afspraak over je klus maak je met de klusser, niet met Klusmaat.</p>';
         $h .= Weergave::knop('Werkbon versturen');
         $h .= '</div></form>' . Weergave::nummerScript();
         return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij.</p>' . $h);
@@ -344,7 +345,7 @@ final class Klant
                 $u = get_userdata((int) $r['user_id']);
                 $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> heeft je klus opgepakt op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.' . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus) . '</li>';
             }
-            $h .= '</ul>';
+            $h .= '</ul>' . Platform::wieDoetWat();
         }
         if ($open) {
             $h .= '<form method="post" action="' . esc_url(Plugin::url('mijn_klus')) . '" class="km-acties">' . Weergave::verborgen('klus_sluiten', 'km_sluiten')
