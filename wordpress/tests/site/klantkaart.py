@@ -19,13 +19,13 @@ def php(c):
     return r.stdout.strip() or r.stderr[-300:]
 
 
-def klus(tel="06 12345678"):
-    return int(php("$s=get_terms(['taxonomy'=>'klusmaat_klustype','hide_empty'=>false,'childless'=>true])[0]->term_id; $p=get_term_by('name','Wouw','klusmaat_plaats')->term_id; echo Klusmaat\\Core\\Wp\\Plugin::kern()->aanvragen->plaats(['klustype_id'=>$s,'plaats_id'=>$p,'omschrijving'=>'De schutting <b>ligt</b> om','gewenst_moment'=>'flexibel','naam'=>'Karel Klant','email'=>'karel@example.com','telefoon'=>'%s','adres'=>'Dorpsstraat 1','postcode'=>'4724 AA'])['id'];" % tel))
+def klus(tel="06 12345678", vast=""):
+    return int(php("$s=get_terms(['taxonomy'=>'klusmaat_klustype','hide_empty'=>false,'childless'=>true])[0]->term_id; $p=get_term_by('name','Wouw','klusmaat_plaats')->term_id; echo Klusmaat\\Core\\Wp\\Plugin::kern()->aanvragen->plaats(['klustype_id'=>$s,'plaats_id'=>$p,'omschrijving'=>'De schutting <b>ligt</b> om','gewenst_moment'=>'flexibel','naam'=>'Karel Klant','email'=>'karel@example.com','telefoon'=>'%s','telefoon_vast'=>'%s','adres'=>'Dorpsstraat 1','postcode'=>'4724 AA'])['id'];" % (tel, vast)))
 
 
 link = lambda i: php(f"echo apply_filters('klusmaat_klantkaart_url','',{i});")
 status = lambda i: php(f"echo $wpdb->get_var(\"SELECT status FROM {{$wpdb->prefix}}klusmaat_aanvragen WHERE id={i}\");")
-i1, i2 = klus(), klus("0165 123456")
+i1, i2 = klus(), klus("", "0165 123456")
 foto = php(f"$im=imagecreatetruecolor(60,40); $n=bin2hex(random_bytes(24)).'.jpg'; wp_mkdir_p(Klusmaat\\Fotos\\Opslag::map()); imagejpeg($im,Klusmaat\\Fotos\\Opslag::map().'/'.$n); Klusmaat\\Fotos\\Opslag::concept($n); Klusmaat\\Fotos\\Opslag::koppel([$n],{i1}); echo count(Klusmaat\\Fotos\\Opslag::van({i1}));")
 subprocess.run(["php", f"{MAP}/wp-cli.phar", "--allow-root", f"--path={MAP}/wp", "plugin", "activate", "klusmaat-besloten"], capture_output=True)
 try:
@@ -36,7 +36,7 @@ try:
         js = []; q.on("console", lambda m: js.append(m.text) if m.type == "error" else None)
         T = lambda: q.inner_text("body"); u = link(i1)
         r = q.goto(u); t = T(); h = r.headers
-        ok("open zonder inloggen, ook als de site besloten is", r.status == 200 and all(x in t for x in ("Karel Klant", "06 12345678", "karel@example.com", "Dorpsstraat 1", "4724 AA Wouw", "<b>ligt</b>")), t[:500])
+        ok("open zonder inloggen, ook als de site besloten is", r.status == 200 and all(x in t for x in ("Karel Klant", "0612345678", "karel@example.com", "Dorpsstraat 1", "4724 AA Wouw", "<b>ligt</b>")), t[:500])
         ok("knoppen zichtbaar maar op slot", q.locator("button[disabled]").all_inner_texts() == ["Bel klant", "WhatsApp", "Mailen", "Route", "Klus sluiten"], q.locator("button").all_inner_texts())
         c = q.content(); ok("ook in de broncode geen werkende knop", not re.search(r"tel:|mailto:|wa\.me|google\.com|<form", c))
         ok("niet in Google, niet bewaard, geen adres doorgegeven", "noindex" in h["x-robots-tag"] and "no-store" in h["cache-control"] and h["referrer-policy"] == "no-referrer", h)

@@ -13,7 +13,7 @@ final class Aanvragen
     /** Velden die elke goedgekeurde klusser mag zien. */
     private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op';
     /** Velden die pas na het oppakken zichtbaar zijn. */
-    private const CONTACT = 'naam, email, telefoon, adres, postcode, bel_momenten';
+    private const CONTACT = 'naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten';
 
     public function __construct(
         private Database $db,
@@ -35,10 +35,10 @@ final class Aanvragen
         $schoon = $this->valideer($invoer);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $id = $this->db->insert(
-            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, bel_momenten, status, max_klussers, opgepakt_aantal, aangemaakt_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
+            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten, status, max_klussers, opgepakt_aantal, aangemaakt_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
             [
                 self::hashToken($token), $schoon['klustype_id'], $schoon['plaats_id'], $schoon['omschrijving'], $schoon['gewenst_moment'],
-                $schoon['naam'], $schoon['email'], $schoon['telefoon'], $schoon['adres'], $schoon['postcode'], $schoon['bel_momenten'],
+                $schoon['naam'], $schoon['email'], $schoon['telefoon'], $schoon['telefoon_vast'], $schoon['adres'], $schoon['postcode'], $schoon['bel_momenten'],
                 'open', $schoon['max_klussers'], gmdate('Y-m-d H:i:s'),
             ]
         );
@@ -210,7 +210,7 @@ final class Aanvragen
         $nu = gmdate('Y-m-d H:i:s');
         return (int) $this->db->transactional(function () use ($grens, $nu, $dagen): int {
             $aantal = $this->db->execute(
-                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', geanonimiseerd_op = ? WHERE status = 'gesloten' AND geanonimiseerd_op IS NULL AND gesloten_op IS NOT NULL AND gesloten_op < ?",
+                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', telefoon_vast = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', geanonimiseerd_op = ? WHERE status = 'gesloten' AND geanonimiseerd_op IS NULL AND gesloten_op IS NOT NULL AND gesloten_op < ?",
                 [$nu, $grens]
             );
             if ($aantal > 0) {
@@ -233,7 +233,7 @@ final class Aanvragen
         return (int) $this->db->transactional(function () use ($email, $beheerderId): int {
             $nu = gmdate('Y-m-d H:i:s');
             $aantal = $this->db->execute(
-                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', status = 'gesloten', gesloten_op = COALESCE(gesloten_op, ?), geanonimiseerd_op = ? WHERE email = ? AND geanonimiseerd_op IS NULL",
+                'UPDATE ' . $this->db->tabel('aanvragen') . " SET naam = '', email = '', telefoon = '', telefoon_vast = '', adres = '', postcode = '', bel_momenten = '', omschrijving = '', status = 'gesloten', gesloten_op = COALESCE(gesloten_op, ?), geanonimiseerd_op = ? WHERE email = ? AND geanonimiseerd_op IS NULL",
                 [$nu, $nu, $email]
             );
             $this->logboek->schrijf('beheerder', $beheerderId, 'gegevens_gewist_op_verzoek', 'aanvraag', 0, ['aantal' => $aantal]);
@@ -249,7 +249,7 @@ final class Aanvragen
     public function gegevensVanEmail(string $email): array
     {
         return $this->db->fetchAll(
-            'SELECT id, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, adres, postcode, bel_momenten, status, aangemaakt_op, gesloten_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE email = ? ORDER BY id',
+            'SELECT id, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten, status, aangemaakt_op, gesloten_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE email = ? ORDER BY id',
             [trim($email)]
         );
     }
@@ -342,11 +342,8 @@ final class Aanvragen
             $fouten['email'] = 'Vul een geldig e-mailadres in.';
         }
 
-        $telefoon = $tekst('telefoon');
-        $cijfers = preg_replace('/\D/', '', $telefoon) ?? '';
-        if (preg_match('/^[0-9+\-\s()]{8,20}$/', $telefoon) !== 1 || strlen($cijfers) < 9 || strlen($cijfers) > 13) {
-            $fouten['telefoon'] = 'Vul een geldig telefoonnummer in.';
-        }
+        $tel = Telefoon::controleer($tekst('telefoon'), $tekst('telefoon_vast'));
+        $fouten += $tel['fouten'];
 
         $adres = $tekst('adres');
         if ($lengte($adres) < 3 || $lengte($adres) > 190) {
@@ -376,7 +373,7 @@ final class Aanvragen
         }
         return [
             'klustype_id' => $klustype, 'plaats_id' => $plaats, 'omschrijving' => $omschrijving, 'gewenst_moment' => $moment,
-            'naam' => $naam, 'email' => $email, 'telefoon' => $telefoon, 'adres' => $adres, 'postcode' => $postcode,
+            'naam' => $naam, 'email' => $email, 'telefoon' => $tel['telefoon'], 'telefoon_vast' => $tel['telefoon_vast'], 'adres' => $adres, 'postcode' => $postcode,
             'bel_momenten' => implode(',', $bel), 'max_klussers' => $max,
         ];
     }

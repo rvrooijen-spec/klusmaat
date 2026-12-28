@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Core\Wp;
 
 use Klusmaat\Core\KlusmaatFout;
+use Klusmaat\Core\Telefoon;
 
 /** De kant van de klant: de werkbon invullen en de klus volgen met een persoonlijke link. Geen account nodig. */
 final class Klant
@@ -44,7 +45,7 @@ final class Klant
     private static function versturen(): void
     {
         $post = wp_unslash($_POST);
-        foreach (['klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'adres', 'postcode', 'max_klussers'] as $veld) {
+        foreach (['klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'max_klussers'] as $veld) {
             self::$waarden[$veld] = is_scalar($post[$veld] ?? null) ? (string) $post[$veld] : '';
         }
         self::$waarden['bel_momenten'] = array_values(array_filter((array) ($post['bel_momenten'] ?? []), 'is_string'));
@@ -61,6 +62,11 @@ final class Klant
         if (!Beveiliging::mag('werkbon_poging', 40)) {
             self::$melding = 'Dit formulier is te vaak verstuurd. Probeer het over een uur opnieuw.';
             return;
+        }
+        $tel = Telefoon::controleer(self::$waarden['telefoon'], self::$waarden['telefoon_vast']);
+        if ($tel['fouten'] === []) {
+            self::$waarden['telefoon'] = $tel['telefoon'];
+            self::$waarden['telefoon_vast'] = $tel['telefoon_vast'];
         }
         $fouten = Plugin::kern()->aanvragen->fouten(self::$waarden);
         // Aanvullingen, zoals foto's, controleren hier hun eigen velden.
@@ -121,7 +127,7 @@ final class Klant
         }
         $w = self::$waarden;
         if ($w === []) {
-            $w = ['klustype_id' => '', 'plaats_id' => '', 'omschrijving' => '', 'gewenst_moment' => 'zo_snel_mogelijk', 'naam' => '', 'email' => '', 'telefoon' => '', 'adres' => '', 'postcode' => '', 'bel_momenten' => [], 'max_klussers' => ''];
+            $w = ['klustype_id' => '', 'plaats_id' => '', 'omschrijving' => '', 'gewenst_moment' => 'zo_snel_mogelijk', 'naam' => '', 'email' => '', 'telefoon' => '', 'telefoon_vast' => '', 'adres' => '', 'postcode' => '', 'bel_momenten' => [], 'max_klussers' => ''];
             $voorkeurSoort = sanitize_title((string) ($_GET['klus'] ?? ''));
             if ($voorkeurSoort !== '') {
                 $t = get_term_by('slug', $voorkeurSoort, WpCatalogus::KLUSTYPE);
@@ -158,14 +164,16 @@ final class Klant
         $h .= '<div class="km-bon km-bon-geel km-bon-blad2">';
         $h .= '<div class="km-bon-kop"><h2>Blad 2: jij</h2><span>Blad 2 van 2</span></div>';
         $h .= Weergave::veld('naam', 'Naam', $w['naam'], $f, 'text', ['autocomplete' => 'name']);
-        $h .= Weergave::veld('email', 'E-mailadres', $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
-        $h .= Weergave::veld('telefoon', 'Telefoonnummer', $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel']);
+        $h .= Weergave::veld('email', 'E-mailadres', $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email'], 'Hier sturen we de link naar je klus heen. Geen reclame.');
+        $h .= Weergave::veld('telefoon', '06-nummer', $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1']);
+        $h .= '<details class="km-vast"' . ($w['telefoon_vast'] !== '' || isset($f['telefoon']) || isset($f['telefoon_vast']) ? ' open' : '') . '><summary>Liever een vast nummer?</summary>'
+            . Weergave::veld('telefoon_vast', 'Vast nummer', $w['telefoon_vast'], $f, 'tel', ['autocomplete' => 'off', 'inputmode' => 'tel', 'data-km-tel' => '1']) . '</details>';
         $h .= Weergave::aanvinken('bel_momenten', 'Wanneer kunnen klussers je bellen? Niets aanvinken mag ook.', Weergave::BELMOMENTEN, (array) $w['bel_momenten'], $f);
         $h .= Weergave::veld('adres', 'Straat en huisnummer', $w['adres'], $f, 'text', ['autocomplete' => 'street-address']);
         $h .= Weergave::veld('postcode', 'Postcode', $w['postcode'], $f, 'text', ['autocomplete' => 'postal-code']);
         $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er nooit meer dan het aantal dat op blad 1 staat.</p>';
         $h .= Weergave::knop('Werkbon versturen');
-        $h .= '</div></form>';
+        $h .= '</div></form>' . Weergave::nummerScript();
         return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij.</p>' . $h);
     }
 
@@ -273,7 +281,7 @@ final class Klant
         $h .= '<dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $klus['bel_momenten'])) . '</dd>';
         $h .= '<dt>Klussers</dt><dd>' . (int) $klus['opgepakt_aantal'] . ' van maximaal ' . (int) $klus['max_klussers'] . '</dd>';
         $h .= '<dt>Geplaatst op</dt><dd>' . esc_html(Weergave::datum((string) $klus['aangemaakt_op'])) . '</dd>';
-        $h .= '<dt>Jouw gegevens</dt><dd>' . esc_html((string) $klus['naam']) . ', ' . esc_html((string) $klus['telefoon']) . ', ' . esc_html((string) $klus['adres']) . ', ' . esc_html((string) $klus['postcode']) . '</dd>';
+        $h .= '<dt>Jouw gegevens</dt><dd>' . esc_html((string) $klus['naam']) . ', ' . esc_html(Telefoon::tekst($klus)) . ', ' . esc_html((string) $klus['adres']) . ', ' . esc_html((string) $klus['postcode']) . '</dd>';
         $h .= '</dl>' . (string) apply_filters('klusmaat_klus_details', '', $klus, 'klant', $token) . '</div>';
         if (!$open) {
             $h .= (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
@@ -282,7 +290,7 @@ final class Klant
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];
         if ($klussers === []) {
-            $h .= '<p>Nog niemand. Zodra een klusser je klus oppakt, staat hier zijn naam en belt hij je.</p>';
+            $h .= '<p>Nog niemand. Zodra een klusser je klus oppakt, staat hier zijn naam en belt of appt hij je.</p>';
         } else {
             $h .= '<ul class="km-lijst">';
             foreach ($klussers as $r) {

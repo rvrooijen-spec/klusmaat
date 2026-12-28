@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Klantkaart;
 
+use Klusmaat\Core\Telefoon;
 use Klusmaat\Core\Wp\Beveiliging;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
@@ -135,12 +136,6 @@ final class Pagina
     }
 
     /** 06 12345678 en +31 6 12345678 worden 31612345678; andere landen blijven zoals ze zijn. */
-    private static function nummer(string $t): string
-    {
-        $n = (string) preg_replace('/^00/', '', (string) preg_replace('/\D+/', '', $t));
-        return (string) preg_replace('/^(?:31)?0(?=\d{9}$)/', '31', $n);
-    }
-
     private static function slot(): string
     {
         return '<svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 8V5a4 4 0 0 1 8 0v3"/><path fill="currentColor" d="M1 8h14v10H1z"/></svg>';
@@ -168,7 +163,7 @@ final class Pagina
         $open = $k['status'] === 'open';
         $soort = WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE);
         $plaats = WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS);
-        $gewist = (string) $k['email'] === '' && (string) $k['telefoon'] === '';
+        $gewist = (string) $k['email'] === '' && Telefoon::tekst($k) === '';
         $rij = static fn (string $kop, string $html): string => '<dt>' . $kop . '</dt><dd>' . $html . '</dd>';
 
         $h = '<h1 class="km-paginatitel">' . esc_html($gewist ? 'Klus ' . $id : (string) $k['naam']) . '</h1>';
@@ -178,7 +173,7 @@ final class Pagina
         }
         $h .= '<div class="km-bon"><div class="km-bon-kop"><h2>Klant</h2><span>Klus ' . $id . '</span></div>';
         $h .= $gewist ? '<p>De gegevens van deze klant zijn gewist.</p>' : '<dl class="km-gegevens">'
-            . $rij('Naam', esc_html((string) $k['naam'])) . $rij('Telefoon', esc_html((string) $k['telefoon'])) . $rij('E-mail', esc_html((string) $k['email']))
+            . $rij('Naam', esc_html((string) $k['naam'])) . $rij('Telefoon', esc_html(Telefoon::tekst($k))) . $rij('E-mail', esc_html((string) $k['email']))
             . $rij('Adres', esc_html((string) $k['adres']) . '<br>' . esc_html($k['postcode'] . ' ' . $plaats)) . $rij('Bellen', esc_html(Weergave::belmomenten((string) $k['bel_momenten']))) . '</dl>';
         $h .= '</div>';
 
@@ -191,10 +186,14 @@ final class Pagina
             $h .= '<p class="km-acties"><a class="km-knop" href="' . esc_url(self::login($token)) . '">Inloggen</a></p>';
         }
         if (!$gewist) {
-            $n = self::nummer((string) $k['telefoon']);
+            ['mobiel' => $mobiel, 'vast' => $vast] = Telefoon::van($k);
+            $n = Telefoon::internationaal($mobiel !== '' ? $mobiel : $vast);
             $titel = mb_strtolower($soort) . ' in ' . $plaats;
             $h .= '<div class="kk-knoppen">' . self::doe('Bel klant', 'tel:+' . $n, $baas, true);
-            if (preg_match('/^316\d{8}$/', $n)) {
+            if ($mobiel !== '' && $vast !== '') {
+                $h .= self::doe('Bel vast nummer', 'tel:+' . Telefoon::internationaal($vast), $baas);
+            }
+            if (Telefoon::mobiel($mobiel) || Telefoon::buitenlands($mobiel)) {
                 $h .= self::doe('WhatsApp', 'https://wa.me/' . $n . '?text=' . rawurlencode('Hoi ' . $k['naam'] . ', je hebt bij Klusmaat een klus geplaatst: ' . $titel . '.'), $baas);
             }
             $h .= self::doe('Mailen', 'mailto:' . $k['email'] . '?subject=' . rawurlencode('Je klus bij Klusmaat: ' . $titel), $baas)
@@ -224,7 +223,7 @@ final class Pagina
             $h .= '<ul class="km-lijst">';
             foreach ($wie as $uid) {
                 $u = get_userdata($uid);
-                $tel = self::nummer((string) get_user_meta($uid, 'klusmaat_telefoon', true));
+                $tel = Telefoon::internationaal((string) get_user_meta($uid, 'klusmaat_telefoon', true));
                 $h .= '<li class="kk-klusser"><strong>' . esc_html($u ? $u->display_name : 'Klusser die er niet meer is') . '</strong>' . ($u && $tel !== '' ? self::doe('Bel klusser', 'tel:+' . $tel, $baas) : '') . '</li>';
             }
             $h .= '</ul>';

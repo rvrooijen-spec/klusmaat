@@ -419,3 +419,6 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-schaal .km-schakel span { justify-content: center; padding: 0; font-family: var(--km-font-pen); font-size: 24px; font-weight: 700; }
 .km-schaal .km-schakel input:checked + span::before { content: none; }
 .km-nogeen summary { color: var(--km-balpen); }
+.km-vast summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--km-balpen); text-decoration: underline; }
+.km-vast summary::-webkit-details-marker { display: none; }
+.km-vast[open] summary { margin-bottom: 8px; }

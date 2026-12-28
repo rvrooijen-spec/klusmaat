@@ -4,7 +4,15 @@
 
 - Bellen en WhatsApp staan voorop, de chat staat eronder als keuze: "Liever contact via de chat? Klik hier".
 - De klusser ziet het nummer van de klant na het oppakken. De klant ziet het nummer van de klusser alleen als die dat aanzet op Mijn klussen. Standaard uit, en nooit op het openbare profiel.
-- De knop WhatsApp staat er alleen bij een 06-nummer, met een eerste zin die klaarstaat.
+- De knop WhatsApp hoort bij het 06-nummer (ook een buitenlands mobiel nummer), met een eerste zin die klaarstaat. Een vast nummer kun je alleen bellen.
+
+## Telefoonnummers (kern, `Telefoon.php`)
+
+- Klant: 06-nummer of vast nummer, een van de twee is verplicht. Klusser: alleen 06.
+- Vaste vorm: alleen cijfers. Nederlands zonder landcode (0612345678), buitenlands met 00 in plaats van +.
+- Het script in `Weergave::nummerScript()` doet dit tijdens het typen, `Telefoon::normaal()` op de server. Wijzig je de een, wijzig dan ook de ander.
+- Lees nummers van een klus altijd via `Telefoon::van()`: oude klussen hebben soms een vast nummer in het 06-vak.
+- Test: `tests/site/telefoon.py`.
 
 ## Gesprekken (klusmaat-gesprekken)
 

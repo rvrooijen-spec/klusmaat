@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Klusmaat\Core\Wp;
 
+use Klusmaat\Core\Telefoon;
+
 /**
  * Direct contact tussen klant en klusser: bellen en WhatsApp.
  * De klusser ziet het nummer van de klant na het oppakken. Andersom alleen als de klusser dat zelf aanzet: het is zijn nummer.
@@ -18,23 +20,30 @@ final class Contact
         add_action('template_redirect', [self::class, 'opslaan'], 6);
     }
 
-    /** 06 12345678 en +31 6 12345678 worden 31612345678; andere landen blijven zoals ze zijn. */
-    public static function nummer(string $t): string
+    /**
+     * Knoppen voor WhatsApp en bellen. WhatsApp hoort bij het mobiele nummer; een vast nummer kun je alleen bellen.
+     *
+     * @param array{mobiel:string, vast:string} $nummers zie Telefoon::van()
+     */
+    public static function knoppen(array $nummers, string $tekst): string
     {
-        $n = (string) preg_replace('/^00/', '', (string) preg_replace('/\D+/', '', $t));
-        return (string) preg_replace('/^(?:31)?0(?=\d{9}$)/', '31', $n);
+        ['mobiel' => $m, 'vast' => $v] = $nummers;
+        $h = '';
+        if (Telefoon::mobiel($m) || Telefoon::buitenlands($m)) {
+            $n = Telefoon::internationaal($m);
+            $h = '<a class="km-knop" href="' . esc_url('https://wa.me/' . $n . '?text=' . rawurlencode($tekst)) . '" target="_blank" rel="noopener noreferrer">WhatsApp</a> '
+                . '<a class="km-knop km-knop-rand" href="' . esc_url('tel:+' . $n, ['tel']) . '">Bellen</a> ';
+        }
+        if (Telefoon::vast($v) || Telefoon::buitenlands($v)) {
+            $h .= '<a class="km-knop' . ($h !== '' ? ' km-knop-rand' : '') . '" href="' . esc_url('tel:+' . Telefoon::internationaal($v), ['tel']) . '">' . ($h !== '' ? 'Bel vast nummer' : 'Bellen') . '</a>';
+        }
+        return $h === '' ? '' : '<p class="km-acties km-direct">' . trim($h) . '</p>';
     }
 
-    /** Knoppen voor WhatsApp en bellen. WhatsApp alleen bij een Nederlands mobiel nummer. */
-    public static function knoppen(string $telefoon, string $tekst): string
+    /** @return array{mobiel:string, vast:string} */
+    private static function vanKlusser(int $uid): array
     {
-        $n = self::nummer($telefoon);
-        if (strlen($n) < 9) {
-            return '';
-        }
-        $app = preg_match('/^316\d{8}$/', $n) === 1;
-        return '<p class="km-acties km-direct">' . ($app ? '<a class="km-knop" href="' . esc_url('https://wa.me/' . $n . '?text=' . rawurlencode($tekst)) . '" target="_blank" rel="noopener noreferrer">WhatsApp</a> ' : '')
-            . '<a class="km-knop' . ($app ? ' km-knop-rand' : '') . '" href="' . esc_url('tel:+' . $n, ['tel']) . '">Bellen</a></p>';
+        return Telefoon::van(['telefoon' => (string) get_user_meta($uid, 'klusmaat_telefoon', true)]);
     }
 
     /** @param array<string,mixed> $klus */
@@ -46,20 +55,20 @@ final class Contact
     /** @param array<string,mixed> $klus klus die deze klusser heeft opgepakt */
     public static function naarKlant(array $klus): string
     {
-        return self::knoppen((string) $klus['telefoon'], 'Hoi ' . $klus['naam'] . ', met ' . wp_get_current_user()->display_name . '. Ik heb je klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer komt het jou uit?');
+        return self::knoppen(Telefoon::van($klus), 'Hoi ' . $klus['naam'] . ', met ' . wp_get_current_user()->display_name . '. Ik heb je klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer komt het jou uit?');
     }
 
     /** Mag de klant deze klusser rechtstreeks bereiken? */
     public static function open(int $uid): bool
     {
-        return (bool) get_user_meta($uid, self::META, true) && strlen(self::nummer((string) get_user_meta($uid, 'klusmaat_telefoon', true))) >= 9 && Plugin::kern()->klussers->status($uid) === 'goedgekeurd';
+        return (bool) get_user_meta($uid, self::META, true) && self::knoppen(self::vanKlusser($uid), '') !== '' && Plugin::kern()->klussers->status($uid) === 'goedgekeurd';
     }
 
     /** @param array<string,mixed> $klus */
     public static function bijKlant(string $h, int $uid, array $klus): string
     {
         $u = self::open($uid) ? get_userdata($uid) : false;
-        return $u ? $h . self::knoppen((string) get_user_meta($uid, 'klusmaat_telefoon', true), 'Hoi ' . $u->display_name . ', je hebt mijn klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer kun je komen kijken?') : $h;
+        return $u ? $h . self::knoppen(self::vanKlusser($uid), 'Hoi ' . $u->display_name . ', je hebt mijn klus op Klusmaat opgepakt: ' . self::titel($klus) . '. Wanneer kun je komen kijken?') : $h;
     }
 
     public static function keuze(string $h, int $uid): string

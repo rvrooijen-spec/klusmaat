@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Klusmaat\Core\Wp;
 
+use Klusmaat\Core\Telefoon;
+
 /** Een klusser toevoegen of wijzigen vanuit het beheer. Zonder wachtwoord te kennen: de klusser stelt dat zelf in via een link. */
 final class BeheerKlusser
 {
@@ -28,7 +30,7 @@ final class BeheerKlusser
         $w = [
             'naam' => trim(sanitize_text_field((string) ($p['naam'] ?? ''))),
             'email' => sanitize_email((string) ($p['email'] ?? '')),
-            'telefoon' => trim(sanitize_text_field((string) ($p['telefoon'] ?? ''))),
+            'telefoon' => Telefoon::normaal((string) ($p['telefoon'] ?? '')),
             'plaatsen' => array_values(array_unique(array_map('absint', (array) ($p['plaatsen'] ?? [])))),
             'soorten' => array_values(array_unique(array_map('absint', (array) ($p['soorten'] ?? [])))),
         ];
@@ -45,9 +47,8 @@ final class BeheerKlusser
         } elseif ($bestaat && (int) $bestaat !== $uid) {
             $f[] = 'Met dit e-mailadres is al een account.';
         }
-        $n = strlen((string) preg_replace('/\D/', '', $w['telefoon']));
-        if ($n < 9 || $n > 13) {
-            $f[] = 'Vul een geldig telefoonnummer in.';
+        if (!Telefoon::mobiel($w['telefoon'])) {
+            $f[] = 'Vul een 06-nummer in. Het begint met 06 en heeft 10 cijfers.';
         }
         if ($w['plaatsen'] === []) {
             $f[] = 'Kies minstens één plaats.';
@@ -162,8 +163,8 @@ final class BeheerKlusser
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="klusmaat_klusser_bewaar"><input type="hidden" name="user_id" value="' . $uid . '">';
         wp_nonce_field('klusmaat_klusser_bewaar');
         echo '<table class="form-table" role="presentation"><tbody>';
-        foreach ([['naam', 'Naam', 'text'], ['email', 'E-mailadres', 'email'], ['telefoon', 'Telefoonnummer', 'tel']] as [$n, $l, $type]) {
-            echo '<tr><th scope="row"><label for="km-' . $n . '">' . $l . '</label></th><td><input id="km-' . $n . '" name="' . $n . '" type="' . $type . '" class="regular-text" required value="' . esc_attr((string) $w[$n]) . '">' . ($n === 'email' ? '<p class="description">Hiermee logt de klusser in.</p>' : '') . '</td></tr>';
+        foreach ([['naam', 'Naam', 'text'], ['email', 'E-mailadres', 'email'], ['telefoon', '06-nummer', 'tel']] as [$n, $l, $type]) {
+            echo '<tr><th scope="row"><label for="km-' . $n . '">' . $l . '</label></th><td><input id="km-' . $n . '" name="' . $n . '" type="' . $type . '" class="regular-text" required' . ($n === 'telefoon' ? ' data-km-tel="1"' : '') . ' value="' . esc_attr((string) $w[$n]) . '">' . ($n === 'email' ? '<p class="description">Hiermee logt de klusser in.</p>' : '') . '</td></tr>';
         }
         foreach ([['plaatsen', 'Werkt in', WpCatalogus::plaatsen()], ['soorten', 'Doet', WpCatalogus::soorten()]] as [$n, $l, $termen]) {
             echo '<tr><th scope="row">' . $l . '</th><td><fieldset class="km-vinkjes"><legend class="screen-reader-text">' . $l . '</legend>';
@@ -175,7 +176,7 @@ final class BeheerKlusser
         if (!$u) {
             echo '<tr><th scope="row">Goedkeuren</th><td><label><input type="checkbox" name="meteen_goed" value="1" checked> Meteen goedkeuren</label></td></tr>';
         }
-        echo '</tbody></table><p><button class="button button-primary">' . ($u ? 'Opslaan' : 'Klusser toevoegen') . '</button></p></form>';
+        echo '</tbody></table><p><button class="button button-primary">' . ($u ? 'Opslaan' : 'Klusser toevoegen') . '</button></p></form>' . Weergave::nummerScript();
         if ($u) {
             echo '<div class="km-kaart"><h2>Wachtwoord</h2><p>Jij ziet of kiest nooit een wachtwoord. Maak een link en stuur die zelf door, bijvoorbeeld via WhatsApp. Een nieuwe link maakt de vorige ongeldig.</p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="klusmaat_klusser_link"><input type="hidden" name="user_id" value="' . $uid . '">';
             wp_nonce_field('klusmaat_klusser_link');

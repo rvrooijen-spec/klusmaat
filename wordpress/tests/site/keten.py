@@ -66,7 +66,7 @@ with sync_playwright() as p:
     klant.select_option("[name=max_klussers]", "5"); klant.get_by_label("Avond (17 tot 20 uur)").check()
     klant.set_input_files("#km-fotos", [bestand("a.jpg", foto("red", True)), bestand("b.jpg", foto("green")), bestand("c.jpg", foto("blue"))]); klant.wait_for_selector(".km-fotorij img >> nth=2")
     foto_af(klant, "werkbon")
-    for l, v in (("Naam", "Karel Klant"), ("E-mailadres", f"karel{nr}@example.com"), ("Telefoonnummer", "0600000000"), ("Straat en huisnummer", "Teststraat 1"), ("Postcode", "fout")): klant.get_by_label(l, exact=True).fill(v)
+    for l, v in (("Naam", "Karel Klant"), ("E-mailadres", f"karel{nr}@example.com"), ("06-nummer", "0600000000"), ("Straat en huisnummer", "Teststraat 1"), ("Postcode", "fout")): klant.get_by_label(l, exact=True).fill(v)
     klant.wait_for_timeout(3500); klant.click("text=Werkbon versturen"); klant.wait_for_load_state()
     ok("foutje elders: foto's blijven staan", klant.locator("[name='km_foto_klaar[]']").count() == 3 and "geldige postcode" in T(klant), T(klant)[:300])
     ok("en de andere keuzes ook", klant.input_value("[name=max_klussers]") == "5" and klant.get_by_label("Avond (17 tot 20 uur)").is_checked())

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Core\Wp;
 
 use Klusmaat\Core\KlusmaatFout;
+use Klusmaat\Core\Telefoon;
 
 /** De beheerschermen onder "Klusmaat" in het WordPress-menu. Alleen voor wie het recht klusmaat_beheer heeft. */
 final class Beheer
@@ -156,7 +157,7 @@ final class Beheer
             $weg = !empty($k['geanonimiseerd_op']);
             echo '<tr><td>' . (int) $k['id'] . '</td><td><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong><br>' . ($weg ? '<em>gewist</em>' : nl2br(esc_html(mb_strimwidth((string) $k['omschrijving'], 0, 220, '...'))) . (string) apply_filters('klusmaat_klus_details', '', $k, 'beheer', '')) . '</td>';
             echo '<td>' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</td><td>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</td>';
-            echo '<td>' . ($weg ? '<em>gewist</em>' : esc_html((string) $k['naam']) . '<br>' . esc_html((string) $k['telefoon']) . '<br>' . esc_html((string) $k['email']) . '<br>' . esc_html((string) $k['adres'] . ', ' . $k['postcode']) . '<br><span class="km-klein">Bellen: ' . esc_html(mb_strtolower(Weergave::belmomenten((string) $k['bel_momenten']))) . '</span>') . '</td>';
+            echo '<td>' . ($weg ? '<em>gewist</em>' : esc_html((string) $k['naam']) . '<br>' . esc_html(Telefoon::tekst($k)) . '<br>' . esc_html((string) $k['email']) . '<br>' . esc_html((string) $k['adres'] . ', ' . $k['postcode']) . '<br><span class="km-klein">Bellen: ' . esc_html(mb_strtolower(Weergave::belmomenten((string) $k['bel_momenten']))) . '</span>') . '</td>';
             echo '<td>' . ($k['status'] === 'open' ? 'Open' : 'Gesloten') . '</td><td>' . (int) $k['opgepakt_aantal'] . ' van ' . (int) $k['max_klussers'] . '</td><td>' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</td><td>';
             if ($k['status'] === 'open') {
                 echo self::formulierStart('klusmaat_klus_sluiten', '<input type="hidden" name="klus_id" value="' . (int) $k['id'] . '">') . '<button class="button">Sluiten</button></form>';

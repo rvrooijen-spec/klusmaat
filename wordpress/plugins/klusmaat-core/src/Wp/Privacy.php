@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Klusmaat\Core\Wp;
 
+use Klusmaat\Core\Telefoon;
+
 /** Koppelt Klusmaat aan de privacytools van WordPress: inzage en verwijdering op verzoek. */
 final class Privacy
 {
@@ -39,7 +41,7 @@ final class Privacy
                     ['name' => 'Plaats', 'value' => WpCatalogus::naam((int) $r['plaats_id'], WpCatalogus::PLAATS)],
                     ['name' => 'Omschrijving', 'value' => (string) $r['omschrijving']],
                     ['name' => 'Naam', 'value' => (string) $r['naam']],
-                    ['name' => 'Telefoon', 'value' => (string) $r['telefoon']],
+                    ['name' => 'Telefoon', 'value' => Telefoon::tekst($r)],
                     ['name' => 'Adres', 'value' => $r['adres'] . ', ' . $r['postcode']],
                     ['name' => 'Bellen', 'value' => Weergave::belmomenten((string) $r['bel_momenten'])],
                     ['name' => 'Geplaatst op', 'value' => Weergave::datum((string) $r['aangemaakt_op'])],

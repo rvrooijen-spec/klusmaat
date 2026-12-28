@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Klusmaat\Core\Wp;
 
 use Klusmaat\Core\KlusmaatFout;
+use Klusmaat\Core\Telefoon;
 
 /** De kant van de klusser: aanmelden, inloggen en het dashboard met klussen en credits. */
 final class Klusser
@@ -52,7 +53,7 @@ final class Klusser
         $w = [
             'naam' => trim((string) ($post['naam'] ?? '')),
             'email' => trim((string) ($post['email'] ?? '')),
-            'telefoon' => trim((string) ($post['telefoon'] ?? '')),
+            'telefoon' => Telefoon::normaal((string) ($post['telefoon'] ?? '')),
             'plaatsen' => array_values(array_unique(array_map('absint', (array) ($post['plaatsen'] ?? [])))),
             'soorten' => array_values(array_unique(array_map('absint', (array) ($post['soorten'] ?? [])))),
             'akkoord' => !empty($post['akkoord']),
@@ -76,9 +77,8 @@ final class Klusser
         } elseif (email_exists($w['email'])) {
             $f['email'] = 'Met dit e-mailadres is al een account. Log in of gebruik een ander adres.';
         }
-        $cijfers = preg_replace('/\D/', '', $w['telefoon']) ?? '';
-        if (strlen($cijfers) < 9 || strlen($cijfers) > 13) {
-            $f['telefoon'] = 'Vul een geldig telefoonnummer in.';
+        if (!Telefoon::mobiel($w['telefoon'])) {
+            $f['telefoon'] = 'Vul je 06-nummer in. Het begint met 06 en heeft 10 cijfers.';
         }
         if (mb_strlen($wachtwoord) < 12) {
             $f['wachtwoord'] = 'Kies een wachtwoord van minstens 12 tekens.';
@@ -148,14 +148,14 @@ final class Klusser
         $h .= '<div class="km-bon-kop"><h2>Aanmelding</h2></div>';
         $h .= Weergave::veld('naam', 'Naam', (string) $w['naam'], $f, 'text', ['autocomplete' => 'name']);
         $h .= Weergave::veld('email', 'E-mailadres (hiermee log je in)', (string) $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email']);
-        $h .= Weergave::veld('telefoon', 'Telefoonnummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel'], 'Klanten zien dit nummer alleen als jij dat aanzet.');
+        $h .= Weergave::veld('telefoon', '06-nummer', (string) $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1', 'required' => 'required'], 'Klanten zien dit nummer alleen als jij dat aanzet.');
         $h .= Weergave::veld('wachtwoord', 'Wachtwoord', '', $f, 'password', ['autocomplete' => 'new-password'], 'Minstens 12 tekens.');
         $h .= Weergave::aanvinken('plaatsen', 'In welke plaatsen werk je?', $plaatsen, $w['plaatsen'], $f);
         $h .= Weergave::aanvinken('soorten', 'Welke klussen doe je?', $soorten, $w['soorten'], $f);
         $fout = $f['akkoord'] ?? '';
         $h .= '<div class="km-veldgroep"><label class="km-optie"><input type="checkbox" name="akkoord" value="1"' . checked(!empty($w['akkoord']), true, false) . ($fout !== '' ? ' aria-invalid="true" aria-describedby="km-akkoord-fout"' : '') . '><span>Ik ga akkoord met de <a href="' . esc_url(Plugin::url('voorwaarden')) . '">voorwaarden</a> en de <a href="' . esc_url(Plugin::url('privacy')) . '">privacyverklaring</a>.</span></label>';
         $h .= $fout !== '' ? '<p class="km-fout" id="km-akkoord-fout">' . esc_html($fout) . '</p>' : '';
-        $h .= '</div>' . Weergave::knop('Aanmelden') . '</form>';
+        $h .= '</div>' . Weergave::knop('Aanmelden') . '</form>' . Weergave::nummerScript();
         return Weergave::pagina($h);
     }
 
@@ -291,7 +291,7 @@ final class Klusser
             foreach ($mijn as $k) {
                 $h .= '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
                 $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';
-                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd><a href="tel:' . esc_attr((string) preg_replace('/[^0-9+]/', '', (string) $k['telefoon'])) . '">' . esc_html((string) $k['telefoon']) . '</a></dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . Contact::naarKlant($k) . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
+                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd>' . implode(' of ', array_map(static fn (string $n): string => '<a href="tel:+' . esc_attr(Telefoon::internationaal($n)) . '">' . esc_html($n) . '</a>', array_filter(Telefoon::van($k)))) . '</dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . Contact::naarKlant($k) . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
             }
             $h .= '</ul>';
         }

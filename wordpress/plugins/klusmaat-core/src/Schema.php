@@ -13,7 +13,7 @@ final class Schema
 {
     /** Kolommen per tabel; de tests vergelijken beide varianten hiermee. */
     public const KOLOMMEN = [
-        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op'],
+        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op'],
         'klussers' => ['user_id', 'status', 'saldo', 'aangemaakt_op'],
         'credit_boekingen' => ['id', 'user_id', 'delta', 'saldo_na', 'reden', 'toelichting', 'aanvraag_id', 'actor_id', 'aangemaakt_op'],
         'ontgrendelingen' => ['id', 'aanvraag_id', 'user_id', 'kosten', 'aangemaakt_op'],
@@ -35,6 +35,7 @@ final class Schema
   naam varchar(120) NOT NULL,
   email varchar(190) NOT NULL,
   telefoon varchar(40) NOT NULL,
+  telefoon_vast varchar(40) NOT NULL DEFAULT '',
   adres varchar(190) NOT NULL,
   postcode varchar(10) NOT NULL,
   bel_momenten varchar(80) NOT NULL DEFAULT '',
@@ -128,6 +129,7 @@ final class Schema
   naam TEXT NOT NULL,
   email TEXT NOT NULL,
   telefoon TEXT NOT NULL,
+  telefoon_vast TEXT NOT NULL DEFAULT '',
   adres TEXT NOT NULL,
   postcode TEXT NOT NULL,
   bel_momenten TEXT NOT NULL DEFAULT '',

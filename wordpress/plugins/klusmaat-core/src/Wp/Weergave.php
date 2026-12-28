@@ -141,6 +141,14 @@ final class Weergave
         return $uit === [] ? 'Maakt niet uit' : ucfirst(mb_strtolower(implode(', ', $uit)));
     }
 
+    /** Zet nummers meteen in de vaste vorm, terwijl je typt of plakt. Zonder script doet de server het. Zie Telefoon::normaal(). */
+    public static function nummerScript(): string
+    {
+        return <<<'JS'
+<script>(function(){function n(t){t=t.replace(/\(0\)/g,'').replace(/^[\s(]+/,'');var d=(t[0]==='+'?'00':'')+t.replace(/\D+/g,'');return d.replace(/^00310?(?=[1-9])/,'0').replace(/^00(32|33|44|49)0/,'00$1').replace(/^31(?=[1-9]\d{8}$)/,'0').replace(/^(?=6\d{8}$)/,'0');}document.querySelectorAll('input[data-km-tel]').forEach(function(v){function z(){var a=v.value,b=n(a);if(a===b)return;var p=v.selectionStart,e=p===null||p>=a.length,q=e?b.length:n(a.slice(0,p)).length;v.value=b;if(document.activeElement===v){try{v.setSelectionRange(q,q);}catch(x){}}}v.addEventListener('input',z);v.addEventListener('change',z);z();});var m=document.getElementById('km-telefoon'),w=document.getElementById('km-telefoon_vast'),d=document.querySelector('.km-vast');if(!m||!w||!d)return;var l=document.querySelector('label[for=km-telefoon]'),o=l.textContent,g=document.getElementById('km-telefoon-fout');function s(){var h=w.value!=='';m.required=!h;l.textContent=h?o+' (mag leeg blijven)':o;if(g)g.hidden=h&&m.value==='';}w.form.addEventListener('input',s);w.addEventListener('input',s);w.addEventListener('change',s);d.addEventListener('toggle',function(){if(!d.open){w.value='';s();}else if(document.activeElement===d.querySelector('summary')){w.focus();}});s();})();</script>
+JS;
+    }
+
     public static function pagina(string $html): string
     {
         return '<div class="km-pagina">' . $html . '</div>';
