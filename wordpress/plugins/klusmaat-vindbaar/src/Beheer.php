@@ -64,10 +64,6 @@ final class Beheer
         $sitemap = $rm ? home_url('/sitemap_index.xml') : home_url('/wp-sitemap.xml');
 
         echo '<div class="wrap"><h1>Vindbaar</h1>';
-        if (!empty($_GET['km_melding'])) { // phpcs:ignore WordPress.Security.NonceVerification -- alleen een melding.
-            echo '<div class="notice notice-info"><p>' . esc_html(sanitize_text_field(wp_unslash($_GET['km_melding']))) . '</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification
-        }
-
         echo '<h2>Controlelijst</h2><table class="widefat striped" style="max-width:900px"><tbody>';
         echo self::regel($openbaar, 'Zoekmachines mogen de site bekijken', $openbaar ? '' : 'Instellingen &gt; Lezen: vink "Zoekmachines ontmoedigen" uit bij de livegang.');
         echo self::regel($rm || !$andere, $rm ? 'Rank Math staat aan en werkt samen met Klusmaat' : ($andere ? 'Er staat een andere SEO-plugin aan' : 'Nog geen SEO-plugin'),

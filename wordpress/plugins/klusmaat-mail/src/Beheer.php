@@ -33,9 +33,9 @@ final class Beheer
         check_admin_referer($nonce);
     }
 
-    private static function terug(string $melding): void
+    private static function terug(string $melding, bool $goed = true): void
     {
-        wp_safe_redirect(add_query_arg(['page' => self::PAGINA, 'km_melding' => rawurlencode($melding)], admin_url('admin.php')));
+        wp_safe_redirect(add_query_arg(['page' => self::PAGINA, 'km_melding' => rawurlencode($melding), 'km_soort' => $goed ? 'goed' : 'fout'], admin_url('admin.php')));
         exit;
     }
 
@@ -53,10 +53,10 @@ final class Beheer
         $type = sanitize_key((string) ($_POST['type'] ?? ''));
         $naar = sanitize_email((string) wp_unslash($_POST['naar'] ?? ''));
         if (!isset(Typen::alle()[$type]) || $naar === '') {
-            self::terug('Kies een mailtype en vul een geldig adres in.');
+            self::terug('Kies een mailtype en vul een geldig adres in.', false);
         }
         $ok = Verzender::stuur($type, $naar, Berichten::voorbeeld($type), ['forceer' => true, 'afmelden_user' => Typen::alle()[$type]['doelgroep'] === Typen::KLUSSER ? get_current_user_id() : 0]);
-        self::terug($ok ? 'Testmail verstuurd naar ' . $naar . '. Kijk ook in je spam.' : 'Versturen mislukt. Zie het log voor de reden.');
+        self::terug($ok ? 'Testmail verstuurd naar ' . $naar . '. Kijk ook in je spam.' : 'Versturen mislukt. Zie het log voor de reden.', $ok);
     }
 
     public static function voorbeeld(): void
@@ -126,9 +126,6 @@ final class Beheer
         $tel = Log::tellingen();
         $post = admin_url('admin-post.php');
         echo '<div class="wrap"><h1>Mail</h1>';
-        if (!empty($_GET['km_melding'])) {
-            echo '<div class="notice notice-info is-dismissible"><p>' . esc_html(rawurldecode((string) wp_unslash($_GET['km_melding']))) . '</p></div>';
-        }
         if (!empty($i['testmodus'])) {
             echo '<div class="notice notice-warning"><p><strong>Testmodus staat aan.</strong> Er wordt niets echt verstuurd. Berichten komen alleen in het log hieronder. Zet dit uit zodra de site live gaat.</p></div>';
         }
