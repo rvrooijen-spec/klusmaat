@@ -90,7 +90,7 @@ final class Beheer
     private static function eis(string $nonce): void
     {
         if (!current_user_can(Plugin::BEHEER)) {
-            wp_die('Je hebt hier geen toegang toe.', 403);
+            wp_die('Je hebt hier geen toegang toe.', '', ['response' => 403]);
         }
         check_admin_referer($nonce);
     }

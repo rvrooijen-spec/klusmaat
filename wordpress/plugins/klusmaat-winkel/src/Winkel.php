@@ -96,7 +96,7 @@ final class Winkel
     public static function opslaan(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die('Geen toegang.');
+            wp_die('Geen toegang.', '', ['response' => 403]);
         }
         check_admin_referer('klusmaat_winkel');
         $p = wp_unslash($_POST);

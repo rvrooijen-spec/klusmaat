@@ -94,7 +94,7 @@ final class Ai
     public static function opslaan(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die('Geen toegang.');
+            wp_die('Geen toegang.', '', ['response' => 403]);
         }
         check_admin_referer('klusmaat_ai');
         update_option(self::OPTIE, ['training_blokkeren' => empty($_POST['training_blokkeren']) ? 0 : 1]);

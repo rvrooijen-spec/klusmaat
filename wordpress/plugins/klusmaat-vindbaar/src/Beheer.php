@@ -24,7 +24,7 @@ final class Beheer
     public static function opslaan(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die('Geen toegang.');
+            wp_die('Geen toegang.', '', ['response' => 403]);
         }
         check_admin_referer('klusmaat_vindbaar');
         update_option(Instellingen::OPTIE, Instellingen::schoon(wp_unslash($_POST))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- schoon() controleert elk veld.
@@ -34,7 +34,7 @@ final class Beheer
     public static function alles(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die('Geen toegang.');
+            wp_die('Geen toegang.', '', ['response' => 403]);
         }
         check_admin_referer('klusmaat_indexnow');
         if (!IndexNow::magMelden()) {
