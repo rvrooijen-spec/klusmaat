@@ -196,12 +196,15 @@ final class Klusser
         if (is_user_logged_in()) {
             return Weergave::pagina('<h1 class="km-paginatitel">Je bent ingelogd</h1><p><a class="km-knop" href="' . esc_url(Plugin::url('dashboard')) . '">Naar mijn klussen</a></p>');
         }
+        if (Wachtwoord::gevraagd()) {
+            return Wachtwoord::pagina();
+        }
         $h = '<h1 class="km-paginatitel">Inloggen</h1><p class="km-inleiding">Alleen voor klussers. Als klant hoef je je niet te registreren: je klus volg je met je persoonlijke link.</p>' . self::melding();
         $h .= '<form class="km-bon km-formulier-smal" method="post" action="' . esc_url(Plugin::url('inloggen')) . '" novalidate>' . Weergave::verborgen('inloggen', 'km_inloggen');
         $h .= '<div class="km-bon-kop"><h2>Inloggen</h2></div>';
         $h .= Weergave::veld('email', 'E-mailadres', (string) (self::$waarden['email'] ?? ''), [], 'email', ['autocomplete' => 'username', 'inputmode' => 'email']);
         $h .= Weergave::veld('wachtwoord', 'Wachtwoord', '', [], 'password', ['autocomplete' => 'current-password']);
-        $h .= Weergave::knop('Inloggen') . '<p class="km-hulp-klein">Nog geen account? <a href="' . esc_url(Plugin::url('klusser_worden')) . '">Meld je aan als klusser</a>.</p></form>';
+        $h .= Weergave::knop('Inloggen') . '<p class="km-hulp-klein"><a href="' . esc_url(Plugin::url('inloggen', ['wachtwoord' => 'vergeten'])) . '">Wachtwoord vergeten?</a></p><p class="km-hulp-klein">Nog geen account? <a href="' . esc_url(Plugin::url('klusser_worden')) . '">Meld je aan als klusser</a>.</p></form>';
         return Weergave::pagina($h);
     }
 
@@ -255,6 +258,9 @@ final class Klusser
         $h = '<h1 class="km-paginatitel">Mijn klussen</h1>' . self::melding();
         if (!empty($_GET['welkom'])) {
             $h .= Weergave::melding('Je aanmelding is ontvangen. We bekijken hem zo snel mogelijk.', 'goed');
+        }
+        if (($_GET['wachtwoord'] ?? '') === 'ok') {
+            $h .= Weergave::melding('Je nieuwe wachtwoord is opgeslagen.', 'goed');
         }
         $uitloggen = '<p class="km-hulp-klein"><a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Uitloggen</a></p>';
 

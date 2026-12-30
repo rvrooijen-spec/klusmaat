@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.4.6';
+    public const VERSIE = '0.4.7';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -52,6 +52,9 @@ final class Plugin
         Wijziging::haken();
         Bedrijf::haken();
         Platform::haken();
+        Verloop::haken();
+        Wachtwoord::haken();
+        Postcode::haken();
         if (is_admin()) {
             Beheer::haken();
         }
@@ -214,6 +217,7 @@ final class Plugin
     {
         $i = Instellingen::alle();
         try {
+            Verloop::dagelijks();
             self::kern()->aanvragen->anonimiseerOudeKlussen((int) $i['bewaar_dagen']);
             $meldingen = self::kern()->controle->uitvoeren();
         } catch (\Throwable $e) {

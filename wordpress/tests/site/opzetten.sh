@@ -2,6 +2,7 @@
 # Zet een echte WordPress met MariaDB op, met het thema en alle Klusmaat-plugins, en start een testserver.
 # Gebruik: bash wordpress/tests/site/opzetten.sh <map>   (bijvoorbeeld /tmp/km-test)
 # Daarna: python3 wordpress/tests/site/controle.py      (doorloopt alle pagina's)
+# Andere WordPress-versie: KM_WPVERSIE=6.9.1. Houd de standaard gelijk aan de echte site.
 # Nodig: php, mariadb-server, git, curl. Draait als root in een wegwerpomgeving (zoals de bouwomgeving van Claude).
 set -euo pipefail
 
@@ -16,7 +17,7 @@ service mariadb start >/dev/null 2>&1 || (mysqld_safe >/dev/null 2>&1 &)
 sleep 3
 mysql -uroot -e "CREATE DATABASE IF NOT EXISTS $DB CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'wp'@'localhost' IDENTIFIED BY 'wp'; GRANT ALL ON $DB.* TO 'wp'@'localhost'; FLUSH PRIVILEGES;"
 
-[ -d wp ] || git -c advice.detachedHead=false clone -q --depth 1 --branch 6.9.1 https://github.com/WordPress/WordPress.git wp
+[ -d wp ] || git -c advice.detachedHead=false clone -q --depth 1 --branch "${KM_WPVERSIE:-7.2}" https://github.com/WordPress/WordPress.git wp
 [ -f wp-cli.phar ] || curl -sSL -o wp-cli.phar https://github.com/wp-cli/wp-cli/releases/download/v2.11.0/wp-cli-2.11.0.phar
 W="php $DOEL/wp-cli.phar --allow-root --path=$DOEL/wp"
 

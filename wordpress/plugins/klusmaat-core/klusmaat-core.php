@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Core
  * Description: Kern van Klusmaat: klussen, klussers, credits en logboek. Alleen Nederland.
- * Version: 0.4.6
+ * Version: 0.4.7
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Requires PHP: 8.1
  * Requires at least: 6.5

@@ -8,7 +8,8 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_klusser_aangemeld | actie | $userId |
 | klusmaat_klusser_status_gewijzigd | actie | $userId, 'goedgekeurd'/'afgekeurd'/'geblokkeerd', $beheerderId |
 | klusmaat_klus_opgepakt | actie | $klusId, $userId, $resultaat (kosten, saldo) |
-| klusmaat_klus_gesloten | actie | $klusId, 'klant'/'beheer' |
+| klusmaat_klus_gesloten | actie | $klusId, 'klant'/'beheer'/'verlopen' (geen antwoord op de vraag of de klus nog open moet) |
+| klusmaat_mail_aan | filter (klusmaat-mail) | true, $type: staat deze mail aan |
 | klusmaat_controle_mislukt | actie | $meldingen |
 | klusmaat_dagelijks | cron | - |
 | klusmaat_dashboard_blokken | filter | $html, $userId; geeft html terug |

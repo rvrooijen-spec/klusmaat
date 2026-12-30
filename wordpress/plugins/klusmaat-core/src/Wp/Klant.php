@@ -113,6 +113,9 @@ final class Klant
             self::$waarden['telefoon_vast'] = $tel['telefoon_vast'];
         }
         $fouten = Plugin::kern()->aanvragen->fouten(self::$waarden);
+        if (!isset($fouten['postcode']) && !isset($fouten['plaats_id']) && ($pc = Postcode::fout((int) self::$waarden['plaats_id'], self::$waarden['postcode'])) !== '') {
+            $fouten['postcode'] = $pc;
+        }
         // Aanvullingen, zoals foto's, controleren hier hun eigen velden.
         $fouten = (array) apply_filters('klusmaat_werkbon_fouten', $fouten, $post);
         if ($fouten !== []) {
@@ -306,6 +309,9 @@ final class Klant
         Beveiliging::privekoppen();
         $token = (string) wp_unslash($_REQUEST['k'] ?? '');
         $klus = $token !== '' ? Plugin::kern()->aanvragen->voorKlant($token) : null;
+        if ($klus === null && Verloop::gevraagd()) {
+            return Verloop::pagina();
+        }
         if ($klus === null) {
             return Weergave::pagina('<h1 class="km-paginatitel">Klus niet gevonden</h1><p class="km-inleiding">Deze link klopt niet of is niet compleet. Kopieer de hele link uit je werkbon-bevestiging en probeer het opnieuw.</p>');
         }
@@ -334,6 +340,7 @@ final class Klant
             $h .= (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
         }
 
+        $h .= Verloop::blok($klus, $token);
         $h .= self::nummerVraag($klus, $token);
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];

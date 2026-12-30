@@ -84,6 +84,9 @@ final class BeheerTermen
         }
         $k['km_klussen'] = 'Klussen';
         $k['km_klussers'] = 'Klussers';
+        if (($GLOBALS['taxnow'] ?? '') === WpCatalogus::PLAATS) {
+            $k['km_postcodes'] = 'Postcodes';
+        }
         if (($GLOBALS['taxnow'] ?? '') === WpCatalogus::KLUSTYPE) {
             $k['km_volgorde'] = 'Volgorde';
         }
@@ -95,6 +98,7 @@ final class BeheerTermen
         return match ($kolom) {
             'km_klussen' => (string) self::klussen($id),
             'km_klussers' => (string) self::klussers($id),
+            'km_postcodes' => esc_html(implode(', ', Postcode::van($id)) ?: 'niet ingevuld'),
             'km_volgorde' => esc_html((string) get_term_meta($id, 'volgorde', true) ?: '-'),
             default => $inhoud,
         };

@@ -284,7 +284,7 @@ final class Beheer
     }
 
     private const ACTIES = [
-        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt',
+        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt', 'klus_verlengd' => 'Klus langer open gehouden', 'wachtwoord_gekozen' => 'Nieuw wachtwoord gekozen',
         'klusser_aangemeld' => 'Klusser aangemeld', 'klusser_goedgekeurd' => 'Klusser goedgekeurd', 'klusser_opnieuw_goedgekeurd' => 'Klusser opnieuw goedgekeurd',
         'klusser_afgekeurd' => 'Klusser afgekeurd', 'klusser_geblokkeerd' => 'Klusser geblokkeerd', 'credits_geboekt' => 'Credits geboekt',
         'klussen_geanonimiseerd' => 'Oude klussen gewist', 'gegevens_gewist_op_verzoek' => 'Gegevens gewist op verzoek',
@@ -339,7 +339,7 @@ final class Beheer
         echo '<div class="wrap km-adm"><h1>Instellingen</h1>' . self::formulierStart('klusmaat_instellingen');
         echo '<table class="form-table" role="presentation"><tbody>';
         echo '<tr><th scope="row">Credits gebruiken</th><td><label><input type="checkbox" name="credits_aan" value="1"' . checked($i['credits_aan'], 1, false) . '> Klussers betalen credits om een klus op te pakken</label><p class="description">Uit = oppakken is gratis. Handig om te starten.</p></td></tr>';
-        foreach ([['gratis_credits', 'Gratis credits bij goedkeuring', 0, 100, 'Eenmalig, bij de eerste goedkeuring.'], ['kosten_per_klus', 'Kosten per klus (credits)', 0, 20, ''], ['max_klussers', 'Standaard aantal klussers per klus', 1, 10, 'Dit is ook het minste dat een klant kan kiezen. Geldt voor nieuwe klussen.'], ['max_klussers_klant', 'Hoogste aantal dat de klant mag kiezen', 1, 20, 'Zet dit gelijk aan de standaard als de klant niet mag kiezen.'], ['bewaar_dagen', 'Persoonsgegevens bewaren na sluiten (dagen)', 30, 3650, 'Daarna worden naam, adres, telefoon en mail van gesloten klussen gewist.']] as [$naam, $label, $min, $max, $hulp]) {
+        foreach ([['gratis_credits', 'Gratis credits bij goedkeuring', 0, 100, 'Eenmalig, bij de eerste goedkeuring.'], ['kosten_per_klus', 'Kosten per klus (credits)', 0, 20, ''], ['max_klussers', 'Standaard aantal klussers per klus', 1, 10, 'Dit is ook het minste dat een klant kan kiezen. Geldt voor nieuwe klussen.'], ['max_klussers_klant', 'Hoogste aantal dat de klant mag kiezen', 1, 20, 'Zet dit gelijk aan de standaard als de klant niet mag kiezen.'], ['bewaar_dagen', 'Persoonsgegevens bewaren na sluiten (dagen)', 30, 3650, 'Daarna worden naam, adres, telefoon en mail van gesloten klussen gewist.'], ['verloop_dagen', 'Open klus: vraag na (dagen)', 7, 365, 'De klant krijgt dan een mail met de vraag of de klus nog open moet staan.'], ['verloop_wacht', 'Zonder antwoord sluiten na (dagen)', 3, 60, 'Geteld vanaf die mail.']] as [$naam, $label, $min, $max, $hulp]) {
             echo '<tr><th scope="row"><label for="' . esc_attr($naam) . '">' . esc_html($label) . '</label></th><td><input id="' . esc_attr($naam) . '" name="' . esc_attr($naam) . '" type="number" min="' . $min . '" max="' . $max . '" value="' . (int) $i[$naam] . '" class="small-text">' . ($hulp ? '<p class="description">' . esc_html($hulp) . '</p>' : '') . '</td></tr>';
         }
         echo '<tr><th scope="row"><label for="contact_email">Contact-e-mailadres</label></th><td><input id="contact_email" name="contact_email" type="email" value="' . esc_attr((string) $i['contact_email']) . '" class="regular-text"><p class="description">Staat op de contactpagina.</p></td></tr>';

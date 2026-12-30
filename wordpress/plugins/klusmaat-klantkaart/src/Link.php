@@ -9,7 +9,7 @@ namespace Klusmaat\Klantkaart;
  */
 final class Link
 {
-    public const DAGEN = 30;
+    public const DAGEN = 7;
 
     private static function teken(string $deel): string
     {

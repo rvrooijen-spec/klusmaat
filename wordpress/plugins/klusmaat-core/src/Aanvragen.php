@@ -78,7 +78,7 @@ final class Aanvragen
     public function voorKlant(string $token): ?array
     {
         $rij = $this->db->fetchRow(
-            'SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ', gesloten_op, geanonimiseerd_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE token_hash = ?',
+            'SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ', gesloten_op, geanonimiseerd_op, verlengd_op, vraag_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE token_hash = ?',
             [self::hashToken($token)]
         );
         if ($rij === null) {
@@ -198,7 +198,7 @@ final class Aanvragen
      */
     public function volledig(int $aanvraagId): ?array
     {
-        return $this->db->fetchRow('SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ', gesloten_op, geanonimiseerd_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
+        return $this->db->fetchRow('SELECT ' . self::OPENBAAR . ', ' . self::CONTACT . ', gesloten_op, geanonimiseerd_op, verlengd_op, vraag_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
     }
 
     /**
@@ -240,6 +240,46 @@ final class Aanvragen
             }
             return $aantal;
         });
+    }
+
+    // Verlopen: een open klus blijft niet eeuwig staan. Eerst vragen, dan pas sluiten.
+
+    /** @return list<int> Open klussen waarvan de klant al zo lang niets liet horen, en aan wie het nog niet is gevraagd. */
+    public function teVragen(int $dagen, int $limiet = 50): array
+    {
+        $rijen = $this->db->fetchAll(
+            'SELECT id FROM ' . $this->db->tabel('aanvragen') . " WHERE status = 'open' AND vraag_op IS NULL AND COALESCE(verlengd_op, aangemaakt_op) < ? ORDER BY id LIMIT " . max(1, $limiet),
+            [gmdate('Y-m-d H:i:s', time() - $dagen * 86400)]
+        );
+        return array_map(static fn (array $r): int => (int) $r['id'], $rijen);
+    }
+
+    /** Legt vast dat de vraag is gesteld. Onwaar als dat al zo was, dus de klant krijgt nooit twee mails. */
+    public function markeerGevraagd(int $aanvraagId): bool
+    {
+        return $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET vraag_op = ? WHERE id = ? AND status = 'open' AND vraag_op IS NULL", [gmdate('Y-m-d H:i:s'), $aanvraagId]) === 1;
+    }
+
+    /** De klant heeft zijn klus nog nodig: de termijn begint opnieuw. */
+    public function verleng(int $aanvraagId): bool
+    {
+        $goed = $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET verlengd_op = ?, vraag_op = NULL WHERE id = ? AND status = 'open'", [gmdate('Y-m-d H:i:s'), $aanvraagId]) === 1;
+        if ($goed) {
+            $this->logboek->schrijf('klant', 0, 'klus_verlengd', 'aanvraag', $aanvraagId);
+        }
+        return $goed;
+    }
+
+    /** Sluit klussen waarvan de klant na de vraag niets liet horen. @return list<int> */
+    public function sluitVerlopen(int $wacht): array
+    {
+        $rijen = $this->db->fetchAll('SELECT id FROM ' . $this->db->tabel('aanvragen') . " WHERE status = 'open' AND vraag_op IS NOT NULL AND vraag_op < ? ORDER BY id LIMIT 200", [gmdate('Y-m-d H:i:s', time() - $wacht * 86400)]);
+        return array_values(array_filter(array_map(static fn (array $r): int => (int) $r['id'], $rijen), fn (int $id): bool => $this->sluiten($id, 'systeem', 0)));
+    }
+
+    public function sluitenDoorKlant(int $aanvraagId): bool
+    {
+        return $this->sluiten($aanvraagId, 'klant', 0);
     }
 
     /**

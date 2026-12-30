@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Klantkaart
  * Description: Eén pagina per klus met alle gegevens van de klant, voor de beheerder. Te openen met een eigen link, bijvoorbeeld vanuit Telegram. De knoppen werken pas na inloggen.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

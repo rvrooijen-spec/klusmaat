@@ -18,9 +18,8 @@ $km_opties = '';
 foreach ($km_plaatsen as $km_id => $km_p) {
     $km_opties .= '<option value="' . (int) $km_id . '">' . esc_html($km_p['naam']) . '</option>';
 }
-if ($km_opties === '') {
-    $km_opties = '<option value="">Roosendaal</option><option value="">Bergen op Zoom</option>';
-}
+// Geen plaats vooraf kiezen: wie doorklikt zonder te kijken, plaatst zijn klus anders in de verkeerde plaats.
+$km_opties = '<option value="">Kies je plaats</option>' . $km_opties;
 
 $km_werkbon = home_url('/werkbon/');
 $km_rijen = '';

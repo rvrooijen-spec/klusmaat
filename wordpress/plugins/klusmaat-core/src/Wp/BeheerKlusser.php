@@ -118,12 +118,12 @@ final class BeheerKlusser
         check_admin_referer('klusmaat_klusser_link');
         $uid = absint($_POST['user_id'] ?? 0);
         $u = self::isKlusser($uid) ? get_userdata($uid) : false;
-        $sleutel = $u ? get_password_reset_key($u) : null;
-        if (!is_string($sleutel)) {
+        $url = $u ? Wachtwoord::link($u) : '';
+        if ($url === '') {
             wp_die('De link kon niet worden gemaakt.', '', ['response' => 400]);
         }
         // Eén keer tonen, alleen aan deze beheerder. De link staat nooit in het adres of het logboek.
-        set_transient('km_klusser_link_' . get_current_user_id(), ['uid' => $uid, 'url' => network_site_url('wp-login.php?action=rp&key=' . $sleutel . '&login=' . rawurlencode($u->user_login), 'login')], 5 * MINUTE_IN_SECONDS);
+        set_transient('km_klusser_link_' . get_current_user_id(), ['uid' => $uid, 'url' => $url], 5 * MINUTE_IN_SECONDS);
         wp_safe_redirect(self::url(['klusser' => $uid, 'link' => 1]));
         exit;
     }
