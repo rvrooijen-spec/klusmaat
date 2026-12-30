@@ -173,12 +173,18 @@ final class Klant
             return self::bevestiging(self::$geplaatst['token']);
         }
         $w = self::$waarden;
+        $vak = 0;
         if ($w === []) {
             $w = ['klustype_id' => '', 'plaats_id' => '', 'omschrijving' => '', 'gewenst_moment' => 'zo_snel_mogelijk', 'naam' => '', 'email' => '', 'telefoon' => '', 'telefoon_vast' => '', 'adres' => '', 'postcode' => '', 'bel_momenten' => [], 'max_klussers' => ''];
             $voorkeurSoort = sanitize_title((string) ($_GET['klus'] ?? ''));
             if ($voorkeurSoort !== '') {
                 $t = get_term_by('slug', $voorkeurSoort, WpCatalogus::KLUSTYPE);
                 $w['klustype_id'] = $t instanceof \WP_Term ? (string) $t->term_id : '';
+                // Een vak zoals Schilderwerk is nog geen klus. Kies niets, maar zet de klussen van dat vak bovenaan.
+                if ($t instanceof \WP_Term && WpCatalogus::categorieen($t->term_id) !== []) {
+                    $vak = $t->term_id;
+                    $w['klustype_id'] = '';
+                }
             }
             $w['plaats_id'] = (string) absint($_GET['plaats'] ?? 0);
             // Wat de bezoeker in de zoekbalk typte, als begin van de omschrijving. Hij kan het nog aanpassen.
@@ -195,12 +201,12 @@ final class Klant
             $plaatsen[(string) $p->term_id] = $p->name;
         }
 
-        $h .= '<form class="km-bladen" method="post" action="' . esc_url(Plugin::url('werkbon')) . '" enctype="multipart/form-data" novalidate>';
+        $h .= '<form class="km-bladen" method="post" action="' . esc_url(Plugin::url('werkbon')) . '" enctype="multipart/form-data" novalidate data-klussen="' . esc_attr((string) wp_json_encode(self::klussenlijst())) . '">';
         $h .= Weergave::verborgen('werkbon_versturen', 'km_werkbon') . Beveiliging::honeypotVeld() . Beveiliging::tijdVeld();
 
         $h .= '<div class="km-stapel km-stapel-formulier"><div class="km-bon">';
         $h .= '<div class="km-bon-kop"><h2>Blad 1: de klus</h2><span>Blad 1 van 2</span></div>';
-        $h .= self::selectVeld('klustype_id', 'Wat moet er gebeuren?', self::klustypeOpties(), $w['klustype_id'], $f);
+        $h .= self::selectVeld('klustype_id', 'Wat moet er gebeuren?', self::klustypeOpties($vak), $w['klustype_id'], $f);
         $h .= self::selectVeld('plaats_id', 'Plaats van de klus', $plaatsen, $w['plaats_id'], $f);
         $h .= Weergave::tekstvak('omschrijving', 'Beschrijf de klus (minimaal 10 tekens)', $w['omschrijving'], $f, 'Bijvoorbeeld: woonkamer en gang schilderen, ongeveer 40 m2, muren zijn al geplamuurd.', 'Zet hier geen telefoonnummer of e-mailadres in. Die vul je op blad 2 in.');
         $h .= (string) apply_filters('klusmaat_werkbon_na_omschrijving', '', $f);
@@ -247,7 +253,7 @@ f.addEventListener('change',function(e){if(e.target.getAttribute('aria-invalid')
 JS;
         // In de voet: in de inhoud verandert WordPress de tekens && en gaat het script stuk.
         add_action('wp_footer', static function () use ($js, $begin2): void {
-            echo '<script>' . str_replace('BEGIN', $begin2 ? '2' : '1', $js) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput -- vaste tekst
+            echo '<script data-km-bon>' . str_replace('BEGIN', $begin2 ? '2' : '1', $js) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput -- vaste tekst
         }, 5);
         return '<script>document.querySelector("form.km-bladen").classList.add("km-stapsgewijs");document.querySelector("form.km-bladen").dataset.blad="' . ($begin2 ? 2 : 1) . '"</script>';
     }
@@ -269,11 +275,34 @@ JS;
             . '<p class="km-hulp-klein">Meer klussers geeft meer keus, maar ook meer telefoontjes.</p>';
     }
 
+    /** Per adresnaam: het nummer van de klus, of de naam van het vak. Voor de homepage, die het formulier zelf invult. @return array<string,array<string,string>> */
+    private static function klussenlijst(): array
+    {
+        $uit = [];
+        foreach (WpCatalogus::soorten() as $soort) {
+            $kinderen = WpCatalogus::categorieen($soort->term_id);
+            $uit[$soort->slug] = $kinderen === [] ? ['id' => (string) $soort->term_id] : ['vak' => $soort->name];
+            foreach ($kinderen as $k) {
+                $uit[$k->slug] = ['id' => (string) $k->term_id];
+            }
+        }
+        return $uit;
+    }
+
     /** @return array<string,string|array<string,string>> */
-    private static function klustypeOpties(): array
+    private static function klustypeOpties(int $vak = 0): array
     {
         $opties = ['' => 'Kies een klus'];
-        foreach (WpCatalogus::soorten() as $soort) {
+        $soorten = WpCatalogus::soorten();
+        foreach ($soorten as $n => $soort) {
+            if ($soort->term_id === $vak) {
+                $opties[''] = 'Kies ' . mb_strtolower($soort->name);
+                unset($soorten[$n]);
+                array_unshift($soorten, $soort);
+                break;
+            }
+        }
+        foreach ($soorten as $soort) {
             $kinderen = WpCatalogus::categorieen($soort->term_id);
             if ($kinderen === []) {
                 $opties[(string) $soort->term_id] = $soort->name;

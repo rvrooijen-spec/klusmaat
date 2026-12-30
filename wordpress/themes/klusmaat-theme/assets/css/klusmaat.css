@@ -493,3 +493,11 @@ body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8p
 .km-pagina [hidden] { display: none !important; }
 #km-keuze:empty { display: none; }
 @media (max-width: 640px) { .km-pagina .km-bon-kop h2 { font-size: 26px; overflow-wrap: anywhere; min-width: 0; } }
+
+/* De werkbon op de homepage, op de plek van de lijst */
+.km-bon-plek { flex: 1 1 460px; max-width: 640px; gap: 0; margin-top: clamp(-320px, -22vw, -48px); position: relative; z-index: 1; scroll-margin-top: 16px; }
+.km-hero-onder .km-bon-plek .km-stapel { margin-top: 0; }
+.km-bon-terug { align-self: flex-start; padding: 12px 18px; border: 0; background: var(--km-inkt); color: var(--km-papier); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+.km-bon-terug:hover { text-decoration: underline; }
+.km-stapel[aria-busy="true"] .km-rijen { opacity: .5; }
+@media (max-width: 640px) { .km-bon-plek { flex-basis: 100%; margin-top: -32px; } }

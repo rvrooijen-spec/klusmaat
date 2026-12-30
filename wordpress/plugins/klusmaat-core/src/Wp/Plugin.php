@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.4.12';
+    public const VERSIE = '0.4.13';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -183,6 +183,9 @@ final class Plugin
     public static function scripts(): void
     {
         // De thema-CSS bevat de opmaak. Dit kleine script is er alleen voor de knop "Kopieer link".
+        if (is_front_page()) {
+            wp_enqueue_script('klusmaat-bon', plugins_url('assets/bon.js', dirname(__DIR__, 2) . '/klusmaat-core.php'), [], Plugin::VERSIE, ['in_footer' => true, 'strategy' => 'defer']);
+        }
         if (self::isPagina('werkbon')) {
             wp_register_script('klusmaat-kopieer', '', [], Plugin::VERSIE, true);
             wp_enqueue_script('klusmaat-kopieer');

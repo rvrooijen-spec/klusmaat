@@ -175,6 +175,8 @@
       el.classList.toggle('km-chat-wijk', inBeeld.length > 0);
     }, { rootMargin: '-60% 0px 0px 0px' });
     wijk.forEach(function (n) { kijker.observe(n); });
+    // De homepage zet de werkbon er pas bij na een klik.
+    document.addEventListener('km-bon-open', function (e) { e.detail.querySelectorAll('.km-bladen').forEach(function (n) { kijker.observe(n); }); });
   }
 
   el.hidden = false;

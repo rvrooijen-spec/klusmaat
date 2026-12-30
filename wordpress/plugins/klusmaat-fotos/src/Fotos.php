@@ -110,7 +110,7 @@ final class Fotos
         }
         // Het script zoekt de verzendknop op, dus het komt pas onderaan de pagina.
         add_action('wp_footer', static function (): void {
-            echo Beeld::script(); // phpcs:ignore WordPress.Security.EscapeOutput -- vaste tekst
+            echo str_replace('<script>', '<script data-km-bon>', Beeld::script()); // phpcs:ignore WordPress.Security.EscapeOutput -- vaste tekst
         }, 30);
         return $html . $h . '</div>';
     }

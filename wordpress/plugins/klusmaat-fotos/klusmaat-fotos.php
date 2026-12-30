@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Foto's
  * Description: Klanten voegen foto's toe aan hun werkbon. Alleen klussers die de klus oppakken zien ze. Locatiegegevens worden gewist en de foto's verdwijnen na het sluiten van de klus.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1
