@@ -69,8 +69,8 @@ with sync_playwright() as p:
     a.fill("#km-naam", "Piet Gewijzigd"); a.click("button:text-is('Opslaan')"); a.wait_for_load_state(); ok("klusser gewijzigd", "Piet Gewijzigd" in a.inner_text("h1"))
     a.click("text=Link voor wachtwoord maken"); a.wait_for_load_state(); link = a.input_value("input[readonly]")
     a.reload(); ok("link maar één keer zichtbaar", a.locator("input[readonly]").count() == 0)
-    k = b.new_context().new_page(); k.goto(link); k.wait_for_function("document.querySelector('#pass1').value.length>10"); k.wait_for_timeout(500); k.fill("#pass1", "proef-wachtwoord-lokaal-9"); k.click("#wp-submit"); k.wait_for_load_state()
-    k.goto(B + "/wp-login.php"); k.fill("#user_login", mail); k.fill("#user_pass", "proef-wachtwoord-lokaal-9"); k.click("#wp-submit"); k.wait_for_load_state(); k.goto(B + "/mijn-klussen/")
+    k = b.new_context().new_page(); k.goto(link); k.fill("#km-wachtwoord", "proef-wachtwoord-lokaal-9"); k.click("text=Wachtwoord opslaan"); k.wait_for_load_state(); k.context.clear_cookies()
+    k.goto(B + "/inloggen/"); k.fill("#km-email", mail); k.fill("#km-wachtwoord", "proef-wachtwoord-lokaal-9"); k.click(".km-pagina button:text-is('Inloggen')"); k.wait_for_load_state()
     ok("klusser kiest zelf wachtwoord en komt op zijn dashboard", "Open klussen in jouw regio" in k.inner_text("body"), k.inner_text("body")[:300])
     a.goto(A + "-klussers&klusser=1"); ok("beheerder is niet via dit scherm te wijzigen", "bestaat niet" in tekst())
 
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     a.goto(kurl); a.uncheck(f"input[name='plaatsen[]'][value='{tid}']"); a.locator("input[name='plaatsen[]']").first.check(); a.click("button:text-is('Opslaan')"); a.wait_for_load_state()
     a.goto(T + "klusmaat_plaats"); a.check(f"#cb-select-{tid}"); a.select_option("#bulk-action-selector-top", "delete"); a.once("dialog", lambda d: d.accept()); a.click("#doaction"); a.wait_for_load_state()
     ok("vrije plaats mag wel weg", a.locator("a.row-title:text-is('Testdorp')").count() == 0)
-    a.goto(A + "-klussers"); a.locator("tr:has-text('Piet Gewijzigd') button:text-is('Blokkeren')").first.click(); a.wait_for_load_state()
+    a.goto(A + "-klussers"); a.locator("tr:has-text('Piet Gewijzigd') a:text-is('Blokkeren')").first.click(); a.wait_for_load_state(); a.select_option("#km-grond", "regels"); a.click("#besluit button:text-is('Blokkeren')"); a.wait_for_load_state()
     ok("knop Alle is actief", "button-primary" in a.get_attribute("a.button:text-is('Alle')", "class"))
 
     # Volgorde van soorten

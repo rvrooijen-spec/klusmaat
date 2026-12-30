@@ -32,7 +32,7 @@ with sync_playwright() as p:
     ok("past op een telefoon", k.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     print("Beheer")
     a = login(b.new_context(viewport={"width": 390, "height": 844}), "beheer", "beheer"); L = B + "/wp-admin/admin.php?page=klusmaat-klussers"
-    a.goto(L); ok("staat bovenaan de lijst", "Wil gegevens wijzigen: Wim Wijzig" in a.inner_text(".notice-warning"))
+    a.goto(L); ok("staat bovenaan de lijst", "Wil gegevens wijzigen: Wim Wijzig" in a.inner_text("#wpbody"))
     a.goto(f"{L}&klusser={A}"); ok("oud en nieuw onder elkaar", all(x in a.inner_text(".km-wijziging") for x in ("0611111111", "0622222222", "Wim Wijzig")) and "E-mailadres" not in a.inner_text(".km-wijziging"), a.inner_text(".km-wijziging"))
     if D: a.screenshot(path=D + "/wijziging-beheer.png")
     vraag(naam="Wim Wijzig", telefoon="0633333333"); a.click("text=Wijziging goedkeuren"); a.wait_for_load_state()

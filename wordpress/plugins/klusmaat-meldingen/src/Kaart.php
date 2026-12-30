@@ -19,7 +19,7 @@ final class Kaart
     public static function melding(string $soort, int $id, string $extra): ?array
     {
         $k = match ($soort) {
-            'klusser' => self::klusser($id),
+            'klusser', 'bezwaar' => self::klusser($id),
             'wijziging' => self::wijziging($id),
             default => self::klus($id),
         };
@@ -29,6 +29,7 @@ final class Kaart
         $kop = match ($soort) {
             'klus' => 'Nieuwe klus',
             'klusser' => 'Nieuwe klusser',
+            'bezwaar' => 'Een klusser maakt bezwaar. Lees het in het beheer en antwoord binnen 14 dagen.',
             'wijziging' => '',
             'opgepakt' => 'Klus opgepakt door ' . self::naam((int) $extra),
             'gesloten' => 'Klant heeft zijn klus gesloten',

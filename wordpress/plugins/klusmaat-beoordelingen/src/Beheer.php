@@ -7,7 +7,7 @@ use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
 use Klusmaat\Core\Wp\WpCatalogus;
 
-/** Klusmaat > Beoordelingen: lezen, aanpassen, verbergen en instellen. */
+/** Klusmaat > Beoordelingen: lezen, met een reden laten vervallen, en instellen. */
 final class Beheer
 {
     private const PAGINA = 'klusmaat-beoordelingen';
@@ -29,7 +29,7 @@ final class Beheer
             return $h . '<br><a href="' . esc_url(self::url(['klusser' => $uid])) . '">' . esc_html(Instellingen::tekst($g['gemiddeld'])) . ' (' . $g['aantal'] . ')</a>' . (get_user_meta($uid, Opslag::LAAG, true) ? ' <strong style="color:#8a2424">' . (Opslag::opPauze($uid) ? 'In beoordeling' : 'Onder de drempel') . '</strong>' : '');
         }, 5, 2);
         add_action('admin_notices', [self::class, 'melding']);
-        add_filter('klusmaat_logboek_acties', static fn (array $a): array => $a + ['beoordeling_gegeven' => 'Beoordeling gegeven', 'beoordeling_gewijzigd' => 'Beoordeling aangepast', 'beoordeling_verwijderd' => 'Beoordeling verwijderd', 'klusser_weer_toegelaten' => 'Klusser weer toegelaten', 'klusser_onder_drempel' => 'Klusser onder de drempel']);
+        add_filter('klusmaat_logboek_acties', static fn (array $a): array => $a + ['beoordeling_gegeven' => 'Beoordeling gegeven', 'beoordeling_gewijzigd' => 'Beoordeling: telt wel of niet mee', 'beoordeling_verwijderd' => 'Beoordeling verwijderd', 'klusser_weer_toegelaten' => 'Klusser weer toegelaten', 'klusser_onder_drempel' => 'Klusser onder de drempel']);
     }
 
     private static function url(array $a = []): string
@@ -82,12 +82,8 @@ final class Beheer
     {
         self::eis('km_beoordeling_wijzig');
         $p = wp_unslash($_POST);
-        if (isset($p['verwijder'])) {
-            Opslag::verwijder(absint($p['id'] ?? 0), get_current_user_id());
-        } else {
-            Opslag::wijzig(absint($p['id'] ?? 0), max(1, min(10, absint($p['cijfer'] ?? 0))), trim(sanitize_textarea_field((string) ($p['tekst'] ?? ''))), (string) ($p['status'] ?? ''), get_current_user_id());
-        }
-        wp_safe_redirect(self::url(array_filter(['ok' => 1, 'klusser' => absint($p['terug'] ?? 0)])));
+        $goed = Opslag::zetStatus(absint($p['id'] ?? 0), (string) ($p['status'] ?? ''), (string) ($p['reden'] ?? ''), get_current_user_id());
+        wp_safe_redirect(self::url(array_filter([$goed ? 'ok' : 'reden' => 1, 'klusser' => absint($p['terug'] ?? 0)])));
         exit;
     }
 
@@ -123,6 +119,10 @@ final class Beheer
         if (isset($_GET['ok'])) { // phpcs:ignore WordPress.Security.NonceVerification
             echo '<div class="notice notice-success is-dismissible"><p>Opgeslagen.</p></div>';
         }
+        if (isset($_GET['reden'])) { // phpcs:ignore WordPress.Security.NonceVerification
+            echo '<div class="notice notice-error"><p>Niet opgeslagen. Kies een reden als een beoordeling niet mag meetellen.</p></div>';
+        }
+        echo '<p>Het cijfer en de tekst van een klant kun je niet aanpassen. Dat vraagt de ACM. Je kunt een beoordeling wel laten vervallen, maar alleen met een van de vaste redenen. Een laag cijfer is geen reden.</p>';
         if ($u) {
             $g = Opslag::gemiddelde($uid);
             echo '<p><a href="' . esc_url(self::url()) . '">&larr; Alle beoordelingen</a></p><p>Gemiddeld <strong>' . esc_html(Instellingen::tekst($g['gemiddeld'])) . '</strong> uit ' . $g['aantal'] . '. <a href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid)) . '">Naar deze klusser</a></p>';
@@ -137,11 +137,15 @@ final class Beheer
                 echo '<tr><td><a href="' . esc_url(self::url(['klusser' => (int) $r['user_id']])) . '"><strong>' . esc_html($k ? $k->display_name : 'Verwijderd') . '</strong></a></td>';
                 echo '<td>Nr ' . (int) $r['aanvraag_id'] . '<br>' . esc_html($r['klustype_id'] ? WpCatalogus::naam((int) $r['klustype_id'], WpCatalogus::KLUSTYPE) . ' in ' . WpCatalogus::naam((int) $r['plaats_id'], WpCatalogus::PLAATS) : '-') . '<br><span class="km-klein">' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '</span></td>';
                 echo '<td>' . esc_html((string) ($r['klant'] ?: 'Gewist')) . '</td><td><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:block"><input type="hidden" name="action" value="km_beoordeling_wijzig"><input type="hidden" name="id" value="' . (int) $r['id'] . '"><input type="hidden" name="terug" value="' . $uid . '">' . wp_nonce_field('km_beoordeling_wijzig', '_wpnonce', true, false);
-                echo '<p><label>Cijfer (1 tot 10) <input type="number" name="cijfer" min="1" max="10" class="small-text" value="' . (int) $r['cijfer'] . '"></label> <label class="screen-reader-text" for="st-' . (int) $r['id'] . '">Status</label><select id="st-' . (int) $r['id'] . '" name="status">';
+                echo '<p><strong>' . (int) $r['cijfer'] . ' van 10</strong></p>' . ($r['tekst'] !== '' ? '<p>' . nl2br(esc_html((string) $r['tekst'])) . '</p>' : '') . '<p><label class="screen-reader-text" for="st-' . (int) $r['id'] . '">Status</label><select id="st-' . (int) $r['id'] . '" name="status">';
                 foreach (Opslag::STATUS as $s => $naam) {
                     echo '<option value="' . esc_attr($s) . '"' . selected($r['status'], $s, false) . '>' . esc_html($naam) . '</option>';
                 }
-                echo '</select></p><label class="screen-reader-text" for="tk-' . (int) $r['id'] . '">Tekst</label><textarea id="tk-' . (int) $r['id'] . '" name="tekst" rows="2" class="large-text">' . esc_textarea((string) $r['tekst']) . '</textarea><p><button class="button">Opslaan</button> <button class="button-link-delete" name="verwijder" value="1" onclick="return confirm(\'Deze beoordeling definitief verwijderen?\')">Verwijderen</button></p></form></td></tr>';
+                echo '</select> <label class="screen-reader-text" for="rd-' . (int) $r['id'] . '">Reden als hij niet meetelt</label><select id="rd-' . (int) $r['id'] . '" name="reden"><option value="">Reden, als hij niet meetelt</option>';
+                foreach (Opslag::REDENEN as $s => $naam) {
+                    echo '<option value="' . esc_attr($s) . '"' . selected($r['reden'], $s, false) . '>' . esc_html($naam) . '</option>';
+                }
+                echo '</select> <button class="button">Opslaan</button></p></form></td></tr>';
             }
             echo '</tbody></table>';
         }

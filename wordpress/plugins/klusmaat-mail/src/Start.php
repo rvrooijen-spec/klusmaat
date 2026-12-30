@@ -34,6 +34,7 @@ final class Start
             return empty($i['testmodus']) ? 'Aan, via ' . Verzender::transport() . '. Afzender: ' . $i['afzender_email'] : 'Testmodus: er wordt niets echt verstuurd.';
         });
         add_filter('klusmaat_mail_aan', static fn (bool $aan, string $type): bool => $aan && !empty(Instellingen::type($type)['aan']), 10, 2);
+        add_filter('klusmaat_beheer_email', static fn (string $e): string => (string) Instellingen::alle()['beheer_email'] ?: $e);
         if (is_admin()) {
             Beheer::haken();
         }

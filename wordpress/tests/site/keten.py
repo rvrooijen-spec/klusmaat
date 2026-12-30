@@ -134,7 +134,7 @@ with sync_playwright() as p:
     baas.goto(B + f"/wp-admin/admin.php?page=klusmaat-klussers&klusser={klussers['Bram']}"); foto_af(baas, "beheer-klusser"); baas.click("text=Weer toelaten"); baas.wait_for_load_state(); bram.goto(B + "/mijn-klussen/"); ok("weer toegelaten", "in beoordeling" not in T(bram) and "Weer toelaten" not in T(baas))
     mails = php("echo implode('|',$wpdb->get_col(\"SELECT type FROM {$wpdb->prefix}klusmaat_mail_log ORDER BY id DESC LIMIT 12\"));")
     ok("mails over de drempel", "klusser_drempel" in mails and "beheer_drempel" in mails, mails)
-    baas.goto(B + "/wp-admin/admin.php?page=klusmaat-beoordelingen"); foto_af(baas, "beheer-beoordelingen"); rij = baas.locator("tr:has-text('Bram Klus')").first; rij.locator("[name=status]").select_option("verborgen"); rij.locator("button.button").click(); baas.wait_for_load_state()
+    baas.goto(B + "/wp-admin/admin.php?page=klusmaat-beoordelingen"); foto_af(baas, "beheer-beoordelingen"); rij = baas.locator("tr:has-text('Bram Klus')").first; rij.locator("[name=status]").select_option("verborgen"); rij.locator("[name=reden]").select_option("nep"); rij.locator("button.button").click(); baas.wait_for_load_state()
     ok("telt niet mee: waarschuwing weg", "Bram Klus" not in (baas.inner_text(".notice-warning:has-text('drempel')") if baas.locator(".notice-warning:has-text('drempel')").count() else ""))
     rij = baas.locator("tr:has-text('Anna Klus')").first; rij.locator("[name=status]").select_option("zichtbaar"); rij.locator("button.button").click(); baas.wait_for_load_state()
     baas.get_by_label("Iedereen, op het bedrijfsprofiel").check(); baas.get_by_label("1 tot 5 sterren").check(); baas.locator("form:has([name=schaal]) button").click(); baas.wait_for_load_state()

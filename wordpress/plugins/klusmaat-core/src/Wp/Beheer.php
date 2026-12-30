@@ -48,7 +48,7 @@ final class Beheer
     public static function stijl(): void
     {
         echo '<style>.km-adm .km-kaart{background:#fff;border:1px solid #c3c4c7;padding:12px 16px;margin:12px 0;max-width:900px}.km-adm .km-tellers{display:flex;gap:16px;flex-wrap:wrap}.km-adm .km-teller{background:#fff;border:1px solid #c3c4c7;padding:12px 20px;min-width:140px}.km-adm .km-teller b{display:block;font-size:28px;line-height:1.2}.km-adm table.widefat td form{display:inline-block;margin:0 4px 4px 0}.km-adm .km-klein{color:#50575e;font-size:12px}.km-vinkjes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-width:700px}'
-            . '@media(max-width:782px){table.km-stapel,.km-stapel tbody,.km-stapel tr,.km-stapel td{display:block;width:auto;box-sizing:border-box}.km-stapel thead{position:absolute;left:-9999px}.km-stapel tr{border-bottom:1px solid #c3c4c7;padding:8px 0}.km-stapel td{padding:4px 12px;white-space:normal!important;overflow-wrap:anywhere}.km-stapel td[data-kop]:before{content:attr(data-kop);display:block;color:#50575e;font-size:12px}.km-stapel td:empty{display:none}.km-stapel textarea,.km-stapel input[type=text],.km-stapel input[type=url]{width:100%!important;max-width:100%}.wrap .regular-text{width:100%;max-width:100%;box-sizing:border-box}}</style>';
+            . '@media(max-width:782px){table.km-stapel,.km-stapel tbody,.km-stapel tr,.km-stapel td{display:block;width:auto;box-sizing:border-box}.km-stapel thead{position:absolute;left:-9999px}.km-stapel tr{border-bottom:1px solid #c3c4c7;padding:8px 0}.km-stapel td{padding:4px 12px;white-space:normal!important;overflow-wrap:anywhere}.km-stapel td[data-kop]:before{content:attr(data-kop);display:block;color:#50575e;font-size:12px}.km-stapel td:empty{display:none}.km-adm select,.km-adm textarea{max-width:100%;box-sizing:border-box}.km-stapel textarea,.km-stapel input[type=text],.km-stapel input[type=url]{width:100%!important;max-width:100%}.wrap .regular-text{width:100%;max-width:100%;box-sizing:border-box}}</style>';
     }
 
     /** Op een telefoon worden tabellen van Klusmaat een lijst: elke cel krijgt de naam van zijn kolom mee. */
@@ -213,10 +213,15 @@ final class Beheer
             echo '<tr><td><strong>' . ($u ? '<a href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid)) . '">' . esc_html($u->display_name) . '</a>' : 'Onbekend (' . $uid . ')') . '</strong><br>' . esc_html($u ? $u->user_email : '') . '<br>' . esc_html((string) get_user_meta($uid, 'klusmaat_telefoon', true)) . '<br><span class="km-klein">Aangemeld ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</span>' . (string) apply_filters('klusmaat_beheer_klusser_regel', '', $uid) . '</td>';
             echo '<td>' . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . '</td><td>' . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE) . '</td>';
             echo '<td>' . esc_html($labels[$k['status']] ?? $k['status']) . '</td><td>' . (int) $k['saldo'] . '</td><td>';
-            foreach ([['goedkeuren', 'Goedkeuren', $k['status'] !== 'goedgekeurd'], ['afkeuren', 'Afkeuren', $k['status'] !== 'afgekeurd'], ['blokkeren', 'Blokkeren', $k['status'] !== 'geblokkeerd']] as [$aktie, $tekst, $toon]) {
-                if ($toon) {
-                    echo self::formulierStart('klusmaat_klusser_status', '<input type="hidden" name="user_id" value="' . $uid . '"><input type="hidden" name="wijziging" value="' . esc_attr($aktie) . '">') . '<button class="button' . ($aktie === 'goedkeuren' ? ' button-primary' : '') . '">' . esc_html($tekst) . '</button></form>';
-                }
+            if ($k['status'] !== 'goedgekeurd') {
+                echo self::formulierStart('klusmaat_klusser_status', '<input type="hidden" name="user_id" value="' . $uid . '"><input type="hidden" name="wijziging" value="goedkeuren">') . '<button class="button button-primary">Goedkeuren</button></form>';
+            }
+            // Afkeuren en blokkeren vragen om een reden. Dat formulier staat op het scherm van de klusser.
+            if ($u && $k['status'] !== 'geblokkeerd') {
+                echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid . '#besluit')) . '">' . ($k['status'] === 'nieuw' ? 'Afkeuren' : 'Blokkeren') . '</a>';
+            }
+            if (($b = Besluit::van($uid)) !== null && $b['bezwaar'] !== '' && $b['antwoord'] === '') {
+                echo ' <a href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid . '#besluit')) . '"><strong>Bezwaar: geef antwoord</strong></a>';
             }
             if ($k['status'] === 'goedgekeurd') {
                 echo '<br>' . self::formulierStart('klusmaat_credits', '<input type="hidden" name="user_id" value="' . $uid . '">')
@@ -239,17 +244,17 @@ final class Beheer
         $wijziging = (string) ($_POST['wijziging'] ?? '');
         $beheerder = get_current_user_id();
         try {
-            $k = Plugin::kern()->klussers;
-            match ($wijziging) {
-                'goedkeuren' => $k->goedkeuren($uid, $beheerder),
-                'afkeuren' => $k->afkeuren($uid, $beheerder, 'door beheerder'),
-                'blokkeren' => $k->blokkeren($uid, $beheerder, 'door beheerder'),
-                default => throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Onbekende actie.'),
-            };
-            do_action('klusmaat_klusser_status_gewijzigd', $uid, ['goedkeuren' => 'goedgekeurd', 'afkeuren' => 'afgekeurd', 'blokkeren' => 'geblokkeerd'][$wijziging], $beheerder);
+            if ($wijziging === 'goedkeuren') {
+                Plugin::kern()->klussers->goedkeuren($uid, $beheerder);
+                do_action('klusmaat_klusser_status_gewijzigd', $uid, 'goedgekeurd', $beheerder);
+            } elseif ($wijziging === 'afkeuren' || $wijziging === 'blokkeren') {
+                Besluit::neem($uid, $wijziging === 'afkeuren' ? 'afgekeurd' : 'geblokkeerd', sanitize_key((string) ($_POST['grond'] ?? '')), sanitize_textarea_field(wp_unslash((string) ($_POST['uitleg'] ?? ''))), $beheerder);
+            } else {
+                throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Onbekende actie.');
+            }
             self::terug('klusmaat-klussers', 'Klusser bijgewerkt.');
         } catch (KlusmaatFout $f) {
-            self::terug('klusmaat-klussers', $f->getMessage(), false);
+            self::terug('klusmaat-klussers', $f->getMessage(), false, empty($_POST['terug']) ? [] : ['klusser' => $uid]);
         }
     }
 

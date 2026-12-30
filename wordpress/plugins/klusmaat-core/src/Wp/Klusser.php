@@ -267,10 +267,10 @@ final class Klusser
         if ($status !== 'goedgekeurd') {
             $tekst = match ($status) {
                 'nieuw' => ['Je aanmelding wordt bekeken', 'Zodra je bent goedgekeurd, zie je hier de klussen in jouw regio. Dat is nog niet gebeurd.'],
-                'afgekeurd' => ['Je aanmelding is niet goedgekeurd', 'Je kunt geen klussen oppakken. Vragen? Neem contact met ons op.'],
-                default => ['Je account is geblokkeerd', 'Je kunt geen klussen oppakken. Neem contact met ons op voor meer informatie.'],
+                'afgekeurd' => ['Je aanmelding is niet goedgekeurd', 'Je kunt geen klussen oppakken.' . (Besluit::van($uid) === null ? ' Vragen? Neem contact met ons op.' : '')],
+                default => ['Je account is geblokkeerd', 'Je kunt geen klussen oppakken en je profiel staat niet op de site.' . (Besluit::van($uid) === null ? ' Neem contact met ons op voor meer informatie.' : '')],
             };
-            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . ($status === 'nieuw' ? Wijziging::blok($uid) . Bedrijf::blok($uid) : '') . $uitloggen);
+            return Weergave::pagina($h . '<div class="km-bon"><div class="km-bon-kop"><h2>' . esc_html($tekst[0]) . '</h2></div><p>' . esc_html($tekst[1]) . '</p></div>' . ($status === 'nieuw' ? Wijziging::blok($uid) . Bedrijf::blok($uid) : (($_GET['bezwaar'] ?? '') === 'ok' ? Weergave::melding('Je bezwaar is verstuurd.', 'goed') : '') . Besluit::voorKlusser($uid)) . $uitloggen);
         }
 
         $i = Instellingen::alle();

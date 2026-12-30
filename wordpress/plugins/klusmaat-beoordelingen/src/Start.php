@@ -8,7 +8,7 @@ use Klusmaat\Core\Wp\WpCatalogus;
 
 final class Start
 {
-    private const VERSIE = '0.1.0';
+    private const VERSIE = '0.2.0';
     private const PAGINA = 'klusmaat_beoordelen_pagina';
 
     public static function haken(): void

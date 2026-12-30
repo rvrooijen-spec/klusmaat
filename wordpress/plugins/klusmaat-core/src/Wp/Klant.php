@@ -220,6 +220,7 @@ final class Klant
         $h .= Weergave::veld('postcode', 'Postcode', $w['postcode'], $f, 'text', ['autocomplete' => 'postal-code']);
         $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er nooit meer dan het aantal dat op blad 1 staat.</p>';
         $h .= '<p class="km-hulp-klein">Klussers op Klusmaat zijn bedrijven. De afspraak over je klus maak je met de klusser, niet met Klusmaat.</p>';
+        $h .= '<p class="km-hulp-klein">Lees hoe we met je gegevens omgaan in de <a href="' . esc_url(Plugin::url('privacy')) . '" target="_blank" rel="noopener">privacyverklaring</a>. Als je verstuurt, gelden de <a href="' . esc_url(Plugin::url('voorwaarden')) . '" target="_blank" rel="noopener">voorwaarden</a>.</p>';
         $h .= Weergave::knop('Werkbon versturen');
         $h .= '</div></form>' . Weergave::nummerScript();
         return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij.</p>' . $h);

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Mail;
 
+use Klusmaat\Core\Wp\Besluit;
 use Klusmaat\Core\Wp\Instellingen as KernInstellingen;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Weergave;
@@ -123,7 +124,7 @@ final class Gebeurtenissen
             $k = KernInstellingen::alle();
             $ctx = [
                 'voornaam' => self::voornaam($u->display_name), 'naam' => $u->display_name, 'dashboard_url' => Kern::url('dashboard'),
-                'saldo' => Kern::kern()->credits->saldo($uid), 'kosten' => (int) $k['kosten_per_klus'],
+                'saldo' => Kern::kern()->credits->saldo($uid), 'kosten' => (int) $k['credits_aan'] === 1 ? (int) $k['kosten_per_klus'] : 0, 'reden' => Besluit::rijen($uid),
             ];
             Verzender::stuur($type, $u->user_email, $ctx, $type === 'klusser_goedgekeurd' ? ['afmelden_user' => $uid] : []);
         });

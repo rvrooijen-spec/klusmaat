@@ -121,7 +121,8 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-voet { max-width: var(--km-breedte); margin-inline: auto; padding: 24px var(--km-ruimte-5);
   display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 15px; color: var(--km-potlood); }
 .km-voet a { color: var(--km-inkt); }
-.km-voet-links { display: flex; gap: 20px; }
+.km-voet-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.km-voet-links a { white-space: nowrap; }
 
 /* Kleine schermen: de doorslagen schuiven minder ver op. */
 @media (max-width: 640px) {
@@ -435,3 +436,9 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 .km-wiewat { margin-top: 24px; padding: 18px 20px; background: var(--km-papier); }
 .km-wiewat h3 { margin: 0 0 8px; font-size: 20px; }
 .km-wiewat p { margin: 0 0 8px; }
+
+/* Gewone tekstpagina's, zoals voorwaarden en privacy */
+body.page:not(.klusmaat-pagina) main.km-smal { padding-block: 24px 88px; }
+body.page:not(.klusmaat-pagina) main.km-smal > .wp-block-post-title { margin: 0 0 28px; font-size: clamp(34px, 5vw, 60px); line-height: 1; font-weight: 850; letter-spacing: -1.5px; }
+body.page:not(.klusmaat-pagina) .wp-block-post-content h2 { margin-block: 40px 12px; font-size: clamp(24px, 3vw, 32px); line-height: 1.1; }
+body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8px; }

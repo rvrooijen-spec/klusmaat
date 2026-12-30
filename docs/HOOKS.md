@@ -50,3 +50,14 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 
 Bruikbare hulpen: `Klusmaat\Core\Wp\Plugin::url($sleutel, $args)`, `Plugin::kern()` (aanvragen, credits, klussers), `WpCatalogus::plaatsen()/soorten()/categorieen()/soortVan()/metKinderen()`.
 Contactgegevens van klanten gaan nooit naar een klusser buiten het dashboard.
+
+Sinds uitgave 14 en 15:
+
+| Haak | Soort | Uitleg |
+|---|---|---|
+| klusmaat_klusser_bezwaar | actie | $userId: een geblokkeerde of afgekeurde klusser maakt bezwaar |
+| klusmaat_beheer_email | filter | adres voor mail aan de beheerder (klusmaat-mail) |
+| klusmaat_contact_onderaan | filter | html onder aan de contactpagina |
+
+Een klusser blokkeren of afkeuren gaat altijd via `Besluit::neem($uid, $status, $grond, $uitleg, $beheerder)`, nooit rechtstreeks via `kern()->klussers`: anders krijgt hij geen reden. Cijfer en tekst van een beoordeling wijzig je nooit.
+De teksten van Voorwaarden en Privacy staan in `klusmaat-regels/teksten/`. Pas je ze aan, hoog dan `Teksten::VERSIE` op. Een pagina die de beheerder zelf heeft aangepast, blijft staan.

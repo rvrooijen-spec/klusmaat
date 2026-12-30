@@ -37,6 +37,7 @@ final class Opslag
   cijfer tinyint(3) unsigned NOT NULL,
   tekst text NOT NULL,
   status varchar(12) NOT NULL DEFAULT 'nieuw',
+  reden varchar(12) NOT NULL DEFAULT '',
   aangemaakt_op datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY klus_klusser (aanvraag_id,user_id),
@@ -80,16 +81,22 @@ final class Opslag
         return (bool) $ok;
     }
 
-    public static function wijzig(int $id, int $cijfer, string $tekst, string $status, int $beheerder): void
+    /** Waarom een beoordeling niet meetelt. Een laag cijfer is geen reden. */
+    public const REDENEN = ['nep' => 'De klant heeft de klus niet echt gehad', 'verkeerd' => 'Gaat over een andere klusser', 'taal' => 'Beledigend, discriminerend of bedreigend', 'prive' => 'Er staan privégegevens in', 'verzoek' => 'De klant vroeg er zelf om'];
+
+    /** Cijfer en tekst staan vast zodra de klant ze verstuurt. Alleen of een beoordeling meetelt kan veranderen, en niet meetellen kan alleen met een reden. */
+    public static function zetStatus(int $id, string $status, string $reden, int $beheerder): bool
     {
         global $wpdb;
         $r = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . self::tabel() . ' WHERE id = %d', $id), ARRAY_A);
-        if (!$r || !isset(self::STATUS[$status])) {
-            return;
+        if (!$r || !isset(self::STATUS[$status]) || ($status === 'verborgen' && !isset(self::REDENEN[$reden]))) {
+            return false;
         }
-        $wpdb->update(self::tabel(), ['cijfer' => $cijfer, 'tekst' => $tekst, 'status' => $status], ['id' => $id]);
-        Kern::kern()->logboek->schrijf('beheerder', $beheerder, 'beoordeling_gewijzigd', 'klusser', (int) $r['user_id'], ['klus' => (int) $r['aanvraag_id'], 'cijfer_was' => (int) $r['cijfer'], 'cijfer' => $cijfer, 'status' => $status]);
+        $reden = $status === 'verborgen' ? $reden : '';
+        $wpdb->update(self::tabel(), ['status' => $status, 'reden' => $reden], ['id' => $id]);
+        Kern::kern()->logboek->schrijf('beheerder', $beheerder, 'beoordeling_gewijzigd', 'klusser', (int) $r['user_id'], array_filter(['klus' => (int) $r['aanvraag_id'], 'cijfer' => (int) $r['cijfer'], 'status' => $status, 'waarom' => $reden]));
         self::toets((int) $r['user_id']);
+        return true;
     }
 
     /** @return array{gemiddeld:float,aantal:int} */
@@ -163,17 +170,6 @@ final class Opslag
         update_user_meta($uid, self::VRIJ, time());
         do_action('klusmaat_klusser_pauze_gewijzigd');
         Kern::kern()->logboek->schrijf('beheerder', $beheerder, 'klusser_weer_toegelaten', 'klusser', $uid);
-    }
-
-    public static function verwijder(int $id, int $beheerder): void
-    {
-        global $wpdb;
-        $r = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . self::tabel() . ' WHERE id = %d', $id), ARRAY_A);
-        if ($r) {
-            $wpdb->delete(self::tabel(), ['id' => $id]);
-            Kern::kern()->logboek->schrijf('beheerder', $beheerder, 'beoordeling_verwijderd', 'klusser', (int) $r['user_id'], ['klus' => (int) $r['aanvraag_id'], 'cijfer' => (int) $r['cijfer']]);
-            self::toets((int) $r['user_id']);
-        }
     }
 
     /** Na een andere drempel of schaal: iedereen opnieuw bekijken. */

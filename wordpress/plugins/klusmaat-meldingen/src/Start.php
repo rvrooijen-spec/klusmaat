@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Meldingen;
 
+use Klusmaat\Core\Wp\Besluit;
 use Klusmaat\Core\Wp\Plugin as Kern;
 use Klusmaat\Core\Wp\Wijziging;
 
@@ -41,6 +42,17 @@ final class Start
             return $m;
         }, 10);
         add_filter('klusmaat_telegram_actie', static fn ($uit, string $naam, string $gegeven) => $uit ?? (in_array($naam, ['wijziging_goed', 'wijziging_af'], true) ? self::wijziging($gegeven, $naam === 'wijziging_goed') : null), 9, 3);
+        add_filter('klusmaat_telegram_actie', static function ($uit, string $naam, string $gegeven) {
+            if ($uit !== null || $naam !== 'klusser_af') {
+                return $uit;
+            }
+            [$id, $grond] = explode('.', $gegeven . '.', 2);
+            // Een oude knop heeft geen reden bij zich. Vraag er dan eerst om.
+            return isset(Besluit::GRONDEN[rtrim($grond, '.')]) ? self::besluit((int) $id, rtrim($grond, '.')) : self::actie('klusser_afvraag', (int) $id);
+        }, 9, 3);
+        add_action('klusmaat_klusser_bezwaar', static function (int $uid): void {
+            Wachtrij::zet('bezwaar', $uid);
+        });
         add_filter('klusmaat_telegram_actie', static fn ($uit, string $naam, string $gegeven) => $uit ?? self::actie($naam, (int) $gegeven), 10, 3);
     }
 
@@ -67,10 +79,13 @@ final class Start
             case 'klusser_goedvraag':
                 return ['melding' => 'Deze klusser kan dan klussen oppakken en ziet daarvan de gegevens van de klant. Zeker weten?', 'knoppen' => [[['Ja, keur goed', "klusser_goed:$id", 'success'], ['Nee', "klusser:$id"]]]];
             case 'klusser_afvraag':
-                return ['melding' => 'Deze klusser krijgt dan geen klussen. Terugdraaien kan in het beheer. Zeker weten?', 'knoppen' => [[['Ja, keur af', "klusser_af:$id", 'danger'], ['Nee', "klusser:$id"]]]];
+                $k = [];
+                foreach (['gegevens' => 'Gegevens kloppen niet', 'past_niet' => 'Past niet bij Klusmaat', 'regels' => 'Houdt zich niet aan de regels'] as $g => $t) {
+                    $k[] = [[$t, "klusser_af:$id.$g", 'danger']];
+                }
+                return ['melding' => 'Waarom keur je deze klusser af? Hij krijgt de reden per mail en kan bezwaar maken. Met een eigen uitleg erbij? Doe het dan in het beheer.', 'knoppen' => array_merge($k, [[['Niet afkeuren', "klusser:$id"]]])];
             case 'klusser_goed':
-            case 'klusser_af':
-                return self::besluit($id, $naam === 'klusser_goed');
+                return self::besluit($id, '');
         }
         return null;
     }
@@ -89,15 +104,19 @@ final class Start
     }
 
     /** Alleen voor wie nog wacht. Een oude knop kan zo nooit een blokkade opheffen. @return array<string,mixed> */
-    private static function besluit(int $id, bool $goed): array
+    private static function besluit(int $id, string $grond): array
     {
         $k = Kern::kern()->klussers;
         if ($k->status($id) !== 'nieuw') {
             return ['melding' => 'Over deze klusser is al besloten.'] + (Kaart::klusser($id) ?? ['knoppen' => []]);
         }
-        $goed ? $k->goedkeuren($id, self::ik()) : $k->afkeuren($id, self::ik(), 'via Telegram');
-        do_action('klusmaat_klusser_status_gewijzigd', $id, $goed ? 'goedgekeurd' : 'afgekeurd', self::ik());
-        return ['melding' => Kaart::naam($id) . ' is ' . ($goed ? 'goedgekeurd.' : 'afgekeurd.')] + (Kaart::klusser($id) ?? ['knoppen' => []]);
+        if ($grond === '') {
+            $k->goedkeuren($id, self::ik());
+            do_action('klusmaat_klusser_status_gewijzigd', $id, 'goedgekeurd', self::ik());
+        } else {
+            Besluit::neem($id, 'afgekeurd', $grond, '', self::ik());
+        }
+        return ['melding' => Kaart::naam($id) . ' is ' . ($grond === '' ? 'goedgekeurd.' : 'afgekeurd.')] + (Kaart::klusser($id) ?? ['knoppen' => []]);
     }
 
     /** @return array<string,mixed> */

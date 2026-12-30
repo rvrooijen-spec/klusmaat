@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Klusmaat\Mail;
 
+use Klusmaat\Core\Wp\Besluit;
+
 /** De inhoud van elk mailtype. Geeft de opbouw terug die Sjabloon opmaakt. */
 final class Berichten
 {
@@ -45,15 +47,17 @@ final class Berichten
                 $m['slot'] = ['Zodra je bent goedgekeurd, krijg je een mail met je eerste klussen.'];
                 break;
             case 'klusser_goedgekeurd':
-                $m['blokken'] = [['kop' => 'Zo werkt het', 'rijen' => [['Je credits', (string) ($ctx['saldo'] ?? 0)], ['Een klus oppakken kost', ($ctx['kosten'] ?? 1) . ' credit']]]];
+                $m['blokken'] = [['kop' => 'Zo werkt het', 'rijen' => (int) ($ctx['kosten'] ?? 1) > 0 ? [['Je credits', (string) ($ctx['saldo'] ?? 0)], ['Een klus oppakken kost', ($ctx['kosten'] ?? 1) . ' credit']] : [['Een klus oppakken', 'Gratis']]]];
                 $m['knop'] = ['Naar mijn klussen', (string) $ctx['dashboard_url']];
                 $m['slot'] = ['Pak alleen klussen op die je echt wilt doen. Bel de klant meteen na het oppakken.'];
                 break;
             case 'klusser_afgekeurd':
-                $m['slot'] = ['Heb je vragen of denk je dat dit niet klopt? Antwoord dan op deze mail.'];
-                break;
             case 'klusser_geblokkeerd':
-                $m['slot'] = ['Denk je dat dit niet klopt? Antwoord dan op deze mail, dan kijken we er samen naar.'];
+                if (!empty($ctx['reden'])) {
+                    $m['blokken'] = [['kop' => 'Waarom', 'rijen' => $ctx['reden']]];
+                }
+                $m['knop'] = ['Bekijk of maak bezwaar', (string) $ctx['dashboard_url']];
+                $m['slot'] = [($type === 'klusser_geblokkeerd' ? 'Je ziet geen nieuwe klussen meer en je profiel staat niet meer op de site. ' : '') . 'Ben je het er niet mee eens? Log in en leg uit waarom. We kijken er opnieuw naar en antwoorden binnen 14 dagen.', 'Komen we er samen niet uit? Dan kun je naar de rechter. Je kunt ook melding doen bij de ACM, via acm.nl.'];
                 break;
             case 'klusser_opgepakt':
                 $m['blokken'] = [['kop' => 'De klus', 'rijen' => array_merge($klus, [['Je credits', (string) ($ctx['saldo'] ?? 0)]])]];
@@ -123,6 +127,7 @@ final class Berichten
             'voornaam' => 'Jan', 'naam' => 'Jan de Vries', 'plaats' => 'Roosendaal', 'klus_soort' => 'Binnen schilderen', 'wanneer' => 'Binnen een week',
             'omschrijving_kort' => 'Woonkamer en gang schilderen, ongeveer 40 m2.', 'link' => home_url('/mijn-klus/?k=voorbeeld'), 'dashboard_url' => $dash,
             'beheer_url' => admin_url('admin.php?page=klusmaat-klussers'), 'saldo' => 5, 'kosten' => 1, 'max' => 3, 'n' => 1, 'plekken' => 2, 'aantal' => 3, 'velden' => 'e-mailadres en 06-nummer',
+            'reden' => [['Reden', Besluit::GRONDEN['klachten']], ['Uitleg', 'Twee klanten lieten weten dat je niet op je afspraak kwam.']],
             'meldingen' => ['Voorbeeld: het saldo van klusser 3 klopt niet met de boekingen.'],
             'lijst' => [
                 ['klus_soort' => 'Binnen schilderen', 'plaats' => 'Roosendaal', 'omschrijving_kort' => 'Woonkamer en gang schilderen.', 'plekken' => 3],

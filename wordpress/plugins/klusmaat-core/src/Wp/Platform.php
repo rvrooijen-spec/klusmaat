@@ -50,8 +50,10 @@ final class Platform
             . '<dt>Telefoon</dt><dd><a href="tel:' . esc_attr($i['eigen_telefoon']) . '">' . esc_html($i['eigen_telefoon']) . '</a>' . ($i['eigen_tijden'] !== '' ? '<br>' . esc_html($i['eigen_tijden']) : '') . '</dd>'
             . '<dt>KVK-nummer</dt><dd>' . esc_html($i['eigen_kvk']) . '</dd><dt>Btw-nummer</dt><dd>' . esc_html($i['eigen_btw']) . '</dd></dl>'
             . '<h2>Waarvoor kun je bij ons terecht?</h2><p>' . esc_html(self::rollen()) . '</p>'
+            . '<p>Dit is ook ons contactpunt voor de ACM en andere autoriteiten. Je kunt ons in het Nederlands en het Engels schrijven.</p>'
             . ($i['eigen_klachten'] !== '' ? '<h2>Klacht?</h2><p>' . nl2br(esc_html($i['eigen_klachten'])) . '</p>' : '');
         // De tekst waarmee de pagina is aangemaakt ("volgt voordat Klusmaat open gaat") klopt dan niet meer.
+        $h .= (string) apply_filters('klusmaat_contact_onderaan', '');
         return str_contains($inhoud, 'Deze pagina volgt voordat Klusmaat open gaat') ? $h : $inhoud . $h;
     }
 
