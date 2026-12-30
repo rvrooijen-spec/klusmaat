@@ -479,3 +479,17 @@ body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8p
   .home .km-stappen { gap: 12px; }
   .home .km-sectiekop { margin-bottom: 20px; }
 }
+
+/* Stand per klus en gekozen klusser */
+.km-stand { border-top: 1px solid var(--km-rijlijn); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.km-stand .km-acties { align-items: flex-end; }
+.km-stand select.km-veld, .km-stand input.km-veld { font-size: 20px; width: auto; max-width: 100%; }
+.km-stand-datum { display: flex; flex-direction: column; }
+.km-stand-datum[hidden] { display: none; }
+.km-klus .km-betaald { align-self: flex-start; background: var(--km-markeer); }
+.km-lijst > li { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid var(--km-rijlijn); }
+.km-lijst > li > dl { align-self: stretch; }
+
+.km-pagina [hidden] { display: none !important; }
+#km-keuze:empty { display: none; }
+@media (max-width: 640px) { .km-pagina .km-bon-kop h2 { font-size: 26px; overflow-wrap: anywhere; min-width: 0; } }

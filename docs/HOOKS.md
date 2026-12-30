@@ -61,3 +61,16 @@ Sinds uitgave 14 en 15:
 
 Een klusser blokkeren of afkeuren gaat altijd via `Besluit::neem($uid, $status, $grond, $uitleg, $beheerder)`, nooit rechtstreeks via `kern()->klussers`: anders krijgt hij geen reden. Cijfer en tekst van een beoordeling wijzig je nooit.
 De teksten van Voorwaarden en Privacy staan in `klusmaat-regels/teksten/`. Pas je ze aan, hoog dan `Teksten::VERSIE` op. Een pagina die de beheerder zelf heeft aangepast, blijft staan.
+
+Sinds uitgave 17:
+
+| Haak | Soort | Uitleg |
+|---|---|---|
+| klusmaat_klus_gekozen | actie | $klusId, $userId: de klant koos deze klusser. Daarna volgt klusmaat_klus_gesloten met 'gekozen' |
+| klusmaat_klus_heropend | actie | $klusId, $wasGekozen: de klant draaide zijn keuze terug |
+| klusmaat_klus_klaar | actie | $klusId, $userId: de klusser zette zijn klus op Klaar |
+| klusmaat_keuze_vast | filter | false, $klusId, $gekozen: true als terugdraaien niet meer kan (klusmaat-beoordelingen) |
+| klusmaat_push_adres_geldig | filter (klusmaat-push) | $goed, $adres: alleen voor tests |
+
+`Plugin::passend($klus)` geeft de klussers bij wie een klus past. Koos de klant iemand, dan geeft de kern zijn gegevens niet meer aan de andere klussers.
+Meldingen op een toestel (klusmaat-push): het seintje is leeg. De telefoon haalt de tekst op bij `/wp-json/klusmaat-push/v1/ophalen` en bewijst zich met zijn eigen adres. Zet nooit gegevens van een klant in een melding.

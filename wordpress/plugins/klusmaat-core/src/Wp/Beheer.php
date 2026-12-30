@@ -159,7 +159,7 @@ final class Beheer
             echo '<tr><td>' . (int) $k['id'] . '</td><td><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong><br>' . ($weg ? '<em>gewist</em>' : nl2br(esc_html(mb_strimwidth((string) $k['omschrijving'], 0, 220, '...'))) . (string) apply_filters('klusmaat_klus_details', '', $k, 'beheer', '')) . '</td>';
             echo '<td>' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</td><td>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</td>';
             echo '<td>' . ($weg ? '<em>gewist</em>' : esc_html((string) $k['naam']) . '<br>' . esc_html(Telefoon::tekst($k)) . '<br>' . esc_html((string) $k['email']) . '<br>' . esc_html((string) $k['adres'] . ', ' . $k['postcode']) . '<br><span class="km-klein">Bellen: ' . esc_html(mb_strtolower(Weergave::belmomenten((string) $k['bel_momenten']))) . '</span>') . '</td>';
-            echo '<td>' . ($k['status'] === 'open' ? 'Open' : 'Gesloten') . '</td><td>' . (int) $k['opgepakt_aantal'] . ' van ' . (int) $k['max_klussers'] . '</td><td>' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</td><td>';
+            echo '<td>' . ($k['status'] === 'open' ? 'Open' : 'Gesloten') . '</td><td>' . (int) $k['opgepakt_aantal'] . ' van ' . (int) $k['max_klussers'] . ((int) $k['gekozen_id'] > 0 ? '<br><strong>Gekozen:</strong> ' . esc_html(get_userdata((int) $k['gekozen_id'])->display_name ?? 'Verwijderd') : '') . '</td><td>' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</td><td>';
             if ($k['status'] === 'open') {
                 echo self::formulierStart('klusmaat_klus_sluiten', '<input type="hidden" name="klus_id" value="' . (int) $k['id'] . '">') . '<button class="button">Sluiten</button></form>';
             }
@@ -295,7 +295,7 @@ final class Beheer
     }
 
     private const ACTIES = [
-        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt', 'klus_verlengd' => 'Klus langer open gehouden', 'wachtwoord_gekozen' => 'Nieuw wachtwoord gekozen',
+        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt', 'klusser_gekozen' => 'Klant koos een klusser', 'klus_heropend' => 'Klus weer open gezet', 'klus_stand' => 'Klusser hield zijn klus bij', 'klus_verlengd' => 'Klus langer open gehouden', 'wachtwoord_gekozen' => 'Nieuw wachtwoord gekozen',
         'klusser_aangemeld' => 'Klusser aangemeld', 'klusser_goedgekeurd' => 'Klusser goedgekeurd', 'klusser_opnieuw_goedgekeurd' => 'Klusser opnieuw goedgekeurd',
         'klusser_afgekeurd' => 'Klusser afgekeurd', 'klusser_geblokkeerd' => 'Klusser geblokkeerd', 'credits_geboekt' => 'Credits geboekt',
         'klussen_geanonimiseerd' => 'Oude klussen gewist', 'gegevens_gewist_op_verzoek' => 'Gegevens gewist op verzoek',

@@ -32,7 +32,7 @@ final class Berichten
                 $m['knop'] = ['Bekijk mijn klus', (string) $ctx['link']];
                 $m['slot'] = [
                     'Wat gebeurt er nu? Een klusser die je klus oppakt, belt of appt je op het nummer dat je hebt ingevuld. Dat zijn er maximaal ' . ($ctx['max'] ?? 3) . '. Jij kiest met wie je verder gaat.',
-                    'Bewaar deze mail. Met de knop hierboven zie je welke klussers je klus hebben opgepakt en sluit je de klus als hij klaar is. We bewaren je link nergens, dus we kunnen hem niet opnieuw sturen.',
+                    'Bewaar deze mail. Met de knop hierboven zie je welke klussers je klus hebben opgepakt en kies je wie de klus gaat doen. We bewaren je link nergens, dus we kunnen hem niet opnieuw sturen.',
                 ];
                 $m['regels'] = [['Je persoonlijke link', (string) $ctx['link']]];
                 break;
@@ -40,7 +40,7 @@ final class Berichten
                 $m['blokken'] = [['kop' => 'Jouw klus', 'rijen' => array_merge($klus, [['Klusser', ($ctx['n'] ?? 1) . ' van maximaal ' . ($ctx['max'] ?? 3)]])]];
                 $m['slot'] = [
                     'Wie het is, zie je met je persoonlijke link. Die staat in de mail die je kreeg toen je de werkbon invulde.',
-                    'Is de klus geregeld? Sluit hem dan met diezelfde link, zodat er geen klussers meer bellen.',
+                    'Weet je wie je klus gaat doen? Kies hem dan met diezelfde link. De andere klussers krijgen bericht en bellen je niet meer.',
                 ];
                 break;
             case 'klusser_ontvangen':

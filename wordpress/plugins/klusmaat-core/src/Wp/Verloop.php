@@ -30,7 +30,7 @@ final class Verloop
     }
 
     /** @param array<string,mixed> $klus */
-    private static function link(array $klus): string
+    public static function link(array $klus): string
     {
         $deel = (int) $klus['id'] . '-' . strtotime($klus['vraag_op'] . ' UTC');
         return Plugin::url('mijn_klus', ['v' => $deel . '-' . self::teken($deel)]);

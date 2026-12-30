@@ -30,6 +30,12 @@ final class Start
                 Wachtrij::zet('gesloten', (int) $klus);
             }
         }, 50, 2);
+        add_action('klusmaat_klus_gekozen', static function ($klus, $uid): void {
+            Wachtrij::zet('gekozen', (int) $klus, (string) (int) $uid);
+        }, 50, 2);
+        add_action('klusmaat_klus_heropend', static function ($klus): void {
+            Wachtrij::zet('heropend', (int) $klus);
+        }, 50);
         add_action('klusmaat_beoordeling_gegeven', static function ($klus, $uid, $cijfer): void {
             Wachtrij::zet('cijfer', (int) $klus, (int) $uid . '.' . (int) $cijfer);
         }, 50, 3);

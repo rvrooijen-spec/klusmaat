@@ -32,6 +32,8 @@ final class Kaart
             'bezwaar' => 'Een klusser maakt bezwaar. Lees het in het beheer en antwoord binnen 14 dagen.',
             'wijziging' => '',
             'opgepakt' => 'Klus opgepakt door ' . self::naam((int) $extra),
+            'gekozen' => 'Klant heeft gekozen voor ' . self::naam((int) $extra),
+            'heropend' => 'Klant zet zijn klus weer open',
             'gesloten' => 'Klant heeft zijn klus gesloten',
             'cijfer' => self::cijfer($extra),
             default => '',

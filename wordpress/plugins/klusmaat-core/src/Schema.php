@@ -13,10 +13,10 @@ final class Schema
 {
     /** Kolommen per tabel; de tests vergelijken beide varianten hiermee. */
     public const KOLOMMEN = [
-        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op', 'verlengd_op', 'vraag_op'],
+        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op', 'verlengd_op', 'vraag_op', 'gekozen_id'],
         'klussers' => ['user_id', 'status', 'saldo', 'aangemaakt_op'],
         'credit_boekingen' => ['id', 'user_id', 'delta', 'saldo_na', 'reden', 'toelichting', 'aanvraag_id', 'actor_id', 'aangemaakt_op'],
-        'ontgrendelingen' => ['id', 'aanvraag_id', 'user_id', 'kosten', 'aangemaakt_op'],
+        'ontgrendelingen' => ['id', 'aanvraag_id', 'user_id', 'kosten', 'aangemaakt_op', 'stand', 'stand_op', 'afspraak_op'],
         'logboek' => ['id', 'tijd', 'actor_type', 'actor_id', 'actie', 'object_type', 'object_id', 'details', 'hash'],
     ];
 
@@ -47,6 +47,7 @@ final class Schema
   geanonimiseerd_op datetime DEFAULT NULL,
   verlengd_op datetime DEFAULT NULL,
   vraag_op datetime DEFAULT NULL,
+  gekozen_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY token_hash (token_hash),
   KEY status_plaats (status,plaats_id)
@@ -77,6 +78,9 @@ final class Schema
   user_id bigint(20) unsigned NOT NULL,
   kosten int(11) NOT NULL,
   aangemaakt_op datetime NOT NULL,
+  stand varchar(12) NOT NULL DEFAULT '',
+  stand_op datetime DEFAULT NULL,
+  afspraak_op date DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY aanvraag_user (aanvraag_id,user_id),
   KEY user_id (user_id)
@@ -142,7 +146,8 @@ final class Schema
   gesloten_op TEXT,
   geanonimiseerd_op TEXT,
   verlengd_op TEXT,
-  vraag_op TEXT
+  vraag_op TEXT,
+  gekozen_id INTEGER NOT NULL DEFAULT 0
 )",
             "CREATE TABLE {$p}klussers (
   user_id INTEGER PRIMARY KEY,
@@ -167,6 +172,9 @@ final class Schema
   user_id INTEGER NOT NULL,
   kosten INTEGER NOT NULL,
   aangemaakt_op TEXT NOT NULL,
+  stand TEXT NOT NULL DEFAULT '',
+  stand_op TEXT,
+  afspraak_op TEXT,
   UNIQUE (aanvraag_id, user_id)
 )",
             "CREATE TABLE {$p}logboek (

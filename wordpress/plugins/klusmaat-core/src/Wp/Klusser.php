@@ -301,17 +301,22 @@ final class Klusser
         }
 
         $mijn = $kern->aanvragen->mijnKlussen($uid);
-        $h .= '<h2 class="km-sectiekop km-klein">Mijn opgepakte klussen</h2>';
+        $h .= '<h2 class="km-sectiekop km-klein" id="km-mijn">Mijn opgepakte klussen</h2>' . Stand::melding();
+        $klaar = [];
         if ($mijn === []) {
             $h .= '<p>Je hebt nog geen klussen opgepakt.</p>';
         } else {
             $h .= '<ul class="km-klussen">';
             foreach ($mijn as $k) {
-                $h .= '<li class="km-klus"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
+                if (Stand::afgerond($k)) {
+                    $klaar[] = $k;
+                    continue;
+                }
+                $h .= '<li class="km-klus" id="klus-' . (int) $k['id'] . '"><div class="km-klus-kop"><strong>' . esc_html(WpCatalogus::naam((int) $k['klustype_id'], WpCatalogus::KLUSTYPE)) . '</strong> in ' . esc_html(WpCatalogus::naam((int) $k['plaats_id'], WpCatalogus::PLAATS)) . '</div>';
                 $h .= '<p>' . nl2br(esc_html((string) $k['omschrijving'])) . '</p>';
-                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd>' . implode(' of ', array_map(static fn (string $n): string => '<a href="tel:+' . esc_attr(Telefoon::internationaal($n)) . '">' . esc_html($n) . '</a>', array_filter(Telefoon::van($k)))) . '</dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . Contact::naarKlant($k) . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . '</li>';
+                $h .= '<dl class="km-gegevens"><dt>Klant</dt><dd>' . esc_html((string) $k['naam']) . '</dd><dt>Telefoon</dt><dd>' . implode(' of ', array_map(static fn (string $n): string => '<a href="tel:+' . esc_attr(Telefoon::internationaal($n)) . '">' . esc_html($n) . '</a>', array_filter(Telefoon::van($k)))) . '</dd><dt>Bellen</dt><dd>' . esc_html(Weergave::belmomenten((string) $k['bel_momenten'])) . '</dd><dt>E-mail</dt><dd>' . esc_html((string) $k['email']) . '</dd><dt>Adres</dt><dd>' . esc_html((string) $k['adres']) . ', ' . esc_html((string) $k['postcode']) . '</dd><dt>Wanneer</dt><dd>' . esc_html(Weergave::moment((string) $k['gewenst_moment'])) . '</dd><dt>Opgepakt op</dt><dd>' . esc_html(Weergave::datum((string) $k['opgepakt_op'])) . '</dd></dl>' . Contact::naarKlant($k) . (string) apply_filters('klusmaat_klus_details', '', $k, 'klusser', '') . Stand::formulier($k, $uid) . '</li>';
             }
-            $h .= '</ul>';
+            $h .= '</ul>' . (count($klaar) === count($mijn) ? '<p>Je bent nu nergens mee bezig.</p>' : '') . Stand::lijstAfgerond($klaar, $uid);
         }
 
         $boekingen = array_slice($kern->credits->overzicht($uid), 0, 15);

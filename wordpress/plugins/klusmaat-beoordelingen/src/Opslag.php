@@ -57,7 +57,7 @@ final class Opslag
     {
         global $wpdb;
         $al = array_map('intval', $wpdb->get_col($wpdb->prepare('SELECT user_id FROM ' . self::tabel() . ' WHERE aanvraag_id = %d', $aanvraagId)));
-        return array_values(array_diff(Kern::kern()->aanvragen->klussersVan($aanvraagId), $al));
+        return array_values(array_diff(Kern::kern()->aanvragen->teBeoordelen($aanvraagId), $al));
     }
 
     public static function aantalVan(int $aanvraagId): int

@@ -363,27 +363,35 @@ JS;
         $h .= '<dt>Geplaatst op</dt><dd>' . esc_html(Weergave::datum((string) $klus['aangemaakt_op'])) . '</dd>';
         $h .= '<dt>Jouw gegevens</dt><dd>' . esc_html((string) $klus['naam']) . ', ' . esc_html(Telefoon::tekst($klus)) . ', ' . esc_html((string) $klus['adres']) . ', ' . esc_html((string) $klus['postcode']) . '</dd>';
         $h .= '</dl>' . (string) apply_filters('klusmaat_klus_details', '', $klus, 'klant', $token) . '</div>';
+        $h .= Keuze::melding();
         if (!$open) {
-            $h .= (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
+            $b = (string) apply_filters('klusmaat_mijnklus_gesloten', '', $klus, $token);
+            $h .= $b !== '' && Keuze::nogBezig($klus)
+                ? '<details class="km-vast"' . (($_POST['km_actie'] ?? '') === 'beoordelen' ? ' open' : '') . '><summary>Is de klus klaar? Geef dan je beoordeling</summary>' . $b . '</details>' // phpcs:ignore WordPress.Security.NonceVerification
+                : $b;
         }
 
-        $h .= Verloop::blok($klus, $token);
+        $h .= Keuze::blok($klus, $token) . Verloop::blok($klus, $token);
         $h .= self::nummerVraag($klus, $token);
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];
+        if ((int) $klus['gekozen_id'] > 0) {
+            // Wie de klus doet, staat vooraan.
+            usort($klussers, static fn (array $a, array $b): int => ((int) $b['user_id'] === (int) $klus['gekozen_id']) <=> ((int) $a['user_id'] === (int) $klus['gekozen_id']));
+        }
         if ($klussers === []) {
             $h .= '<p>Nog niemand. Zodra een klusser je klus oppakt, staat hier zijn naam en belt of appt hij je.</p>';
         } else {
             $h .= '<ul class="km-lijst">';
             foreach ($klussers as $r) {
                 $u = get_userdata((int) $r['user_id']);
-                $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> heeft je klus opgepakt op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.' . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus) . '</li>';
+                $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> heeft je klus opgepakt op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.' . Stand::voorKlant($r) . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus) . Keuze::knop($klus, (int) $r['user_id'], $token) . '</li>';
             }
             $h .= '</ul>' . Platform::wieDoetWat();
         }
         if ($open) {
             $h .= '<form method="post" action="' . esc_url(Plugin::url('mijn_klus')) . '" class="km-acties">' . Weergave::verborgen('klus_sluiten', 'km_sluiten')
-                . '<input type="hidden" name="k" value="' . esc_attr($token) . '">' . Weergave::knop('Klus sluiten') . '<p class="km-hulp-klein">Sluit je klus als hij klaar is of als je geen klusser meer nodig hebt.</p></form>';
+                . '<input type="hidden" name="k" value="' . esc_attr($token) . '">' . '<button class="km-knop' . ($klussers === [] ? '' : ' km-knop-rand') . '" type="submit">Klus sluiten</button><p class="km-hulp-klein">' . ($klussers === [] ? 'Sluit je klus als je geen klusser meer nodig hebt.' : 'Doet geen van deze klussers je klus, en heb je niemand meer nodig? Sluit hem dan.') . '</p></form>';
         }
         return Weergave::pagina($h);
     }

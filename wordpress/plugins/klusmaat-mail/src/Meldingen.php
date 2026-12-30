@@ -42,18 +42,7 @@ final class Meldingen
     /** @return list<int> Goedgekeurde klussers die deze klus mogen zien, met meldingen niet uit. */
     private static function ontvangers(array $klus, string $voorkeur): array
     {
-        $uit = [];
-        foreach (get_users(['role' => Kern::ROL_KLUSSER, 'fields' => 'ID', 'number' => 500]) as $uid) {
-            $uid = (int) $uid;
-            if (Kern::kern()->klussers->status($uid) !== 'goedgekeurd' || Kern::pauze($uid) !== '' || self::voorkeur($uid) !== $voorkeur) {
-                continue;
-            }
-            $plaatsen = array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true));
-            if (in_array((int) $klus['plaats_id'], $plaatsen, true) && in_array((int) $klus['klustype_id'], WpCatalogus::typenVan($uid), true)) {
-                $uit[] = $uid;
-            }
-        }
-        return $uit;
+        return array_values(array_filter(Kern::passend($klus), static fn (int $uid): bool => self::voorkeur($uid) === $voorkeur));
     }
 
     private static function magNogKrijgen(int $uid): bool

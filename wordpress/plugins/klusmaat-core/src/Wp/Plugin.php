@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.4.9';
+    public const VERSIE = '0.4.10';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -54,6 +54,9 @@ final class Plugin
         Platform::haken();
         Verloop::haken();
         Besluit::haken();
+        Keuze::haken();
+        Stand::haken();
+        Cijfers::haken();
         Wachtwoord::haken();
         Postcode::haken();
         if (is_admin()) {
@@ -80,6 +83,22 @@ final class Plugin
     public static function pauze(int $uid): string
     {
         return (string) apply_filters('klusmaat_klusser_pauze', '', $uid);
+    }
+
+    /** Goedgekeurde klussers bij wie deze klus past: hun plaats, hun vak, en niet op pauze. @param array<string,mixed> $klus @return list<int> */
+    public static function passend(array $klus): array
+    {
+        $uit = [];
+        foreach (get_users(['role' => self::ROL_KLUSSER, 'fields' => 'ID', 'number' => 500]) as $uid) {
+            $uid = (int) $uid;
+            if (self::kern()->klussers->status($uid) !== 'goedgekeurd' || self::pauze($uid) !== '') {
+                continue;
+            }
+            if (in_array((int) $klus['plaats_id'], array_map('intval', (array) get_user_meta($uid, 'klusmaat_plaatsen', true)), true) && in_array((int) $klus['klustype_id'], WpCatalogus::typenVan($uid), true)) {
+                $uit[] = $uid;
+            }
+        }
+        return $uit;
     }
 
     public static function kern(): Kern

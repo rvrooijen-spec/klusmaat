@@ -18,6 +18,21 @@ final class Start
         Tonen::haken();
         Beheer::haken();
         add_action('klusmaat_klus_gesloten', [self::class, 'gesloten'], 10, 2);
+        // Koos de klant een klusser, dan begint het werk pas. Vraag het als de klusser zegt dat hij klaar is, en anders na een maand.
+        add_action('klusmaat_klus_gekozen', static function (int $klus): void {
+            wp_schedule_single_event(time() + 30 * DAY_IN_SECONDS, 'klusmaat_beoordeling_vraag', [$klus]);
+        });
+        add_action('klusmaat_klus_klaar', static function (int $klus, int $uid): void {
+            if (in_array($uid, Opslag::open($klus), true) && (int) (Kern::kern()->aanvragen->volledig($klus)['gekozen_id'] ?? 0) === $uid) {
+                wp_clear_scheduled_hook('klusmaat_beoordeling_vraag', [$klus]);
+                wp_schedule_single_event(time() + Instellingen::alle()['mail_na_dagen'] * DAY_IN_SECONDS + MINUTE_IN_SECONDS, 'klusmaat_beoordeling_vraag', [$klus]);
+            }
+        }, 10, 2);
+        // Al beoordeeld? Dan is de keuze definitief.
+        add_filter('klusmaat_keuze_vast', static fn (bool $v, int $klus): bool => $v || Opslag::aantalVan($klus) > 0, 10, 2);
+        add_action('klusmaat_klus_heropend', static function (int $klus): void {
+            wp_clear_scheduled_hook('klusmaat_beoordeling_vraag', [$klus]);
+        });
         add_action('klusmaat_beoordeling_vraag', [self::class, 'vraag'], 10, 2);
         add_filter('klusmaat_klusser_pauze', static fn (string $t, int $uid): string => $t === '' && Opslag::opPauze($uid) ? 'Je account is in beoordeling. Je gemiddelde beoordeling is lager dan we willen, dus je ziet nu geen nieuwe klussen. We nemen contact met je op. Klussen die je al hebt opgepakt, kun je gewoon afmaken.' : $t, 10, 2);
         add_action('klusmaat_gegevens_gewist', [Opslag::class, 'wisTeksten']);
@@ -73,7 +88,7 @@ final class Start
     public static function vraag(int $klusId, int $herinnering = 0): void
     {
         $k = Kern::kern()->aanvragen->volledig($klusId);
-        if ($k === null || !is_email((string) $k['email']) || Opslag::aantalVan($klusId) > 0 || Opslag::open($klusId) === [] || !has_action('klusmaat_mail_stuur')) {
+        if ($k === null || $k['status'] !== 'gesloten' || !is_email((string) $k['email']) || Opslag::aantalVan($klusId) > 0 || Opslag::open($klusId) === [] || !has_action('klusmaat_mail_stuur')) {
             return;
         }
         if ($herinnering === 0 && Instellingen::alle()['herinnering']) {

@@ -11,7 +11,9 @@ namespace Klusmaat\Core;
 final class Aanvragen
 {
     /** Velden die elke goedgekeurde klusser mag zien. */
-    private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op';
+    private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op, gekozen_id';
+    /** Wat een klusser zelf bijhoudt over een klus die hij oppakte. */
+    public const STANDEN = ['gebeld', 'afspraak', 'klaar', 'niet'];
     /** Velden die pas na het oppakken zichtbaar zijn. */
     private const CONTACT = 'naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten';
 
@@ -61,7 +63,66 @@ final class Aanvragen
     public function heeftOpgepakt(int $aanvraagId, int $userId): bool
     {
         $status = $this->db->fetchValue('SELECT status FROM ' . $this->db->tabel('klussers') . ' WHERE user_id = ?', [$userId]);
-        return $status === 'goedgekeurd' && $this->isOpgepakt($aanvraagId, $userId);
+        return $status === 'goedgekeurd' && $this->isOpgepakt($aanvraagId, $userId) && !$this->isAfgevallen($aanvraagId, $userId);
+    }
+
+    /** De klant koos een andere klusser. Dan ziet deze klusser de gegevens van de klant niet meer. */
+    private function isAfgevallen(int $aanvraagId, int $userId): bool
+    {
+        return !in_array((int) $this->db->fetchValue('SELECT gekozen_id FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]), [0, $userId], true);
+    }
+
+    /** Wie de klant kan beoordelen: de klusser die hij koos, of anders iedereen die de klus oppakte. @return list<int> */
+    public function teBeoordelen(int $aanvraagId): array
+    {
+        $gekozen = (int) $this->db->fetchValue('SELECT gekozen_id FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
+        return $gekozen > 0 ? [$gekozen] : $this->klussersVan($aanvraagId);
+    }
+
+    /** De klant kiest wie zijn klus doet. De klus sluit dan. Geeft het nummer van de klus, of 0 als het niet meer kan. */
+    public function kies(string $token, int $klusserId): int
+    {
+        return (int) $this->db->transactional(function () use ($token, $klusserId): int {
+            $id = (int) $this->db->fetchValue('SELECT id FROM ' . $this->db->tabel('aanvragen') . ' WHERE token_hash = ?', [self::hashToken($token)]);
+            if ($id === 0) {
+                throw new KlusmaatFout(KlusmaatFout::NIET_GEVONDEN, 'Deze klus is niet gevonden.');
+            }
+            if (!$this->isOpgepakt($id, $klusserId)) {
+                throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Deze klusser heeft je klus niet opgepakt.');
+            }
+            $goed = $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET status = 'gesloten', gesloten_op = ?, gekozen_id = ? WHERE id = ? AND status = 'open'", [gmdate('Y-m-d H:i:s'), $klusserId, $id]) === 1;
+            if ($goed) {
+                $this->logboek->schrijf('klant', 0, 'klusser_gekozen', 'aanvraag', $id, ['klusser' => $klusserId]);
+            }
+            return $goed ? $id : 0;
+        });
+    }
+
+    /** De gekozen klusser valt toch af. De klus gaat weer open voor iedereen. Geeft het nummer van de klus en wie er gekozen was. @return array{0:int,1:int} */
+    public function heropen(string $token): array
+    {
+        return $this->db->transactional(function () use ($token): array {
+            $k = $this->db->fetchRow('SELECT id, gekozen_id FROM ' . $this->db->tabel('aanvragen') . " WHERE token_hash = ? AND status = 'gesloten' AND gekozen_id > 0 AND geanonimiseerd_op IS NULL", [self::hashToken($token)]);
+            if ($k === null) {
+                throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Deze klus kan niet weer open.');
+            }
+            $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET status = 'open', gesloten_op = NULL, gekozen_id = 0, verlengd_op = ?, vraag_op = NULL WHERE id = ?", [gmdate('Y-m-d H:i:s'), (int) $k['id']]);
+            $this->logboek->schrijf('klant', 0, 'klus_heropend', 'aanvraag', (int) $k['id'], ['klusser' => (int) $k['gekozen_id']]);
+            return [(int) $k['id'], (int) $k['gekozen_id']];
+        });
+    }
+
+    /** De klusser houdt bij hoe het met zijn klus staat. Een datum hoort alleen bij een afspraak. */
+    public function zetStand(int $aanvraagId, int $userId, string $stand, string $datum = ''): void
+    {
+        if (!$this->heeftOpgepakt($aanvraagId, $userId) || ($stand !== '' && !in_array($stand, self::STANDEN, true))) {
+            throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Dit kan niet bij deze klus.');
+        }
+        if ($stand === 'afspraak' && $datum !== '' && (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $datum, $m) !== 1 || !checkdate((int) $m[2], (int) $m[3], (int) $m[1]))) {
+            throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Vul een geldige datum in.');
+        }
+        $this->db->execute('UPDATE ' . $this->db->tabel('ontgrendelingen') . ' SET stand = ?, stand_op = ?, afspraak_op = ? WHERE aanvraag_id = ? AND user_id = ?', [$stand, gmdate('Y-m-d H:i:s'), $stand === 'afspraak' && $datum !== '' ? $datum : null, $aanvraagId, $userId]);
+        $this->logboek->schrijf('klusser', $userId, 'klus_stand', 'aanvraag', $aanvraagId, ['stand' => $stand === '' ? 'leeg' : $stand]);
     }
 
     /** @return list<int> Klussers die deze klus hebben opgepakt, in volgorde. */
@@ -85,7 +146,7 @@ final class Aanvragen
             return null;
         }
         $rij['klussers'] = $this->db->fetchAll(
-            'SELECT user_id, aangemaakt_op FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? ORDER BY id',
+            'SELECT user_id, aangemaakt_op, stand, afspraak_op FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? ORDER BY id',
             [(int) $rij['id']]
         );
         return $rij;
@@ -143,7 +204,7 @@ final class Aanvragen
         }
         $rij = $this->metPlekken($rij);
         $rij['opgepakt'] = $this->isOpgepakt($aanvraagId, $userId);
-        if ($rij['opgepakt']) {
+        if ($rij['opgepakt'] && !$this->isAfgevallen($aanvraagId, $userId)) {
             $rij += $this->db->fetchRow('SELECT ' . self::CONTACT . ' FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]) ?? [];
         }
         return $rij;
@@ -186,8 +247,13 @@ final class Aanvragen
         $a = $this->db->tabel('aanvragen');
         $o = $this->db->tabel('ontgrendelingen');
         $cols = implode(', ', array_map(fn (string $c): string => "a.{$c}", array_map('trim', explode(',', self::OPENBAAR . ',' . self::CONTACT))));
-        $rijen = $this->db->fetchAll("SELECT {$cols}, o.aangemaakt_op AS opgepakt_op FROM {$o} o JOIN {$a} a ON a.id = o.aanvraag_id WHERE o.user_id = ? ORDER BY o.id DESC", [$userId]);
-        return array_map(fn (array $r): array => $this->metPlekken($r), $rijen);
+        $rijen = $this->db->fetchAll("SELECT {$cols}, o.aangemaakt_op AS opgepakt_op, o.stand, o.afspraak_op FROM {$o} o JOIN {$a} a ON a.id = o.aanvraag_id WHERE o.user_id = ? ORDER BY o.id DESC", [$userId]);
+        // Koos de klant iemand anders, dan gaan zijn gegevens niet meer mee. De klus zelf blijft in de lijst staan.
+        $leeg = array_fill_keys(array_map('trim', explode(',', self::CONTACT)), '');
+        return array_map(function (array $r) use ($userId, $leeg): array {
+            $r['afgevallen'] = !in_array((int) $r['gekozen_id'], [0, $userId], true);
+            return $this->metPlekken($r['afgevallen'] ? $leeg + $r : $r);
+        }, $rijen);
     }
 
     /**
