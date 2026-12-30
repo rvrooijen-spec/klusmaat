@@ -1,14 +1,14 @@
 {
  "formaat": 1,
- "nummer": 14,
- "commit": "8b3cfaebb19e7b2d1b6f3cc41f5b27f3b8fc8143",
+ "nummer": 15,
+ "commit": "b2ad6bf69b03db6d22ba0d834448718488c7dd3e",
  "datum": "2026-12-30",
- "titel": "Fouten eruit",
+ "titel": "Regels van de ACM compleet",
  "nieuws": [
-  "Klussers kunnen een nieuw wachtwoord kiezen als ze het vergeten zijn",
-  "De plaats staat niet meer vooraf ingevuld en de postcode moet bij de plaats passen",
-  "Open klussen sluiten vanzelf: na 30 dagen een vraag aan de klant, 14 dagen later dicht",
-  "De link van de klantkaart werkt 7 dagen"
+  "Voorwaarden en privacyverklaring staan op de site. Je bedrijfsgegevens ontbreken nog",
+  "Nieuw formulier om iets te melden, met een scherm om het af te handelen",
+  "Blokkeren of afkeuren vraagt om een reden, en de klusser kan bezwaar maken",
+  "Cijfer en tekst van een beoordeling staan vast"
  ],
  "eisen": {
   "php": "8.1",
@@ -29,15 +29,15 @@
   {
    "naam": "klusmaat-beoordelingen",
    "soort": "plugin",
-   "versie": "0.1.2",
+   "versie": "0.1.3",
    "aan": true,
    "bestanden": {
-    "klusmaat-beoordelingen.php": "1a2916d6aa5b77f98753dc4962c2d57db71fdaabac9b7546f8f7076b549ad917",
-    "src/Beheer.php": "b2c7f2a06bfec37c03f3228f7bd224d23034a1799a2f6e023edf56dfe2ec0007",
+    "klusmaat-beoordelingen.php": "945737e4df9c26292be9cb01d2c62ac57979d9227633e86cf8aee5c1562feb7a",
+    "src/Beheer.php": "92c75b0164afb64891eb89137d8e65532cb31ebbdc99c263f3f78fb77c6f992e",
     "src/Formulier.php": "35d5c3b9a475364500a1699c8c304d1699047af4b4515b911a112be6e0ca53b3",
     "src/Instellingen.php": "efc1a3fa40708f23d436c955f06ec13a4029a57e815be9fda8a00b43ce7573d9",
-    "src/Opslag.php": "d986584489c96c800dadfc42a502dbd87c3ab8309b88c5cfa990943f9c274562",
-    "src/Start.php": "da0d54e2e77ae8dac22a6603e9d8db6af32cdbc0b2b76aaf11222ba23afa02e9",
+    "src/Opslag.php": "1fe7ba22ef679370c806e644b2d022170c22121157cfbfd8994be8bf7e7dcbed",
+    "src/Start.php": "6b645221d4910ed3ad0c11aeadc8aa91fd15f9f70a6d0081544da64e71d8b9ec",
     "src/Tonen.php": "bf113bbd05a962dc1982e4897528d1260b43851405572948147a1c9bb49a9979"
    }
   },
@@ -170,10 +170,10 @@
   {
    "naam": "klusmaat-core",
    "soort": "plugin",
-   "versie": "0.4.7",
+   "versie": "0.4.8",
    "aan": true,
    "bestanden": {
-    "klusmaat-core.php": "2c05813b49f87bfa7b93fc182a0cb1e84881364354cbaa454935f7acca4049df",
+    "klusmaat-core.php": "e563de57efa03602f27a4f3c49ff92ecb2f20f3b8c317e76045f8f3447a95f8a",
     "src/Aanvragen.php": "a238d37575d2aeedf60f088462aecc6084a7e82d5f44e0b2b11fa6dbfcb5de67",
     "src/Catalogus.php": "1896a5f5fbb8344743e1aa1834d0f6512455c3df9e58a83c39e651e1e224cdab",
     "src/Config.php": "7863b1c134dca8df5758d1a226c8ecf73c97678f4028b4fa04247e89faad64ac",
@@ -192,16 +192,17 @@
     "src/VasteCatalogus.php": "3db8fb332e7bb8789c2ece34b0c39ce376a809da35a70b3b321c489841a9e3aa",
     "src/Wp/Bedrijf.php": "dea1302f06f5b07d3645defb9b157d6a8b88deda7539ac7fc0ccd8db5e5f364c",
     "src/Wp/Beeld.php": "80eaf3db8d4d241c201e48ce324a0c879488fba5f45432f028c4a0590ee00aad",
-    "src/Wp/Beheer.php": "53ca3946dd75f290c0a4bdf6668a2a80c5e25d295c127102e9738fad1f69435c",
-    "src/Wp/BeheerKlusser.php": "ccd9fe919965312af5c3ae5c09c04cd01de8cdf8830e8e8bd4591d54a689c925",
+    "src/Wp/Beheer.php": "0fe185e30b1603a50f800d3dbe7f8c0bf90acfb04f815e0202931758a37ac9a6",
+    "src/Wp/BeheerKlusser.php": "d130c08053c55467c9a7eaf1fc872111f29075df19aca7baf16abdaf20396c49",
     "src/Wp/BeheerTermen.php": "c85660684af5407b54e5c44aec6597daac5806cefe5a708391fddef96203426f",
+    "src/Wp/Besluit.php": "72f6e1fafbc15162bbbfde675d6b1911a822b1d809184697c66d32f66b340a4e",
     "src/Wp/Beveiliging.php": "d84b9da93a064149ba5d2a87b8c97ff6d0a1b0aa7551ab2582fb1155c4ca854f",
     "src/Wp/Contact.php": "d018bca5d898b4561b6da37e9b92473a7dbaa2619bf36ed454f06338b8a15292",
     "src/Wp/Instellingen.php": "fe4040149257de9a6434010b15adf2c215c96ff952a88ae8aaca4e34292ee77a",
-    "src/Wp/Klant.php": "bb56e34e943fb30efdaa43cbb07585e2585ff6c88e4ba097b9fd97f27766540d",
-    "src/Wp/Klusser.php": "835e38b5b419cf644cccce589f3b11f751be17606f16e04cc7fbf5aaac8722e7",
-    "src/Wp/Platform.php": "3904b7533e5cac24c68560f69c8f768f7e2abf05fa9d196c0fe18d8c563970e9",
-    "src/Wp/Plugin.php": "6461161f7f28c4836e38d41cdfa825750a38a7d5b8e0a0bed7545d14fcad2c1e",
+    "src/Wp/Klant.php": "ae0f631fdc9b1c314f6086161af45887952dce3f354cb4d246a57a0dbeeea22e",
+    "src/Wp/Klusser.php": "2025f51f810783c08a494b70353684966ddc551997b8bfaa05b137542e909423",
+    "src/Wp/Platform.php": "ea253c1e4c26170c4c349fc121ab65290420787667b16071acab55b576a12242",
+    "src/Wp/Plugin.php": "6e21da4dbe90b07ebbf2ba3cd8cfa19abfaf0673ba897893a3203e6e54966b26",
     "src/Wp/Postcode.php": "8309e6341231c956c92f988384451800f960656ad25fa718237fc1ffe2a63b11",
     "src/Wp/Privacy.php": "272012ee3ae41cffb4d3572a7546072cafdc3c846f1c5c90f2abbd3a006ab3c9",
     "src/Wp/Verloop.php": "43f49679dc5b3d2cde0befa3ef20c8e572a418376da9b35172fb9b8e3200d55e",
@@ -298,18 +299,18 @@
   {
    "naam": "klusmaat-mail",
    "soort": "plugin",
-   "versie": "0.2.4",
+   "versie": "0.2.5",
    "aan": true,
    "bestanden": {
-    "klusmaat-mail.php": "f35753c69bc1f39fab92b71db853c55599e5880fbb41db7fd4f9c012d8f24d74",
+    "klusmaat-mail.php": "b1c344bbcc9ef515a1b4e7c9462034882869e345e9c8c528ef48ea1568fcb4bb",
     "src/Beheer.php": "cd93f54fd24662f1c68478f4bcd79d9728de6d943f73efa93fb532978d81c5de",
-    "src/Berichten.php": "a14e640a049ace58c3621e59dca363787febf8c91231bcc2a2e38bb46c2a4b32",
-    "src/Gebeurtenissen.php": "29ca13754a92b3273e21060c8b235fd482ad5b8630a5565ac35ccf4c2381c450",
+    "src/Berichten.php": "ce172be3d05e8c0de4117da15cfd7776e4b1883e424b34d3340f40130acedbd0",
+    "src/Gebeurtenissen.php": "85c4002a9dd7cf46a3c4a7c97f315d3b9e06be7cbba04dd006b5691c5cc35d4e",
     "src/Instellingen.php": "fa45ef462e90b7f9152397eb3aae473d0cb59ac5dc4d267ea343cfa172756bca",
     "src/Log.php": "3cb5fe0afb5edfb822a9d6b1c96101b64991eb008c8b6a87b9cd898cbe97c695",
     "src/Meldingen.php": "a809496b1ac32b4ae5acf6b62478480bd91a3267e12360457f22f69be45a7e92",
     "src/Sjabloon.php": "a0d0b6f6f51cbfcd4675dbf266dd9dde32adb04ea060962ae93555207e68a923",
-    "src/Start.php": "9a5527585a80b8efcedc86103c954366b37ebf3d548080fa893a421a86dca152",
+    "src/Start.php": "641a6105ef9930e1cffe189072c8a025df1871ca65ba1bc47e5b028bd4eeaf5b",
     "src/Typen.php": "592a756ec69b7321c0de8354849125cee71b9f8d66b57ca3b42ff58ffd919290",
     "src/Verzender.php": "e72e0536e1ff2afd368f09cef88f71304031edd3c6e98146540df45885339dae"
    }
@@ -317,12 +318,12 @@
   {
    "naam": "klusmaat-meldingen",
    "soort": "plugin",
-   "versie": "0.1.3",
+   "versie": "0.1.4",
    "aan": true,
    "bestanden": {
-    "klusmaat-meldingen.php": "76dc43b3083333cbd90c295ffff98454fffe4ab6afe6e77ba183fe4390421a78",
-    "src/Kaart.php": "5503db2e3676935097ed449073651e789ab6bdb466ef2e1a79b926be95e1ee5d",
-    "src/Start.php": "337921c51a70e8dd0becb5f3d4e27a091f1d0e94f67b68487f25c7eadddd282b",
+    "klusmaat-meldingen.php": "65c750bdce188a6313ae187a7bb8371c333212c7537260a7f016d5cbd1dc5308",
+    "src/Kaart.php": "fd6de5910ac84d39d0313114753306c2f52cb56ca95f315261e42fa62d9d3adf",
+    "src/Start.php": "6f1d5c4aa2ca209b50631fd25ac2babc241fa65aac59d363c4750d1e66cde334",
     "src/Wachtrij.php": "75b080c0c9b82430b172bed7c0b37f701632b694134de1225bef58dd0f1f1ba4"
    }
   },
@@ -338,6 +339,20 @@
     "src/Gegevens.php": "44625ae06b80f7011a8d17521778cda76a0aa9c548a0d6ab2697829146173b58",
     "src/Pagina.php": "b8b2c8d0e19cc70eb802c7f1864ef85fce20e401a57ce12619eb4c7b7eb49a44",
     "src/Start.php": "79226b76532bc533b7efbedf74ca297ce85a0c7b63af4832a3ebfb3659a3bde4"
+   }
+  },
+  {
+   "naam": "klusmaat-regels",
+   "soort": "plugin",
+   "versie": "0.1.0",
+   "aan": true,
+   "bestanden": {
+    "klusmaat-regels.php": "5767bac40286014be1c79f8a31e2ca9d63d4d9dfa8894b136b7369f28151775f",
+    "src/Beheer.php": "b522a403334a911d0e27dd1bf4a4ea4236d49ccdc0376bc36d148005b0f87068",
+    "src/Meldpunt.php": "cf2841601e5accad9a7fcc213e5b4e5a54201310742d1a0e864100ef012b153b",
+    "src/Teksten.php": "9b2a1da2a401e6aa435f08232d3aaf6849662be9c63d372f453f1808134c9ccd",
+    "teksten/privacy.html": "4ddd05001db9b0642a3fbc5de3660c263488ac13bd20891c54da109481062891",
+    "teksten/voorwaarden.html": "cb389520e45b8b88e90f549621103fe3373628bb1513e80ee1ab81871a8b9b63"
    }
   },
   {
@@ -403,11 +418,11 @@
   {
    "naam": "klusmaat-theme",
    "soort": "thema",
-   "versie": "0.3.8",
+   "versie": "0.3.9",
    "aan": false,
    "bestanden": {
     "README.md": "ec89a53cab499b7e57956e13a872e161b2612442a87dd257c89c5657196e567d",
-    "assets/css/klusmaat.css": "90bafbdb42f648a17f35799d6fdce916d5918920ba818077fbd739559bfd81d9",
+    "assets/css/klusmaat.css": "52072cabaf706657913baa684384dae9df1292f470ef46f60f1e16bdba0c6d8c",
     "assets/deel/elektra.jpg": "b77e32530fc63fe27df567837e72236795e9275b7b8ed585a79b73f30ce8b6e0",
     "assets/deel/gereedschap.jpg": "758bebdf2a8100a706a605a7da13feb0b53899fbff307cc98d25254b2abe30f5",
     "assets/deel/hero.jpg": "a3ca9903a85f3f6c3dc82b50bac9829b2d45b700f4b10a7115f764a6bdf22a7d",
@@ -502,7 +517,7 @@
     "assets/foto/tuinwerk-2400.webp": "6e713c6584e19b434f5b98ef688f5fceef4dc9f5db727bf4ef119ad73cfccb32",
     "assets/foto/tuinwerk-800.webp": "6d581c8a927604f2ea37a50a08b241105af7416a3fb8a3bdcc2d338bf9713bdd",
     "functions.php": "3f6d007ca31982a0895fb18a3b8f6a07e49e0cb6f41a6ae56ba48fdbd611aea2",
-    "parts/footer.html": "18ac6838780b6ae4b44501b137a8b7ee3ac73f72cda227f69babbf0d0fe46d6c",
+    "parts/footer.html": "71b96f212f000bacce65f60166137aaa735b3630535e3174f93ad67e4821edaf",
     "parts/header.html": "a7ae074897ca152b4be57b6029aab494edad37a7e90b4ffc69f6692594cfd7f3",
     "patterns/beloftes.php": "b06dd5fcdaf5c85452d5fb48f5b34f39ffba378cefa727fb94fd7d01905bf24d",
     "patterns/delen.php": "36bd25d9e3201c8c3d5f7422adc703eacd382b7c938c4e08669b5f65b65b1f1a",
@@ -515,7 +530,7 @@
     "patterns/vragen.php": "c916fd98e710d50cd482194bf6f800b29e96a1d24ddf62985c111af81ba33bc7",
     "patterns/zelf-doen.php": "a0081dcf6cae12a5daa36da4c870b4a229fcdf6525a1742790f976d86bd69c4e",
     "patterns/zoek.php": "a3c780d3ced7a43d06876efb52d3552a52e79ecd0471a3bdb564cc05f5b75e14",
-    "style.css": "cb86fc978dbc28fd94d045c66f5ab17de217bf3b602a2b5ad271017901a24081",
+    "style.css": "5985a159c7e81c093662e5370f92706537d9d0c2cb4ccf262d26346bcf1bc87a",
     "templates/404.html": "65beb6b6a77f022f6cdd593fa333e5777e4a8614906efca44b0599b5be2c7c10",
     "templates/front-page.html": "acff0ecf0ac66282f80c451bc66751f7190422de4dca0791bba4deb38bd9f1f9",
     "templates/index.html": "c45311e9237c5c58ec5fc6ee3086a9f471734e8ab4455810c19b9c7bc969d4e0",
