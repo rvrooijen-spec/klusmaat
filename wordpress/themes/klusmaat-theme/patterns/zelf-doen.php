@@ -13,7 +13,7 @@ if (!shortcode_exists('klusmaat_artikelen')) {
 <div class="wp-block-group km-sectie km-sectie-papier"><!-- wp:group {"className":"km-breed km-blogblok"} -->
 <div class="wp-block-group km-breed km-blogblok"><!-- wp:html -->
 <?php echo do_shortcode('[klusmaat_artikelen aantal="3" compact="1" soort="stappenplan" kop="Eerst zelf proberen?"]'); ?>
-<?php echo do_shortcode('[klusmaat_artikelen aantal="3" compact="1" soort="tip" kop="Tips van klussers"]'); ?>
+<?php echo do_shortcode('[klusmaat_artikelen aantal="3" compact="1" soort="tip" kop="Tips voor in huis"]'); ?>
 <!-- /wp:html --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->

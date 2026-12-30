@@ -9,14 +9,14 @@ php("$wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%transi
 with sync_playwright() as p:
     b = p.chromium.launch(); js = []
     c = b.new_context(viewport={"width": 390, "height": 844}); q = c.new_page(); q.on("pageerror", lambda e: js.append(str(e)))
-    q.goto(B + "/werkbon/?klus=lekkage"); m, v = q.locator("#km-telefoon"), q.locator("#km-telefoon_vast")
+    q.goto(B + "/werkbon/?klus=lekkage"); q.select_option("[name=plaats_id]", label="Wouw"); q.fill("[name=omschrijving]", "TELTEST de kraan in de keuken lekt"); q.click("[data-km-volgende]"); m, v = q.locator("#km-telefoon"), q.locator("#km-telefoon_vast")
     ok("vast nummer staat dicht", not v.is_visible() and m.evaluate("e=>e.required"))
     if D: q.locator(".km-bon-blad2").screenshot(path=D + "/tel-dicht.png")
     for typ, uit in (("06 12 34 56 78", "0612345678"), ("+31 6 12345678", "0612345678"), ("+31(0)612345678", "0612345678"), ("0031612345678", "0612345678"), ("31612345678", "0612345678"), ("+32 470 12 34 56", "0032470123456"), ("+32(0)470123456", "0032470123456")):
         m.fill(""); m.press_sequentially(typ); ok(f"typen: {typ}", m.input_value() == uit, m.input_value())
     m.fill("+31 (0)6 1234 5678"); ok("plakken of automatisch invullen", m.input_value() == "0612345678", m.input_value())
     m.evaluate("e=>e.setSelectionRange(4,4)"); q.keyboard.press("Backspace"); q.keyboard.type("9"); ok("midden in het nummer verbeteren kan", m.input_value() == "0619345678", m.input_value())
-    q.select_option("[name=plaats_id]", label="Wouw"); q.fill("[name=omschrijving]", "TELTEST de kraan in de keuken lekt"); q.fill("[name=naam]", "Tel Test"); q.fill("[name=email]", "tel@example.com"); q.fill("[name=adres]", "Teststraat 1"); q.fill("[name=postcode]", "4724 AA")
+    q.fill("[name=naam]", "Tel Test"); q.fill("[name=email]", "tel@example.com"); q.fill("[name=adres]", "Teststraat 1"); q.fill("[name=postcode]", "4724 AA")
     m.fill(""); q.wait_for_timeout(3500); q.click("text=Werkbon versturen"); q.wait_for_load_state()
     ok("geen van beide: fout, en het vaste vak gaat open", "Vul je 06-nummer in. Heb je dat niet?" in T(q) and v.is_visible(), q.locator(".km-fout").all_inner_texts())
     v.press_sequentially("0165-12 34 56"); ok("vast nummer in vaste vorm, 06 niet meer verplicht", v.input_value() == "0165123456" and not m.evaluate("e=>e.required") and "mag leeg blijven" in q.inner_text("label[for=km-telefoon]") and not q.locator("#km-telefoon-fout").is_visible())

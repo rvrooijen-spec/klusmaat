@@ -133,7 +133,7 @@ final class Besluit
                 : '<p>Eens met de klusser? Druk dan op Goedkeuren. Blijf je bij je besluit? Leg dan uit waarom. Doe dat binnen 14 dagen.</p>' . $f('klusmaat_bezwaar', '<p><label for="km-antwoord">Antwoord aan de klusser</label><br><textarea id="km-antwoord" name="antwoord" rows="4" class="large-text" required minlength="10" maxlength="2000"></textarea></p><button class="button">Bezwaar afwijzen en antwoord sturen</button>');
         }
         if ($status !== 'goedgekeurd') {
-            $h .= $f('klusmaat_klusser_status', '<input type="hidden" name="wijziging" value="goedkeuren"><p><button class="button button-primary">Goedkeuren</button></p>');
+            $h .= $f('klusmaat_klusser_status', '<input type="hidden" name="wijziging" value="goedkeuren">' . ($status === 'nieuw' ? '<p><label><input type="checkbox" name="nagekeken" value="1" required> Ik heb het KVK-nummer opgezocht. Naam en adres kloppen, en een CO-certificaat staat in het register als de klusser zegt dat hij er een heeft.</label></p>' : '') . '<p><button class="button button-primary">Goedkeuren</button></p>');
         }
         if ($status !== 'geblokkeerd') {
             $keuze = '<option value="">Kies een reden</option>';

@@ -213,7 +213,9 @@ final class Beheer
             echo '<tr><td><strong>' . ($u ? '<a href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid)) . '">' . esc_html($u->display_name) . '</a>' : 'Onbekend (' . $uid . ')') . '</strong><br>' . esc_html($u ? $u->user_email : '') . '<br>' . esc_html((string) get_user_meta($uid, 'klusmaat_telefoon', true)) . '<br><span class="km-klein">Aangemeld ' . esc_html(Weergave::datum((string) $k['aangemaakt_op'])) . '</span>' . (string) apply_filters('klusmaat_beheer_klusser_regel', '', $uid) . '</td>';
             echo '<td>' . $namen('klusmaat_plaatsen', WpCatalogus::PLAATS) . '</td><td>' . $namen('klusmaat_soorten', WpCatalogus::KLUSTYPE) . '</td>';
             echo '<td>' . esc_html($labels[$k['status']] ?? $k['status']) . '</td><td>' . (int) $k['saldo'] . '</td><td>';
-            if ($k['status'] !== 'goedgekeurd') {
+            if ($k['status'] === 'nieuw' && $u) {
+                echo '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=klusmaat-klussers&klusser=' . $uid . '#besluit')) . '">Nakijken en goedkeuren</a> ';
+            } elseif ($k['status'] !== 'goedgekeurd') {
                 echo self::formulierStart('klusmaat_klusser_status', '<input type="hidden" name="user_id" value="' . $uid . '"><input type="hidden" name="wijziging" value="goedkeuren">') . '<button class="button button-primary">Goedkeuren</button></form>';
             }
             // Afkeuren en blokkeren vragen om een reden. Dat formulier staat op het scherm van de klusser.
@@ -245,6 +247,10 @@ final class Beheer
         $beheerder = get_current_user_id();
         try {
             if ($wijziging === 'goedkeuren') {
+                // De site belooft klanten dat we dit nakijken.
+                if (Plugin::kern()->klussers->status($uid) === 'nieuw' && empty($_POST['nagekeken'])) {
+                    throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Kijk eerst het KVK-nummer na en zet het vinkje.');
+                }
                 Plugin::kern()->klussers->goedkeuren($uid, $beheerder);
                 do_action('klusmaat_klusser_status_gewijzigd', $uid, 'goedgekeurd', $beheerder);
             } elseif ($wijziging === 'afkeuren' || $wijziging === 'blokkeren') {

@@ -77,7 +77,7 @@ final class Start
                 }
                 return ['melding' => $goed ? "Klus $id is gesloten." : 'Deze klus was al gesloten.'] + (Kaart::klus($id) ?? ['knoppen' => []]);
             case 'klusser_goedvraag':
-                return ['melding' => 'Deze klusser kan dan klussen oppakken en ziet daarvan de gegevens van de klant. Zeker weten?', 'knoppen' => [[['Ja, keur goed', "klusser_goed:$id", 'success'], ['Nee', "klusser:$id"]]]];
+                return ['melding' => 'Heb je het KVK-nummer opgezocht, en kloppen naam en adres? En staat hij in het CO-register als hij zegt een certificaat te hebben? Na goedkeuring kan hij klussen oppakken en ziet hij gegevens van klanten.', 'knoppen' => [[['Ja, nagekeken en goed', "klusser_goed:$id", 'success'], ['Nee', "klusser:$id"]]]];
             case 'klusser_afvraag':
                 $k = [];
                 foreach (['gegevens' => 'Gegevens kloppen niet', 'past_niet' => 'Past niet bij Klusmaat', 'regels' => 'Houdt zich niet aan de regels'] as $g => $t) {

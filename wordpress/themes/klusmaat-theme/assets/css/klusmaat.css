@@ -442,3 +442,40 @@ body.page:not(.klusmaat-pagina) main.km-smal { padding-block: 24px 88px; }
 body.page:not(.klusmaat-pagina) main.km-smal > .wp-block-post-title { margin: 0 0 28px; font-size: clamp(34px, 5vw, 60px); line-height: 1; font-weight: 850; letter-spacing: -1.5px; }
 body.page:not(.klusmaat-pagina) .wp-block-post-content h2 { margin-block: 40px 12px; font-size: clamp(24px, 3vw, 32px); line-height: 1.1; }
 body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8px; }
+
+/* Werkbon in twee stappen. Zonder JavaScript staan beide bladen gewoon onder elkaar. */
+.km-bladen [data-km-volgende], .km-bladen [data-km-terug], .km-bon-samen { display: none; }
+.km-stapsgewijs { scroll-margin-top: 16px; grid-template-columns: minmax(0, 720px); }
+.km-stapsgewijs[data-blad="1"] .km-bon-blad2, .km-stapsgewijs[data-blad="2"] .km-stapel-formulier { display: none; }
+.km-stapsgewijs [data-km-volgende] { display: inline-block; }
+.km-stapsgewijs [data-km-terug] { display: inline-flex; align-items: center; }
+.km-stapsgewijs .km-bon-samen { display: block; margin: 0; padding: 12px 14px; border: 1px solid var(--km-inkt); font-size: 17px; }
+.km-bon-samen strong { font-family: var(--km-font-pen); font-size: 21px; color: var(--km-balpen); }
+.km-bon-kop h2:focus { outline: none; }
+
+/* De homepage op een telefoon: korter, met dezelfde inhoud op een andere plek of een klik verder */
+.km-belofte-eerst { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .home .km-sectie { padding-block: 40px; }
+  .home .km-hero-onder { gap: 8px; }
+  .home .km-hero-hulp { flex: 1 1 auto; gap: 4px; }
+  /* De vakken staan al op de werkbon bovenaan. */
+  .home .km-sectie:has(.km-tegels), .home .km-duo-beeld, .home .km-straatband, .home .km-delen-blad { display: none; }
+  .home .km-plaatsstrook { margin-top: 0; margin-bottom: 0; }
+  .home .km-stap { padding-block: 14px 18px; }
+  .home .km-stap .km-cijfer { font-size: 40px; margin: 0; }
+  .home .km-blogblok { gap: 36px; }
+  .km-artikelrijen-blok .km-artikelrij { flex-direction: row; gap: 14px; padding: 12px 0; align-items: center; }
+  .km-artikelrijen-blok .km-rij-beeld { flex: 0 0 96px; }
+  .km-artikelrijen-blok .km-rij-beeld img { width: 96px; height: 72px; aspect-ratio: auto; }
+  .km-artikelrijen-blok .km-rij-naam { font-size: 21px; }
+  .km-artikelrijen-blok .km-rij-uitleg { display: none; }
+}
+@media (max-width: 380px) { .km-bon-kop h2 { font-size: 25px; } }
+.km-hero-hulp .km-hulp { padding: 0; }
+@media (max-width: 640px) {
+  .home .km-stap { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 8px; }
+  .home .km-stap .km-cijfer { grid-row: 1 / span 2; }
+  .home .km-stappen { gap: 12px; }
+  .home .km-sectiekop { margin-bottom: 20px; }
+}

@@ -164,6 +164,19 @@
     });
   });
 
+  // Op een telefoon valt de knop over het formulier heen. Zolang er een formulier in beeld is, wijkt hij. Een open gesprek blijft staan.
+  var wijk = document.querySelectorAll('.km-bon, .km-bladen, .km-zoekblok form'), inBeeld = [];
+  if (wijk.length && window.IntersectionObserver) {
+    var kijker = new IntersectionObserver(function (r) {
+      r.forEach(function (x) {
+        inBeeld = inBeeld.filter(function (n) { return n !== x.target; });
+        if (x.isIntersecting) { inBeeld.push(x.target); }
+      });
+      el.classList.toggle('km-chat-wijk', inBeeld.length > 0);
+    }, { rootMargin: '-60% 0px 0px 0px' });
+    wijk.forEach(function (n) { kijker.observe(n); });
+  }
+
   el.hidden = false;
   if (lees(SL)) { haal(); }
 })();

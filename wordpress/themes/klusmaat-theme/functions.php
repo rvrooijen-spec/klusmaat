@@ -96,6 +96,10 @@ function klusmaat_artikelfoto(int $id, string $sizes): string
     if (is_array($termen)) {
         foreach ($termen as $t) {
             $hoofd = $t->parent ? get_term($t->parent, 'klusmaat_klustype') : $t;
+            // Op deze foto staat een radiator. Bij een kraan of kitrand klopt hij niet; dan liever geen foto.
+            if ($hoofd instanceof WP_Term && $hoofd->slug === 'loodgieterswerk' && !str_contains((string) get_post_field('post_name', $id), 'radiator')) {
+                return '';
+            }
             if ($hoofd instanceof WP_Term && ($img = klusmaat_foto($hoofd->slug, ['sizes' => $sizes])) !== '') {
                 return $img;
             }
@@ -120,7 +124,11 @@ add_filter('klusmaat_artikel_beeld', static function (string $beeld, int $id): s
     if (has_post_thumbnail($id)) {
         return $beeld;
     }
-    // Een staptekening is geen kopfoto: die wordt in het overzicht afgesneden. Dan liever de vakfoto.
+    // Elk artikel heeft een eigen plaatje, gemaakt van zijn tekening. Zo staat er nooit een radiator bij een kitrand.
+    $naam = 'klusmaat-blog/beelden/' . get_post_field('post_name', $id) . '.webp';
+    if (is_file(WP_PLUGIN_DIR . '/' . $naam)) {
+        return '<span class="km-rij-beeld"><img src="' . esc_url(plugins_url($naam)) . '" width="480" height="320" alt="" loading="lazy" decoding="async"></span>';
+    }
     $img = klusmaat_artikelfoto($id, '(max-width: 640px) 100vw, 120px');
     return $img !== '' ? '<span class="km-rij-beeld">' . preg_replace('/ alt="[^"]*"/', ' alt=""', $img) . '</span>' : $beeld;
 }, 10, 2);

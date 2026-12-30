@@ -198,9 +198,9 @@ try:
         w.goto(BASIS + "/")
         if BEELD:
             w.screenshot(path=f"{BEELD}/mobiel-knop.png")
-        w.evaluate("window.scrollTo(0, 600)"); w.wait_for_timeout(400)
+        w.evaluate("window.scrollTo(0, 4200)"); w.wait_for_timeout(400)
         ok("telefoon: knop gaat opzij bij naar beneden schuiven", w.locator(".km-chat-knop").is_hidden())
-        w.evaluate("window.scrollTo(0, 500)"); w.wait_for_timeout(400)
+        w.evaluate("window.scrollTo(0, 4000)"); w.wait_for_timeout(400)
         ok("telefoon: knop komt terug bij omhoog schuiven", w.locator(".km-chat-knop").is_visible())
         w.tap(".km-chat-knop")
         w.wait_for_timeout(500)

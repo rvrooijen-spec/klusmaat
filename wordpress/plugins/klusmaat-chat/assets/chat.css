@@ -40,3 +40,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .km-chat { transition: none !important; } }
 @media print { .km-chat { display: none; } }
+@media (max-width: 640px) { .km-chat-wijk .km-chat-knop[aria-expanded=false]:not(:has(.km-chat-teller:not([hidden]))) { visibility: hidden; } }

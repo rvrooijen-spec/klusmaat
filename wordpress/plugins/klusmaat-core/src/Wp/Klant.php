@@ -206,10 +206,11 @@ final class Klant
         $h .= (string) apply_filters('klusmaat_werkbon_na_omschrijving', '', $f);
         $h .= Weergave::keuzerondjes('gewenst_moment', 'Wanneer moet het gebeuren?', Weergave::MOMENTEN, $w['gewenst_moment'], $f);
         $h .= self::aantalVeld((string) $w['max_klussers'], $f);
-        $h .= '</div></div>';
+        $h .= '<button class="km-knop" type="button" data-km-volgende>Volgende</button></div></div>';
 
         $h .= '<div class="km-bon km-bon-geel km-bon-blad2">';
         $h .= '<div class="km-bon-kop"><h2>Blad 2: jij</h2><span>Blad 2 van 2</span></div>';
+        $h .= '<p class="km-bon-samen" data-km-samen></p>';
         $h .= Weergave::veld('naam', 'Naam', $w['naam'], $f, 'text', ['autocomplete' => 'name']);
         $h .= Weergave::veld('email', 'E-mailadres', $w['email'], $f, 'email', ['autocomplete' => 'email', 'inputmode' => 'email'], 'Hier sturen we de link naar je klus heen. Geen reclame.');
         $h .= Weergave::veld('telefoon', '06-nummer', $w['telefoon'], $f, 'tel', ['autocomplete' => 'tel', 'inputmode' => 'tel', 'data-km-tel' => '1']);
@@ -221,9 +222,34 @@ final class Klant
         $h .= '<p class="km-hulp-klein">Alleen klussers die jouw klus oppakken zien deze gegevens. Dat zijn er nooit meer dan het aantal dat op blad 1 staat.</p>';
         $h .= '<p class="km-hulp-klein">Klussers op Klusmaat zijn bedrijven. De afspraak over je klus maak je met de klusser, niet met Klusmaat.</p>';
         $h .= '<p class="km-hulp-klein">Lees hoe we met je gegevens omgaan in de <a href="' . esc_url(Plugin::url('privacy')) . '" target="_blank" rel="noopener">privacyverklaring</a>. Als je verstuurt, gelden de <a href="' . esc_url(Plugin::url('voorwaarden')) . '" target="_blank" rel="noopener">voorwaarden</a>.</p>';
-        $h .= Weergave::knop('Werkbon versturen');
-        $h .= '</div></form>' . Weergave::nummerScript();
-        return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij.</p>' . $h);
+        $h .= '<div class="km-acties">' . Weergave::knop('Werkbon versturen') . '<button class="km-knop km-knop-rand" type="button" data-km-terug>Terug naar blad 1</button></div>';
+        $h .= '</div></form>' . self::stappenScript(array_intersect_key($f, array_flip(['klustype_id', 'plaats_id', 'omschrijving', 'fotos', 'gewenst_moment', 'max_klussers'])) === [] && $f !== []) . Weergave::nummerScript();
+        return Weergave::pagina('<h1 class="km-paginatitel">Vul je werkbon in</h1><p class="km-inleiding">Twee bladen: eerst de klus, dan jij. Het is gratis en je zit nergens aan vast.</p>' . $h);
+    }
+
+    /**
+     * Toont de bladen een voor een. Blad 1 wordt meteen nagekeken, zodat je niet pas op blad 2 hoort dat er iets mist.
+     * De terugknop van de browser of telefoon gaat van blad 2 naar blad 1, zonder iets kwijt te raken.
+     */
+    private static function stappenScript(bool $begin2): string
+    {
+        $js = <<<'JS'
+(function(){var f=document.querySelector('form.km-bladen');if(!f||!window.history)return;var b1=f.querySelector('.km-stapel-formulier'),b2=f.querySelector('.km-bon-blad2'),q=function(n){return document.getElementById('km-'+n)};
+function fout(v,t){var id=v.id+'-fout',p=document.getElementById(id);if(!t){if(p)p.remove();v.classList.remove('km-veld-fout');v.removeAttribute('aria-invalid');return}if(!p){p=document.createElement('p');p.className='km-fout';p.id=id;v.closest('.km-veldgroep').appendChild(p)}p.textContent=t;v.classList.add('km-veld-fout');v.setAttribute('aria-invalid','true');var d=(v.getAttribute('aria-describedby')||'').split(' ').filter(function(x){return x&&x!==id});d.push(id);v.setAttribute('aria-describedby',d.join(' '))}
+function kijk(){var s=q('klustype_id'),p=q('plaats_id'),o=q('omschrijving'),t=o.value.trim();fout(s,s.value?'':'Kies welke soort klus het is.');fout(p,p.value?'':'Kies de plaats waar de klus gedaan moet worden.');fout(o,t.length<10?'Vertel wat er moet gebeuren, in minstens 10 tekens.':(/\S+@\S+/.test(t)||/(?:\d[\s\-.]?){9,}/.test(t)?'Zet hier geen telefoonnummer of e-mailadres in. Die vul je op het volgende blad in.':''));return b1.querySelector('[aria-invalid=true]')}
+function naar(n,stil){f.dataset.blad=n;var s=q('klustype_id'),p=q('plaats_id'),x=f.querySelector('[data-km-samen]');if(n===2){x.textContent='Je klus: ';var g=document.createElement('strong');g.textContent=s.options[s.selectedIndex].text+' in '+p.options[p.selectedIndex].text;x.appendChild(g)}if(!stil){var h=(n===2?b2:b1).querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});f.scrollIntoView({block:'start'})}}
+f.classList.add('km-stapsgewijs');naar(BEGIN,true);if(BEGIN===2)history.replaceState({kmblad:2},'');
+f.querySelector('[data-km-volgende]').addEventListener('click',function(){var e=kijk();if(e){e.focus();return}history.pushState({kmblad:2},'');naar(2)});
+f.querySelector('[data-km-terug]').addEventListener('click',function(){if(history.state&&history.state.kmblad===2&&BEGIN===1){history.back()}else{naar(1)}});
+addEventListener('popstate',function(e){naar(e.state&&e.state.kmblad===2&&!kijk()?2:1)});
+f.addEventListener('keydown',function(e){if(e.key==='Enter'&&f.dataset.blad==='1'&&e.target.tagName==='INPUT'){e.preventDefault();f.querySelector('[data-km-volgende]').click()}});
+f.addEventListener('change',function(e){if(e.target.getAttribute('aria-invalid')&&b1.contains(e.target))kijk()})})();
+JS;
+        // In de voet: in de inhoud verandert WordPress de tekens && en gaat het script stuk.
+        add_action('wp_footer', static function () use ($js, $begin2): void {
+            echo '<script>' . str_replace('BEGIN', $begin2 ? '2' : '1', $js) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput -- vaste tekst
+        }, 5);
+        return '<script>document.querySelector("form.km-bladen").classList.add("km-stapsgewijs");document.querySelector("form.km-bladen").dataset.blad="' . ($begin2 ? 2 : 1) . '"</script>';
     }
 
     /** Hoeveel klussers mogen reageren. Mag de klant niet kiezen, dan staat er alleen hoeveel het er zijn. */

@@ -75,7 +75,7 @@ final class Postcode
         }
         if ($bij !== []) {
             asort($bij);
-            return 'Deze postcode hoort bij ' . array_key_first($bij) . ', maar je koos ' . $hier . '. Pas je postcode aan, of kies op blad 1 een andere plaats.';
+            return 'Deze postcode hoort bij ' . array_key_first($bij) . ', maar je koos ' . $hier . '. Pas je postcode aan, of ga terug naar blad 1 en kies een andere plaats.';
         }
         return 'Deze postcode hoort niet bij ' . $hier . '. Klopt hij wel, dan werken we nog niet in jouw plaats.';
     }
