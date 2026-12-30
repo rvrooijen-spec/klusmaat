@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Regels
  * Description: Voorwaarden, privacyverklaring en het meldformulier, zoals de ACM die van een online platform vraagt.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

@@ -40,3 +40,12 @@ Keur alleen een kenmerk goed uit je eigen browser, nooit een dat iemand toestuur
 ## Risico
 
 Wie in dit GitHub-account kan schrijven, kan code op de site zetten. Houd inloggen in twee stappen aan. Een handtekening op de uitgave is bewust weggelaten: er is geen vaste, veilige plek voor de sleutel buiten GitHub, en dan voegt hij niets toe.
+
+## De kant van de klusser bekijken (proefklusser)
+
+Een beheerder (ook Claude, na inloggen zonder wachtwoord) start hem bij Klusmaat > Proefklusser. Er is geen extra wachtwoord, link of sleutel.
+
+- Hij blijft ingelogd als beheerder. Alleen op de gewone site kijkt hij mee als proefklusser. Stoppen kan in de zwarte balk bovenaan.
+- De kern houdt proef en echt uit elkaar met de kolom `proef` bij klussen en klussers. De proefklusser ziet en krijgt nooit een echte klus, en andersom.
+- Geen mail, geen Telegram, niet in de cijfers, niet op vak- en plaatspagina's.
+- Test: `wordpress/tests/site/proef.py` en `wordpress/tests/ProefTest.php`.

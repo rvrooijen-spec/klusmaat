@@ -38,11 +38,27 @@ final class Klussers
      */
     public function overzicht(?string $status = null): array
     {
-        $waar = ' WHERE status ' . ($status !== null ? '= ?' : '<> ?');
+        // De proefklusser telt nergens mee.
+        $waar = ' WHERE proef = 0 AND status ' . ($status !== null ? '= ?' : '<> ?');
         return $this->db->fetchAll(
             'SELECT user_id, status, saldo, aangemaakt_op FROM ' . $this->db->tabel('klussers') . $waar . ' ORDER BY user_id DESC',
             [$status ?? 'verwijderd']
         );
+    }
+
+    /**
+     * Een klusser om mee te testen. Hij is meteen goedgekeurd, maar ziet alleen proefklussen. Echte klussers zien die niet.
+     * De scheiding zit in de kern, dus geen scherm kan er per ongeluk omheen.
+     */
+    public function maakProef(int $userId): void
+    {
+        $this->db->insert('INSERT INTO ' . $this->db->tabel('klussers') . ' (user_id, status, saldo, aangemaakt_op, proef) VALUES (?, ?, 0, ?, 1)', [$userId, 'goedgekeurd', gmdate('Y-m-d H:i:s')]);
+        $this->logboek->schrijf('beheerder', 0, 'proefklusser_gemaakt', 'klusser', $userId);
+    }
+
+    public function isProef(int $userId): bool
+    {
+        return (int) $this->db->fetchValue('SELECT proef FROM ' . $this->db->tabel('klussers') . ' WHERE user_id = ?', [$userId]) === 1;
     }
 
     public function status(int $userId): ?string

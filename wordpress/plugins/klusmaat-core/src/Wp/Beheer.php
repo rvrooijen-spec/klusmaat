@@ -295,7 +295,7 @@ final class Beheer
     }
 
     private const ACTIES = [
-        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt', 'klusser_gekozen' => 'Klant koos een klusser', 'klus_heropend' => 'Klus weer open gezet', 'klus_stand' => 'Klusser hield zijn klus bij', 'klus_verlengd' => 'Klus langer open gehouden', 'wachtwoord_gekozen' => 'Nieuw wachtwoord gekozen',
+        'klus_geplaatst' => 'Klus geplaatst', 'klus_gesloten' => 'Klus gesloten', 'klus_opgepakt' => 'Klus opgepakt', 'klus_teruggegeven' => 'Klusser gaf de klus terug', 'proefklusser_gemaakt' => 'Proefklusser gemaakt', 'klusser_gekozen' => 'Klant koos een klusser', 'klus_heropend' => 'Klus weer open gezet', 'klus_stand' => 'Klusser hield zijn klus bij', 'klus_verlengd' => 'Klus langer open gehouden', 'wachtwoord_gekozen' => 'Nieuw wachtwoord gekozen',
         'klusser_aangemeld' => 'Klusser aangemeld', 'klusser_goedgekeurd' => 'Klusser goedgekeurd', 'klusser_opnieuw_goedgekeurd' => 'Klusser opnieuw goedgekeurd',
         'klusser_afgekeurd' => 'Klusser afgekeurd', 'klusser_geblokkeerd' => 'Klusser geblokkeerd', 'klusser_verwijderd' => 'Account van klusser verwijderd', 'credits_geboekt' => 'Credits geboekt',
         'klussen_geanonimiseerd' => 'Oude klussen gewist', 'gegevens_gewist_op_verzoek' => 'Gegevens gewist op verzoek',

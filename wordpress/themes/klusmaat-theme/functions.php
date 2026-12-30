@@ -153,6 +153,10 @@ add_filter('render_block_core/post-title', static function (string $html, array 
  * Paginacaches slaan ingelogde bezoekers standaard over, dus dit klopt per bezoeker.
  */
 add_filter('render_block_core/navigation-link', static function (string $html, array $blok): string {
+    // Wie al is ingelogd, hoeft geen klusser meer te worden. Zo past het menu ook op een telefoon op één regel.
+    if (($blok['attrs']['label'] ?? '') === 'Klusser worden' && is_user_logged_in()) {
+        return '';
+    }
     if (($blok['attrs']['label'] ?? '') !== 'Inloggen' || !is_user_logged_in()) {
         return $html;
     }

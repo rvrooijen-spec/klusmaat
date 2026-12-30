@@ -163,7 +163,7 @@ final class Gegevens
             if ($soort !== null && !in_array($soort['id'], array_map('intval', (array) get_user_meta($uid, 'klusmaat_soorten', true)), true)) {
                 continue;
             }
-            if (Kern::kern()->klussers->status($uid) === 'goedgekeurd' && Kern::pauze($uid) === '') {
+            if (!\Klusmaat\Core\Wp\Proef::is($uid) && Kern::kern()->klussers->status($uid) === 'goedgekeurd' && Kern::pauze($uid) === '') {
                 $n++;
             }
         }

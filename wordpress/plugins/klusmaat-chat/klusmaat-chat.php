@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Chat
  * Description: Chat rechtsonder op de site. Vragen van bezoekers komen in Telegram op je telefoon; je antwoord daar verschijnt op de site. Regelt ook de knoppen en onderwerpen in Telegram. Instellen onder Klusmaat > Chat.
- * Version: 0.3.2
+ * Version: 0.3.3
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

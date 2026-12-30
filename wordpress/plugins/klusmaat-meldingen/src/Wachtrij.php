@@ -26,6 +26,10 @@ final class Wachtrij
 
     public static function zet(string $soort, int $id, string $extra = ''): void
     {
+        // Een proef is niet echt, dus daar komt geen bericht van.
+        if (\Klusmaat\Core\Wp\Proef::actief() || (in_array($soort, ['klus', 'opgepakt', 'gesloten', 'gekozen', 'heropend', 'cijfer'], true) ? \Klusmaat\Core\Wp\Proef::isKlus($id) : \Klusmaat\Core\Wp\Proef::is($id))) {
+            return;
+        }
         $taak = [$soort, $id, $extra, bin2hex(random_bytes(4)), 0];
         $tijd = time() + 120;
         wp_schedule_single_event($tijd, self::HAAK, $taak);

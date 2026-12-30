@@ -36,7 +36,7 @@ final class Cijfers
         global $wpdb;
         $a = $wpdb->prefix . 'klusmaat_aanvragen';
         $o = $wpdb->prefix . 'klusmaat_ontgrendelingen';
-        $rijen = (array) $wpdb->get_results($wpdb->prepare("SELECT a.id, a.plaats_id, a.klustype_id, a.opgepakt_aantal, a.gekozen_id, a.status, TIMESTAMPDIFF(MINUTE, a.aangemaakt_op, (SELECT MIN(o.aangemaakt_op) FROM {$o} o WHERE o.aanvraag_id = a.id)) AS wacht, (SELECT COUNT(*) FROM {$o} o WHERE o.aanvraag_id = a.id AND o.stand = 'klaar') AS klaar FROM {$a} a WHERE a.aangemaakt_op >= %s", max((string) get_option('klusmaat_cijfers_vanaf', ''), gmdate('Y-m-d H:i:s', time() - $dagen * DAY_IN_SECONDS))), ARRAY_A);
+        $rijen = (array) $wpdb->get_results($wpdb->prepare("SELECT a.id, a.plaats_id, a.klustype_id, a.opgepakt_aantal, a.gekozen_id, a.status, TIMESTAMPDIFF(MINUTE, a.aangemaakt_op, (SELECT MIN(o.aangemaakt_op) FROM {$o} o WHERE o.aanvraag_id = a.id)) AS wacht, (SELECT COUNT(*) FROM {$o} o WHERE o.aanvraag_id = a.id AND o.stand = 'klaar') AS klaar FROM {$a} a WHERE a.proef = 0 AND a.aangemaakt_op >= %s", max((string) get_option('klusmaat_cijfers_vanaf', ''), gmdate('Y-m-d H:i:s', time() - $dagen * DAY_IN_SECONDS))), ARRAY_A);
         $soort = [];
         foreach ($rijen as &$r) {
             $t = (int) $r['klustype_id'];

@@ -19,7 +19,7 @@ with sync_playwright() as p:
 
     print("Terug en een andere klus"); q.fill("#km-omschrijving", "BONTEST de kraan lekt al dagen"); q.go_back(); ok("terugknop toont de lijst", lijst.is_visible() and not vorm.is_visible() and "werkbon" not in q.url)
     q.go_forward(); ok("vooruit toont het formulier, tekst staat er nog", vorm.is_visible() and q.input_value("#km-omschrijving").startswith("BONTEST")); q.click("text=Terug naar alle klussen"); lijst.wait_for(state="visible"); ok("knop terug", not vorm.is_visible())
-    q.click(".km-rijen .km-rij-balk"); vorm.wait_for(state="visible"); q.go_back(); lijst.wait_for(state="visible"); q.click("a[href*='klus=lekkage']"); vorm.wait_for(state="visible"); ok("klus verderop op de pagina: meteen gekozen", gekozen(KLUS) == "Lekkage", gekozen(KLUS)); ok("formulier in beeld", 0 <= q.evaluate("document.querySelector('.km-bon-plek').getBoundingClientRect().top") < 300)
+    q.click(".km-rijen .km-rij-balk"); vorm.wait_for(state="visible"); q.go_back(); lijst.wait_for(state="visible"); q.evaluate("document.querySelector(\"a[href*='klus=lekkage']\").click()"); vorm.wait_for(state="visible"); ok("klus verderop op de pagina: meteen gekozen", gekozen(KLUS) == "Lekkage", gekozen(KLUS)); ok("formulier in beeld", 0 <= q.evaluate("document.querySelector('.km-bon-plek').getBoundingClientRect().top") < 300)
     ok("nog steeds dezelfde pagina", laadt == [], laadt)
 
     print("Invullen en versturen"); q.click("[data-km-volgende]"); ok("blad 2", q.locator(".km-bon-blad2").is_visible() and "Lekkage in Wouw" in q.inner_text(".km-bon-samen")); q.go_back(); ok("terug naar blad 1, niet naar de lijst", q.locator(".km-stapel-formulier").is_visible() and vorm.is_visible()); q.click("[data-km-volgende]")

@@ -25,7 +25,7 @@ with sync_playwright() as p:
 
     print("Homepage"); q.goto(B + "/"); h = q.evaluate("document.documentElement.scrollHeight/844"); shot(q, "home"); ok("hooguit 10 schermen op een telefoon", h <= 10, h); print(f"        ({h:.1f} schermen)")
     ok("goedgekeurd staat vooraan met uitleg", "KVK-nummer" in q.inner_text(".km-belofte >> nth=0")); q.click("text=Wat controleren we niet?"); q.wait_for_timeout(300); ok("antwoord klapt open", q.locator("#km-controle").is_visible())
-    ok("tips voor in huis", q.locator("h2:has-text('Tips voor in huis')").count() == 1 and "Tips van klussers" not in q.content())
+    ok("één blok uit het blog", q.locator("h2:has-text('Eerst zelf proberen')").count() == 1 and q.locator("h2:has-text('Tips voor in huis')").count() == 0 and "Tips van klussers" not in q.content())
     d = b.new_context(viewport={"width": 1280, "height": 900}).new_page(); d.goto(B + "/"); shot(d, "home-breed"); ok("op een computer staan de vakken er nog", d.locator(".km-tegels").is_visible())
     d.goto(B + "/blog/"); s = d.eval_on_selector_all(".km-rij-beeld img", "e=>e.map(i=>i.getAttribute('src'))"); ok("elk artikel een eigen plaatje", len(s) == len(set(s)) >= 15, s)
     d.goto(B + "/blog/kitrand-badkamer-vervangen/"); ok("geen radiator bij de kitrand", d.locator("img[src*=loodgieterswerk]").count() == 0)

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Klusmaat\Core\Wp;
 
+use Klusmaat\Core\DatabaseFout;
 use Klusmaat\Core\KlusmaatFout;
 use Klusmaat\Core\Telefoon;
 
@@ -18,6 +19,11 @@ final class Klant
     private static string $melding = '';
     private static string $sluitMelding = '';
     private static string $sluitSoort = 'goed';
+    /** De klant moet nog zeggen of hij zijn klus echt wil sluiten. */
+    private static bool $sluitZeker = false;
+    /** Deze klus stond er al. De klant vernieuwde de pagina of ging terug en verstuurde nog eens. */
+    private static bool $dubbel = false;
+    private const KOEKJE = 'km_bon';
 
     public static function haken(): void
     {
@@ -26,6 +32,7 @@ final class Klant
 
     public static function verwerk(): void
     {
+        self::koekje();
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             return;
         }
@@ -42,6 +49,45 @@ final class Klant
         } elseif ($actie === 'nummer_toevoegen' && Plugin::isPagina('mijn_klus')) {
             self::nummer();
         }
+    }
+
+    /** Een geheim dat alleen deze browser kent, tot hij wordt gesloten. Nodig om te zien dat dezelfde klus nog eens wordt verstuurd. */
+    private static function koekje(): void
+    {
+        if (!Plugin::isPagina('werkbon') || preg_match('/^[0-9a-f]{64}$/', (string) ($_COOKIE[self::KOEKJE] ?? '')) === 1 || headers_sent()) {
+            return;
+        }
+        setcookie(self::KOEKJE, bin2hex(random_bytes(32)), ['expires' => 0, 'path' => COOKIEPATH ?: '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
+    }
+
+    /**
+     * Dezelfde klus uit dezelfde browser geeft altijd dezelfde persoonlijke link, zonder dat we die link ergens bewaren.
+     * Het koekje zit erin, dus wie alleen de gegevens van de klus kent (een klusser bijvoorbeeld) kan de link niet namaken.
+     *
+     * @return array{0:?string,1:?array<string,mixed>} de link-sleutel en, als hij er al is, de open klus
+     */
+    private static function eerder(): array
+    {
+        $geheim = (string) ($_COOKIE[self::KOEKJE] ?? '');
+        if (preg_match('/^[0-9a-f]{64}$/', $geheim) !== 1) {
+            return [null, null];
+        }
+        // Is de vorige gesloten, dan mag dezelfde klus opnieuw. Vandaar het volgnummer.
+        for ($n = 0; $n < 20; $n++) {
+            $token = rtrim(strtr(base64_encode(hash_hmac('sha256', $n . '|' . wp_json_encode(self::$waarden), $geheim . wp_salt('auth'), true)), '+/', '-_'), '=');
+            $klus = Plugin::kern()->aanvragen->voorKlant($token);
+            if ($klus === null || $klus['status'] === 'open') {
+                return [$token, $klus];
+            }
+        }
+        return [null, null];
+    }
+
+    private static function alGeplaatst(int $id, string $token): void
+    {
+        self::$geplaatst = ['id' => $id, 'token' => $token];
+        self::$dubbel = true;
+        Beveiliging::privekoppen();
     }
 
     /** De klant vult zijn 06-nummer aan. */
@@ -123,17 +169,28 @@ final class Klant
             self::$melding = 'Controleer de gemarkeerde velden.';
             return;
         }
+        [$token, $al] = self::eerder();
+        if ($token !== null && $al !== null) {
+            self::alGeplaatst((int) $al['id'], $token);
+            return;
+        }
         if (!Beveiliging::mag('werkbon', 5)) {
             self::$melding = 'Je hebt het afgelopen uur al meerdere werkbonnen verstuurd. Probeer het over een uur opnieuw.';
             return;
         }
         try {
-            self::$geplaatst = Plugin::kern()->aanvragen->plaats(self::$waarden);
+            self::$geplaatst = Plugin::kern()->aanvragen->plaats(self::$waarden, $token);
         } catch (KlusmaatFout $f) {
             self::$fouten = array_map('strval', $f->velden);
             self::$melding = $f->velden === [] ? $f->getMessage() : 'Controleer de gemarkeerde velden.';
             return;
         } catch (\Throwable $e) {
+            // Twee keer tegelijk verstuurd: de database nam de tweede niet aan. Toon dan de eerste.
+            $al = $token !== null && $e instanceof DatabaseFout && $e->duplicaat ? Plugin::kern()->aanvragen->voorKlant($token) : null;
+            if ($al !== null) {
+                self::alGeplaatst((int) $al['id'], (string) $token);
+                return;
+            }
             error_log('Klusmaat werkbon: ' . $e->getMessage());
             self::$melding = 'Er ging iets mis aan onze kant. Je werkbon is niet verstuurd. Probeer het zo opnieuw.';
             return;
@@ -153,6 +210,10 @@ final class Klant
             self::$sluitSoort = 'fout';
             return;
         }
+        if (($post['zeker'] ?? '') !== '1') {
+            self::$sluitZeker = true;
+            return;
+        }
         try {
             $gesloten = Plugin::kern()->aanvragen->sluitenMetLink($token);
             if ($gesloten) {
@@ -170,7 +231,7 @@ final class Klant
     {
         Beveiliging::privekoppen();
         if (self::$geplaatst !== null) {
-            return self::bevestiging(self::$geplaatst['token']);
+            return self::bevestiging(self::$geplaatst['token'], self::$dubbel);
         }
         $w = self::$waarden;
         $vak = 0;
@@ -249,7 +310,7 @@ f.querySelector('[data-km-volgende]').addEventListener('click',function(){var e=
 f.querySelector('[data-km-terug]').addEventListener('click',function(){if(history.state&&history.state.kmblad===2&&BEGIN===1){history.back()}else{naar(1)}});
 addEventListener('popstate',function(e){naar(e.state&&e.state.kmblad===2&&!kijk()?2:1)});
 f.addEventListener('keydown',function(e){if(e.key==='Enter'&&f.dataset.blad==='1'&&e.target.tagName==='INPUT'){e.preventDefault();f.querySelector('[data-km-volgende]').click()}});
-f.addEventListener('change',function(e){if(e.target.getAttribute('aria-invalid')&&b1.contains(e.target))kijk()})})();
+f.addEventListener('input',function(e){if(e.target.getAttribute('aria-invalid')&&b1.contains(e.target))kijk()})})();
 JS;
         // In de voet: in de inhoud verandert WordPress de tekens && en gaat het script stuk.
         add_action('wp_footer', static function () use ($js, $begin2): void {
@@ -346,10 +407,11 @@ JS;
         return $html . '</div>';
     }
 
-    private static function bevestiging(string $token): string
+    private static function bevestiging(string $token, bool $dubbel): string
     {
         $url = Plugin::url('mijn_klus', ['k' => $token]);
         $h = '<h1 class="km-paginatitel">Je werkbon is verstuurd</h1>';
+        $h .= $dubbel ? Weergave::melding('Deze klus had je al verstuurd. Hij staat er één keer op.', 'goed') : '';
         $h .= '<p class="km-inleiding">Goedgekeurde klussers uit jouw buurt kunnen je klus nu oppakken. Wie dat doet, belt of appt je.</p>';
         $h .= '<div class="km-bon km-sleutel"><div class="km-bon-kop"><h2>Je persoonlijke link</h2></div>';
         $h .= '<p>Bewaar deze link. Je hebt hem nodig om je klus terug te vinden en te sluiten. We kunnen hem niet voor je opzoeken.</p>';
@@ -358,6 +420,15 @@ JS;
         $klus = Plugin::kern()->aanvragen->voorKlant($token);
         $h .= $klus !== null ? self::nummerVraag($klus, $token) : '';
         return Weergave::pagina($h);
+    }
+
+    /** Eerst vragen, dan pas sluiten. @param array<string,mixed> $klus */
+    private static function zekerSluiten(array $klus, string $token): string
+    {
+        return '<div class="km-bon km-bon-geel" id="km-zeker" tabindex="-1"><div class="km-bon-kop"><h2>Klus sluiten?</h2></div><ul><li>Klussers kunnen je klus niet meer oppakken.</li>'
+            . ($klus['klussers'] === [] ? '' : '<li>Klussers die hem al hebben, kunnen je nog bellen.</li>') . '<li>Je kunt hem later weer openen.</li></ul>'
+            . '<form method="post" action="' . esc_url(Plugin::url('mijn_klus')) . '">' . Weergave::verborgen('klus_sluiten', 'km_sluiten') . '<input type="hidden" name="k" value="' . esc_attr($token) . '"><input type="hidden" name="zeker" value="1"><div class="km-acties">' . Weergave::knop('Ja, sluit mijn klus')
+            . '<a class="km-knop km-knop-rand" href="' . esc_url(Plugin::url('mijn_klus', ['k' => $token])) . '">Nee, terug</a></div></form></div><script>document.getElementById("km-zeker").focus();</script>';
     }
 
     public static function mijnKlus(): string
@@ -402,6 +473,7 @@ JS;
 
         $h .= Keuze::blok($klus, $token) . Verloop::blok($klus, $token);
         $h .= self::nummerVraag($klus, $token);
+        $h .= $open && self::$sluitZeker ? self::zekerSluiten($klus, $token) : '';
         $h .= '<h2 class="km-sectiekop km-klein">Wie heeft je klus opgepakt?</h2>';
         $klussers = $klus['klussers'];
         if ((int) $klus['gekozen_id'] > 0) {
@@ -411,14 +483,20 @@ JS;
         if ($klussers === []) {
             $h .= '<p>Nog niemand. Zodra een klusser je klus oppakt, staat hier zijn naam en belt of appt hij je.</p>';
         } else {
-            $h .= '<ul class="km-lijst">';
+            $h .= '<ul class="km-lijst km-klusserkaarten">';
             foreach ($klussers as $r) {
                 $u = get_userdata((int) $r['user_id']);
-                $h .= '<li><strong>' . esc_html($u ? $u->display_name : 'Klusser') . '</strong> heeft je klus opgepakt op ' . esc_html(Weergave::datum((string) $r['aangemaakt_op'])) . '.' . Stand::voorKlant($r) . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus) . Keuze::knop($klus, (int) $r['user_id'], $token) . '</li>';
+                // Volgorde: wie het is en hoe hij wordt beoordeeld, dan contact en kiezen, en daaronder de gegevens van het bedrijf.
+                $h .= '<li><h3>' . esc_html($u ? $u->display_name : 'Klusser') . '</h3><p class="km-hulp-klein">Heeft je klus opgepakt, ' . esc_html(Weergave::kort((string) $r['aangemaakt_op'])) . '.' . Stand::voorKlant($r) . '</p>' . (string) apply_filters('klusmaat_klant_ziet_klusser', '', (int) $r['user_id'], $klus, $token) . '</li>';
             }
-            $h .= '</ul>' . Platform::wieDoetWat();
+            $h .= '</ul>';
         }
-        if ($open) {
+        foreach ($klus['teruggegeven'] as $r) {
+            $u = get_userdata((int) $r['user_id']);
+            $h .= '<p>' . esc_html($u ? $u->display_name : 'Een klusser') . ' doet je klus toch niet en ziet je gegevens niet meer.' . ($open ? ' Er is weer een plek vrij.' : '') . '</p>';
+        }
+        $h .= $klussers === [] ? '' : Platform::wieDoetWat();
+        if ($open && !self::$sluitZeker) {
             $h .= '<form method="post" action="' . esc_url(Plugin::url('mijn_klus')) . '" class="km-acties">' . Weergave::verborgen('klus_sluiten', 'km_sluiten')
                 . '<input type="hidden" name="k" value="' . esc_attr($token) . '">' . '<button class="km-knop' . ($klussers === [] ? '' : ' km-knop-rand') . '" type="submit">Klus sluiten</button><p class="km-hulp-klein">' . ($klussers === [] ? 'Sluit je klus als je geen klusser meer nodig hebt.' : 'Doet geen van deze klussers je klus, en heb je niemand meer nodig? Sluit hem dan.') . '</p></form>';
         }

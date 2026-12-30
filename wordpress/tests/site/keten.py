@@ -113,11 +113,11 @@ with sync_playwright() as p:
 
     # Oppakken en beoordelen
     for q in (anna, bram):
-        q.goto(B + "/mijn-klussen/"); q.locator(f"li.km-klus:has-text('KETEN{nr}') button").click(); q.wait_for_load_state()
+        q.goto(B + "/mijn-klussen/"); q.locator(f"li.km-klus:has-text('KETEN{nr}') button").click(); q.wait_for_load_state(); q.click("text=Ja, ik pak hem op"); q.wait_for_load_state()
     t = T(anna); ok("na oppakken: beltijd, adres en foto's", "Avond (17 tot 20 uur)" in t and "Teststraat 1" in t and anna.locator(".km-klus .km-fotorij img").count() == 2, t[:700]); foto_af(anna, "dashboard")
     ok("foto open voor klusser die oppakte", anna.request.get(zonder).status == 200)
     klant.goto(link); t = T(klant); ok("klant ziet profiel en cijferregel", "Bekijk Anna Loodgieters" in t and "Nog geen beoordelingen" in t, t[:800]); ok("beoordelen kan nog niet", "Hoe ging het" not in t)
-    klant.click("button:text-is('Klus sluiten')"); klant.wait_for_load_state(); ok("na sluiten: formulier", "Hoe ging het" in T(klant)); foto_af(klant, "beoordelen")
+    klant.click("button:text-is('Klus sluiten')"); klant.wait_for_load_state(); klant.click("text=Ja, sluit mijn klus"); klant.wait_for_load_state(); ok("na sluiten: formulier", "Hoe ging het" in T(klant)); foto_af(klant, "beoordelen")
     klant.click("text=Beoordeling versturen"); klant.wait_for_load_state(); ok("leeg versturen geeft fouten", "Kies de klusser" in T(klant) and "Kies een cijfer" in T(klant))
     klant.get_by_label("Anna Klus").check(); klant.locator("[name=cijfer][value='9']").check(force=True); klant.fill("[name=tekst]", "Kwam op tijd en werkte netjes."); klant.click("text=Beoordeling versturen"); klant.wait_for_load_state(); ok("beoordeling opgeslagen", "Bedankt" in T(klant), T(klant)[:300]); foto_af(klant, "bedankt")
     ok("cijfer telt mee bij de klant", "Cijfer: 9,0 (1 beoordeling)" in T(klant), T(klant)[-900:])

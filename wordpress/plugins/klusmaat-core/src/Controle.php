@@ -35,7 +35,7 @@ final class Controle
         }
 
         $teller = $this->db->fetchAll(
-            "SELECT a.id, a.opgepakt_aantal, a.max_klussers, (SELECT COUNT(*) FROM {$o} x WHERE x.aanvraag_id = a.id) AS echt FROM {$a} a WHERE a.opgepakt_aantal <> (SELECT COUNT(*) FROM {$o} x WHERE x.aanvraag_id = a.id) OR a.opgepakt_aantal > a.max_klussers"
+            "SELECT a.id, a.opgepakt_aantal, a.max_klussers, (SELECT COUNT(*) FROM {$o} x WHERE x.aanvraag_id = a.id AND x.stand <> 'terug') AS echt FROM {$a} a WHERE a.opgepakt_aantal <> (SELECT COUNT(*) FROM {$o} x WHERE x.aanvraag_id = a.id AND x.stand <> 'terug') OR a.opgepakt_aantal > a.max_klussers"
         );
         foreach ($teller as $r) {
             $meldingen[] = sprintf('Klus %d: de teller zegt %d klussers, er zijn er %d en het maximum is %d.', $r['id'], $r['opgepakt_aantal'], $r['echt'], $r['max_klussers']);

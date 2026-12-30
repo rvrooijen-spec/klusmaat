@@ -24,6 +24,13 @@ final class ZoekTest extends TestCase
         $this->assertNull(Zoek::vraag('   '));
     }
 
+    public function testEenTikfoutMag(): void
+    {
+        foreach (['lekage' => 'lekkage', 'schuting' => 'schutting-en-tuinhuis', 'stoppen slaan door' => 'storing-zoeken', 'verwarmign' => null, 'parket leggen' => null] as $t => $v) {
+            $this->assertSame($v, \Klusmaat\Hulp\Zoek::vraag($t)['vraag'] ?? null, $t);
+        }
+    }
+
     public function testEigenZoekwoordenTellenMee(): void
     {
         $this->assertNull(Zoek::vraag('dakgoot schoonmaken'));

@@ -13,7 +13,7 @@ final class Contact
 {
     public static function haken(): void
     {
-        add_filter('klusmaat_klant_ziet_klusser', [self::class, 'bijKlant'], 15, 3);
+        add_filter('klusmaat_klant_ziet_klusser', [self::class, 'bijKlant'], 7, 3);
     }
 
     /**

@@ -185,7 +185,7 @@ final class Vragen
         'storing-zoeken' => [
             'vak' => 'elektricien', 'titel' => 'Stroomstoring in huis', 'naam' => 'Storing zoeken',
             'lead' => 'Kijk eerst of de buren wel stroom hebben.',
-            'woorden' => ['storing', 'stroomstoring', 'stroom uit', 'geen stroom', 'aardlek slaat uit', 'stop slaat door', 'kortsluiting'],
+            'woorden' => ['storing', 'stroomstoring', 'stroom uit', 'geen stroom', 'aardlek slaat uit', 'stop slaat door', 'stoppen slaan door', 'stop eruit', 'kortsluiting'],
             'nu' => 'Brandlucht of rook uit de meterkast: hoofdschakelaar uit als dat veilig kan, naar buiten en bel 112.',
             'uitleg' => "Zitten de buren ook zonder stroom, bel dan 0800-9009. Alleen bij jou? Haal alle stekkers uit de groep, zet de schakelaar terug en sluit de apparaten één voor één aan.\n\nSlaat de groep weer uit zonder iets ingeplugd, stop dan met proberen.",
             'bon' => ['Welke ruimtes geen stroom hebben', 'Welke schakelaar omlaag staat', 'Wat er aanstond', 'Of het vaker gebeurt'],

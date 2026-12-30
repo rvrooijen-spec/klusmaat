@@ -8,6 +8,7 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_klusser_aangemeld | actie | $userId |
 | klusmaat_klusser_status_gewijzigd | actie | $userId, 'goedgekeurd'/'afgekeurd'/'geblokkeerd', $beheerderId |
 | klusmaat_klus_opgepakt | actie | $klusId, $userId, $resultaat (kosten, saldo) |
+| klusmaat_klus_teruggegeven | actie | $klusId, $userId: de klusser doet de klus toch niet, zijn plek is vrij |
 | klusmaat_klus_gesloten | actie | $klusId, 'klant'/'beheer'/'verlopen' (geen antwoord op de vraag of de klus nog open moet) |
 | klusmaat_mail_aan | filter (klusmaat-mail) | true, $type: staat deze mail aan |
 | klusmaat_controle_mislukt | actie | $meldingen |
@@ -20,7 +21,7 @@ Child-plugins (klusmaat-blog, klusmaat-mail, klusmaat-lokaal) hangen aan de core
 | klusmaat_klus_details | filter | $html, $klus, 'klant'/'klusser'/'beheer', $token; klusser alleen na oppakken |
 | klusmaat_open_klus_details | filter | $html, $klus; ook voor klussers die nog niet oppakten, dus nooit gegevens van de klant |
 | klusmaat_mijnklus_gesloten | filter | $html, $klus, $token: op de klantpagina van een gesloten klus |
-| klusmaat_klant_ziet_klusser | filter | $html, $userId, $klus: achter de naam van een klusser op de klantpagina |
+| klusmaat_klant_ziet_klusser | filter | $html, $userId, $klus, $token: op de kaart van een klusser op de klantpagina. Volgorde: cijfer 5, contact 7, chat 8, kiezen 9, profiel 10, gegevens 12 |
 | klusmaat_dashboard_boven | filter | $html, $userId |
 | klusmaat_klusser_pauze | filter | $uitleg, $userId; geef tekst terug en de klusser krijgt geen nieuwe klussen. Vraag het op met `Plugin::pauze($uid)`. Verandert het, roep dan actie klusmaat_klusser_pauze_gewijzigd aan |
 | klusmaat_klusser_wijziging_gevraagd | actie | $userId: klusser wil naam, e-mail of 06-nummer wijzigen (zie Wijziging::open) |

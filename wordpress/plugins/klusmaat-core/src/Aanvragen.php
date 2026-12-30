@@ -11,9 +11,11 @@ namespace Klusmaat\Core;
 final class Aanvragen
 {
     /** Velden die elke goedgekeurde klusser mag zien. */
-    private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op, gekozen_id';
+    private const OPENBAAR = 'id, klustype_id, plaats_id, omschrijving, gewenst_moment, status, max_klussers, opgepakt_aantal, aangemaakt_op, gekozen_id, proef';
     /** Wat een klusser zelf bijhoudt over een klus die hij oppakte. */
     public const STANDEN = ['gebeld', 'afspraak', 'klaar', 'niet'];
+    /** De klusser gaf de klus terug. Hij telt dan niet meer mee en ziet de gegevens van de klant niet meer. */
+    public const TERUG = 'terug';
     /** Velden die pas na het oppakken zichtbaar zijn. */
     private const CONTACT = 'naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten';
 
@@ -28,20 +30,23 @@ final class Aanvragen
     /**
      * Plaatst een klus. Geeft het id en de persoonlijke link-sleutel terug. Die sleutel
      * wordt nergens bewaard en is daarna niet meer op te vragen.
+     * Een eigen $token (minstens 32 geheime bytes) zorgt dat dezelfde klus nooit twee keer in de lijst komt: de database neemt hem maar één keer aan.
      *
      * @param array<string,mixed> $invoer
      * @return array{id:int, token:string}
      */
-    public function plaats(array $invoer): array
+    public function plaats(array $invoer, ?string $token = null, bool $proef = false): array
     {
         $schoon = $this->valideer($invoer);
-        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        if ($token === null || preg_match('/^[A-Za-z0-9_-]{43}$/', $token) !== 1) {
+            $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        }
         $id = $this->db->insert(
-            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten, status, max_klussers, opgepakt_aantal, aangemaakt_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
+            'INSERT INTO ' . $this->db->tabel('aanvragen') . ' (token_hash, klustype_id, plaats_id, omschrijving, gewenst_moment, naam, email, telefoon, telefoon_vast, adres, postcode, bel_momenten, status, max_klussers, opgepakt_aantal, aangemaakt_op, proef) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)',
             [
                 self::hashToken($token), $schoon['klustype_id'], $schoon['plaats_id'], $schoon['omschrijving'], $schoon['gewenst_moment'],
                 $schoon['naam'], $schoon['email'], $schoon['telefoon'], $schoon['telefoon_vast'], $schoon['adres'], $schoon['postcode'], $schoon['bel_momenten'],
-                'open', $schoon['max_klussers'], gmdate('Y-m-d H:i:s'),
+                'open', $schoon['max_klussers'], gmdate('Y-m-d H:i:s'), $proef ? 1 : 0,
             ]
         );
         $this->logboek->schrijf('klant', 0, 'klus_geplaatst', 'aanvraag', $id, ['plaats_id' => $schoon['plaats_id'], 'klustype_id' => $schoon['klustype_id']]);
@@ -98,12 +103,22 @@ final class Aanvragen
         });
     }
 
-    /** De gekozen klusser valt toch af. De klus gaat weer open voor iedereen. Geeft het nummer van de klus en wie er gekozen was. @return array{0:int,1:int} */
+    /** Kan de klant deze klus zelf weer openen? Niet als het beheer hem sloot of als zijn gegevens al gewist zijn. */
+    public function magHeropen(int $aanvraagId): bool
+    {
+        $k = $this->db->fetchRow('SELECT status, gekozen_id, geanonimiseerd_op FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
+        if ($k === null || $k['status'] !== 'gesloten' || $k['geanonimiseerd_op'] !== null) {
+            return false;
+        }
+        return (int) $k['gekozen_id'] > 0 || in_array($this->db->fetchValue('SELECT actor_type FROM ' . $this->db->tabel('logboek') . " WHERE object_type = 'aanvraag' AND object_id = ? AND actie = 'klus_gesloten' ORDER BY id DESC LIMIT 1", [$aanvraagId]), ['klant', 'systeem'], true);
+    }
+
+    /** De gekozen klusser valt toch af, of de klant sloot te vroeg. De klus gaat weer open voor iedereen. Geeft het nummer van de klus en wie er gekozen was. @return array{0:int,1:int} */
     public function heropen(string $token): array
     {
         return $this->db->transactional(function () use ($token): array {
-            $k = $this->db->fetchRow('SELECT id, gekozen_id FROM ' . $this->db->tabel('aanvragen') . " WHERE token_hash = ? AND status = 'gesloten' AND gekozen_id > 0 AND geanonimiseerd_op IS NULL", [self::hashToken($token)]);
-            if ($k === null) {
+            $k = $this->db->fetchRow('SELECT id, gekozen_id FROM ' . $this->db->tabel('aanvragen') . ' WHERE token_hash = ?', [self::hashToken($token)]);
+            if ($k === null || !$this->magHeropen((int) $k['id'])) {
                 throw new KlusmaatFout(KlusmaatFout::ONGELDIG, 'Deze klus kan niet weer open.');
             }
             $this->db->execute('UPDATE ' . $this->db->tabel('aanvragen') . " SET status = 'open', gesloten_op = NULL, gekozen_id = 0, verlengd_op = ?, vraag_op = NULL WHERE id = ?", [gmdate('Y-m-d H:i:s'), (int) $k['id']]);
@@ -128,7 +143,7 @@ final class Aanvragen
     /** @return list<int> Klussers die deze klus hebben opgepakt, in volgorde. */
     public function klussersVan(int $aanvraagId): array
     {
-        return array_map(static fn (array $r): int => (int) $r['user_id'], $this->db->fetchAll('SELECT user_id FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? ORDER BY id', [$aanvraagId]));
+        return array_map(static fn (array $r): int => (int) $r['user_id'], $this->db->fetchAll('SELECT user_id FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? AND stand <> ? ORDER BY id', [$aanvraagId, self::TERUG]));
     }
 
     /**
@@ -145,10 +160,12 @@ final class Aanvragen
         if ($rij === null) {
             return null;
         }
-        $rij['klussers'] = $this->db->fetchAll(
+        $alle = $this->db->fetchAll(
             'SELECT user_id, aangemaakt_op, stand, afspraak_op FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? ORDER BY id',
             [(int) $rij['id']]
         );
+        $rij['klussers'] = array_values(array_filter($alle, static fn (array $r): bool => $r['stand'] !== self::TERUG));
+        $rij['teruggegeven'] = array_values(array_filter($alle, static fn (array $r): bool => $r['stand'] === self::TERUG));
         return $rij;
     }
 
@@ -198,7 +215,7 @@ final class Aanvragen
     public function voorKlusser(int $aanvraagId, int $userId): array
     {
         $this->eisGoedgekeurd($userId);
-        $rij = $this->db->fetchRow('SELECT ' . self::OPENBAAR . ' FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ?', [$aanvraagId]);
+        $rij = $this->db->fetchRow('SELECT ' . self::OPENBAAR . ' FROM ' . $this->db->tabel('aanvragen') . ' WHERE id = ? AND proef = (SELECT k.proef FROM ' . $this->db->tabel('klussers') . ' k WHERE k.user_id = ?)', [$aanvraagId, $userId]);
         if ($rij === null) {
             throw new KlusmaatFout(KlusmaatFout::NIET_GEVONDEN, 'Deze klus is niet gevonden.');
         }
@@ -228,10 +245,10 @@ final class Aanvragen
         $typen = implode(',', array_fill(0, count($klustypeIds), '?'));
         $rijen = $this->db->fetchAll(
             'SELECT ' . self::OPENBAAR . ' FROM ' . $this->db->tabel('aanvragen')
-            . " WHERE status = 'open' AND opgepakt_aantal < max_klussers AND plaats_id IN ({$plaatsen}) AND klustype_id IN ({$typen})"
+            . " WHERE status = 'open' AND proef = (SELECT k.proef FROM " . $this->db->tabel('klussers') . " k WHERE k.user_id = ?) AND opgepakt_aantal < max_klussers AND plaats_id IN ({$plaatsen}) AND klustype_id IN ({$typen})"
             . ' AND NOT EXISTS (SELECT 1 FROM ' . $this->db->tabel('ontgrendelingen') . ' o WHERE o.aanvraag_id = ' . $this->db->tabel('aanvragen') . '.id AND o.user_id = ?)'
             . ' ORDER BY id DESC',
-            [...array_map('intval', $plaatsIds), ...array_map('intval', $klustypeIds), $userId]
+            [$userId, ...array_map('intval', $plaatsIds), ...array_map('intval', $klustypeIds), $userId]
         );
         return array_map(fn (array $r): array => $this->metPlekken($r), $rijen);
     }
@@ -247,7 +264,7 @@ final class Aanvragen
         $a = $this->db->tabel('aanvragen');
         $o = $this->db->tabel('ontgrendelingen');
         $cols = implode(', ', array_map(fn (string $c): string => "a.{$c}", array_map('trim', explode(',', self::OPENBAAR . ',' . self::CONTACT))));
-        $rijen = $this->db->fetchAll("SELECT {$cols}, o.aangemaakt_op AS opgepakt_op, o.stand, o.afspraak_op FROM {$o} o JOIN {$a} a ON a.id = o.aanvraag_id WHERE o.user_id = ? ORDER BY o.id DESC", [$userId]);
+        $rijen = $this->db->fetchAll("SELECT {$cols}, o.kosten, o.aangemaakt_op AS opgepakt_op, o.stand, o.afspraak_op FROM {$o} o JOIN {$a} a ON a.id = o.aanvraag_id WHERE o.user_id = ? AND o.stand <> ? ORDER BY o.id DESC", [$userId, self::TERUG]);
         // Koos de klant iemand anders, dan gaan zijn gegevens niet meer mee. De klus zelf blijft in de lijst staan.
         $leeg = array_fill_keys(array_map('trim', explode(',', self::CONTACT)), '');
         return array_map(function (array $r) use ($userId, $leeg): array {
@@ -275,7 +292,7 @@ final class Aanvragen
     public function overzichtBeheer(?string $status, int $limiet, int $start): array
     {
         $a = $this->db->tabel('aanvragen');
-        $waar = $status !== null ? ' WHERE status = ?' : '';
+        $waar = ' WHERE proef = 0' . ($status !== null ? ' AND status = ?' : '');
         $params = $status !== null ? [$status] : [];
         $totaal = (int) $this->db->fetchValue("SELECT COUNT(*) FROM {$a}{$waar}", $params);
         $rijen = $this->db->fetchAll(
@@ -314,7 +331,7 @@ final class Aanvragen
     public function teVragen(int $dagen, int $limiet = 50): array
     {
         $rijen = $this->db->fetchAll(
-            'SELECT id FROM ' . $this->db->tabel('aanvragen') . " WHERE status = 'open' AND vraag_op IS NULL AND COALESCE(verlengd_op, aangemaakt_op) < ? ORDER BY id LIMIT " . max(1, $limiet),
+            'SELECT id FROM ' . $this->db->tabel('aanvragen') . " WHERE status = 'open' AND proef = 0 AND vraag_op IS NULL AND COALESCE(verlengd_op, aangemaakt_op) < ? ORDER BY id LIMIT " . max(1, $limiet),
             [gmdate('Y-m-d H:i:s', time() - $dagen * 86400)]
         );
         return array_map(static fn (array $r): int => (int) $r['id'], $rijen);
@@ -417,7 +434,7 @@ final class Aanvragen
 
     private function isOpgepakt(int $aanvraagId, int $userId): bool
     {
-        return (int) $this->db->fetchValue('SELECT COUNT(*) FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? AND user_id = ?', [$aanvraagId, $userId]) > 0;
+        return (int) $this->db->fetchValue('SELECT COUNT(*) FROM ' . $this->db->tabel('ontgrendelingen') . ' WHERE aanvraag_id = ? AND user_id = ? AND stand <> ?', [$aanvraagId, $userId, self::TERUG]) > 0;
     }
 
     /** @param array<string,mixed> $rij */
@@ -468,13 +485,15 @@ final class Aanvragen
         $email = $tekst('email');
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || $lengte($email) > 190) {
             $fouten['email'] = 'Vul een geldig e-mailadres in.';
+        } elseif (($typefout = Email::fout($email)) !== '') {
+            $fouten['email'] = $typefout;
         }
 
         $tel = Telefoon::controleer($tekst('telefoon'), $tekst('telefoon_vast'));
         $fouten += $tel['fouten'];
 
         $adres = $tekst('adres');
-        if ($lengte($adres) < 3 || $lengte($adres) > 190) {
+        if ($lengte($adres) < 3 || $lengte($adres) > 190 || preg_match('/\d/', $adres) !== 1) {
             $fouten['adres'] = 'Vul je straat en huisnummer in.';
         }
 

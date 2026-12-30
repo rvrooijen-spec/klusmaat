@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Lokaal
  * Description: Vakgebied- en plaatspagina's voor Google (zoals /schilder/roosendaal/), met indexregels, sitemap en schema. Hangt aan Klusmaat Core.
- * Version: 0.3.2
+ * Version: 0.3.3
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

@@ -18,6 +18,7 @@ final class Keuze
         add_action('template_redirect', [self::class, 'verwerk'], 2);
         add_action('klusmaat_klus_gekozen', [self::class, 'mailGekozen'], 10, 2);
         add_action('klusmaat_klus_heropend', [self::class, 'mailHeropend'], 10, 2);
+        add_filter('klusmaat_klant_ziet_klusser', static fn (string $h, int $uid, array $klus = [], string $token = ''): string => $klus === [] ? $h : $h . self::knop($klus, $uid, $token), 9, 4);
         $v = '{voornaam} {klus_soort} {plaats}';
         add_filter('klusmaat_mail_typen', static fn (array $t): array => $t + [
             'klusser_gekozen' => ['doelgroep' => 'klusser', 'naam' => 'De klant koos jou', 'aan' => true, 'uitleg' => 'Als de klant op zijn pagina deze klusser kiest.', 'onderwerp' => 'De klant koos jou: {klus_soort} in {plaats}', 'intro' => 'Goed nieuws, {voornaam}. De klant wil dat jij de klus doet: {klus_soort} in {plaats}. Neem contact op en spreek de dag en de prijs af.', 'variabelen' => $v],
@@ -45,7 +46,7 @@ final class Keuze
                 [$id, $was] = Plugin::kern()->aanvragen->heropen($token);
                 do_action('klusmaat_klus_heropend', $id, $was);
                 self::$soort = 'goed';
-                self::$melding = 'Je klus staat weer open. De klussers hebben bericht gekregen.';
+                self::$melding = 'Je klus staat weer open.' . (Plugin::kern()->aanvragen->klussersVan($id) === [] ? '' : ' De klussers hebben bericht gekregen.');
                 return;
             }
             $uid = absint($p['klusser'] ?? 0);
@@ -85,7 +86,7 @@ final class Keuze
         if ((int) $klus['gekozen_id'] === $uid) {
             return '<p><strong>Deze klusser doet je klus.</strong></p>';
         }
-        return $klus['status'] !== 'open' ? '' : self::form('klusser_kiezen', $token, '<input type="hidden" name="klusser" value="' . $uid . '"><button class="km-knop km-knop-rand" type="submit">Kies ' . esc_html(self::naam($uid)) . '</button>');
+        return $klus['status'] !== 'open' ? '' : self::form('klusser_kiezen', $token, '<input type="hidden" name="klusser" value="' . $uid . '"><button class="km-knop km-knop-kies" type="submit">Kies ' . esc_html(self::naam($uid)) . '</button>');
     }
 
     public static function melding(): string
@@ -114,6 +115,9 @@ final class Keuze
                 return $h;
             }
             return $h . '<details class="km-vast"><summary>Gaat het toch niet door met ' . esc_html(self::naam($gekozen)) . '?</summary><p>Laat het hem eerst zelf weten. Zet daarna je klus weer open. De andere klussers krijgen bericht en kunnen je weer bellen.</p>' . self::form('keuze_terug', $token, '<button class="km-knop km-knop-rand" type="submit">Zet mijn klus weer open</button>') . '</details>';
+        }
+        if ($klus['status'] !== 'open' && Plugin::kern()->aanvragen->magHeropen((int) $klus['id']) && !apply_filters('klusmaat_keuze_vast', false, (int) $klus['id'], 0)) {
+            return $h . '<details class="km-vast"><summary>Toch nog een klusser nodig?</summary><p>Zet je klus weer open. Klussers uit de buurt kunnen hem dan weer oppakken.</p>' . self::form('keuze_terug', $token, '<button class="km-knop km-knop-rand" type="submit">Zet mijn klus weer open</button>') . '</details>';
         }
         if ($klus['status'] !== 'open' || $klus['klussers'] === []) {
             return $h;

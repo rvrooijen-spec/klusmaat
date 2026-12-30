@@ -30,8 +30,8 @@ foreach ([
     'elektra' => ['Elektra', 'Stopcontacten, lampen en groepenkast'],
     'montage' => ['Montage', 'Meubels, kasten en keukens in elkaar'],
 ] as $km_slug => [$km_naam, $km_hulp]) {
-    $km_rijen .= '<a class="km-rij" href="' . esc_url(add_query_arg('klus', $km_slug, $km_werkbon)) . '"><span class="km-vakje"></span><span class="km-rij-tekst"><span class="km-rij-naam">'
-        . esc_html($km_naam) . '</span><span class="km-rij-hulp">' . esc_html($km_hulp) . '</span></span></a>';
+    $km_rijen .= '<a class="km-rij" href="' . esc_url(add_query_arg('klus', $km_slug, $km_werkbon)) . '"><span class="km-rij-tekst"><span class="km-rij-naam">'
+        . esc_html($km_naam) . '</span><span class="km-rij-hulp">' . esc_html($km_hulp) . '</span></span><span class="km-pijl" aria-hidden="true">&rsaquo;</span></a>';
 }
 
 // De gekozen plaats gaat mee naar de werkbon. Zonder JavaScript vraagt de werkbon zelf om de plaats.
@@ -39,20 +39,20 @@ $km_bon = '<div class="km-stapel"><div class="km-bon">'
     . '<div class="km-bon-kop"><h2>Werkbon</h2><span>Doorslag voor jou en de klusser</span></div>'
     . '<div><label class="km-label" for="km-plaats">Plaats van de klus</label><select id="km-plaats" data-km-plaats>' . $km_opties . '</select></div>'
     . '<div class="km-rijen"><h3 class="km-rijen-kop">Wat moet er gebeuren?</h3>' . $km_rijen
-    . '<a class="km-rij-balk" href="' . esc_url($km_werkbon) . '"><span>Een andere klus kiezen</span><span aria-hidden="true">Alle klussen</span></a></div>'
+    . '<a class="km-rij-balk" href="' . esc_url($km_werkbon) . '"><span>Een andere klus</span><span aria-hidden="true">&rsaquo;</span></a></div>'
     . '</div></div>'
     . '<script>(function(){var s=document.querySelector("[data-km-plaats]");if(!s){return}var b=s.closest(".km-bon");'
     . 'function zet(){b.querySelectorAll("a.km-rij,a.km-rij-balk").forEach(function(a){var u=new URL(a.href);if(s.value){u.searchParams.set("plaats",s.value)}else{u.searchParams.delete("plaats")}a.href=u.toString()})}'
     . 's.addEventListener("change",zet);zet()})();</script>';
 
 $km_max = function_exists('klusmaat_max_klussers_woord') ? klusmaat_max_klussers_woord() : 'drie';
-$km_inleiding = 'Vul de werkbon in. Goedgekeurde klussers uit Roosendaal, Bergen op Zoom en omgeving pakken hem op. Maximaal ' . $km_max . '.';
+$km_inleiding = 'Zet je klus op de werkbon. Maximaal ' . $km_max . ' goedgekeurde klussers uit Roosendaal, Bergen op Zoom en omgeving bellen of appen je.';
 $km_foto = function_exists('klusmaat_foto') ? klusmaat_foto('hero', ['eerst' => true, 'sizes' => '100vw', 'klasse' => 'km-hero-img']) : '';
 if ($km_foto !== '') : ?>
 <!-- wp:html -->
 <section class="km-hero-foto">
   <div class="km-hero-kop">
-    <h1>Zet de klus op papier.</h1>
+    <h1>Vind een klusser in de buurt.</h1>
     <p class="km-inleiding"><?php echo esc_html($km_inleiding); ?></p>
   </div>
   <figure class="km-hero-beeld"><?php echo $km_foto; ?></figure>
@@ -66,7 +66,7 @@ if ($km_foto !== '') : ?>
 <!-- wp:group {"className":"km-hero"} -->
 <div class="wp-block-group km-hero"><!-- wp:group {"className":"km-hero-tekst"} -->
 <div class="wp-block-group km-hero-tekst"><!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Zet de klus op papier.</h1>
+<h1 class="wp-block-heading">Vind een klusser in de buurt.</h1>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"km-inleiding"} -->

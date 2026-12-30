@@ -14,7 +14,7 @@ use Klusmaat\Core\Wp\Plugin as Kern;
  */
 final class Teksten
 {
-    private const VERSIE = '2';
+    private const VERSIE = '3';
     private const OPTIE = 'klusmaat_regels_teksten';
 
     public static function haken(): void

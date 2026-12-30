@@ -38,5 +38,18 @@ def bedrijf_invullen(q, kvk="87654321", **k):
     q.check("[name='tijden[]'][value=doordeweeks]"); q.check("[name='tijden[]'][value=zaterdag]")
 
 
+def open_stappen(q):
+    """Aanmelden staat in drie stappen. Voor een test van de server: alles tonen."""
+    q.evaluate("document.querySelectorAll('[data-km-stap]').forEach(x=>x.hidden=false)")
+
+
+def stuur_aanmelding(q):
+    """Verstuurt zonder de controle in de browser, zodat de server het werk doet."""
+    with q.expect_navigation():
+        q.evaluate("document.querySelector('form.km-stapform').submit()")
+    if q.locator("form.km-stapform").count():
+        open_stappen(q)
+
+
 def einde():
     print(f"\n{len(fouten)} mislukt." if fouten else "\nAlles goed."); sys.exit(1 if fouten else 0)

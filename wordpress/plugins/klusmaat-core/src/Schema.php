@@ -13,8 +13,8 @@ final class Schema
 {
     /** Kolommen per tabel; de tests vergelijken beide varianten hiermee. */
     public const KOLOMMEN = [
-        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op', 'verlengd_op', 'vraag_op', 'gekozen_id'],
-        'klussers' => ['user_id', 'status', 'saldo', 'aangemaakt_op'],
+        'aanvragen' => ['id', 'token_hash', 'klustype_id', 'plaats_id', 'omschrijving', 'gewenst_moment', 'naam', 'email', 'telefoon', 'telefoon_vast', 'adres', 'postcode', 'bel_momenten', 'status', 'max_klussers', 'opgepakt_aantal', 'aangemaakt_op', 'gesloten_op', 'geanonimiseerd_op', 'verlengd_op', 'vraag_op', 'gekozen_id', 'proef'],
+        'klussers' => ['user_id', 'status', 'saldo', 'aangemaakt_op', 'proef'],
         'credit_boekingen' => ['id', 'user_id', 'delta', 'saldo_na', 'reden', 'toelichting', 'aanvraag_id', 'actor_id', 'aangemaakt_op'],
         'ontgrendelingen' => ['id', 'aanvraag_id', 'user_id', 'kosten', 'aangemaakt_op', 'stand', 'stand_op', 'afspraak_op'],
         'logboek' => ['id', 'tijd', 'actor_type', 'actor_id', 'actie', 'object_type', 'object_id', 'details', 'hash'],
@@ -48,6 +48,7 @@ final class Schema
   verlengd_op datetime DEFAULT NULL,
   vraag_op datetime DEFAULT NULL,
   gekozen_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  proef tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY token_hash (token_hash),
   KEY status_plaats (status,plaats_id)
@@ -57,6 +58,7 @@ final class Schema
   status varchar(20) NOT NULL DEFAULT 'nieuw',
   saldo int(11) NOT NULL DEFAULT 0,
   aangemaakt_op datetime NOT NULL,
+  proef tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (user_id)
 ) {$charset};",
             "CREATE TABLE {$p}credit_boekingen (
@@ -147,13 +149,15 @@ final class Schema
   geanonimiseerd_op TEXT,
   verlengd_op TEXT,
   vraag_op TEXT,
-  gekozen_id INTEGER NOT NULL DEFAULT 0
+  gekozen_id INTEGER NOT NULL DEFAULT 0,
+  proef INTEGER NOT NULL DEFAULT 0
 )",
             "CREATE TABLE {$p}klussers (
   user_id INTEGER PRIMARY KEY,
   status TEXT NOT NULL DEFAULT 'nieuw',
   saldo INTEGER NOT NULL DEFAULT 0,
-  aangemaakt_op TEXT NOT NULL
+  aangemaakt_op TEXT NOT NULL,
+  proef INTEGER NOT NULL DEFAULT 0
 )",
             "CREATE TABLE {$p}credit_boekingen (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

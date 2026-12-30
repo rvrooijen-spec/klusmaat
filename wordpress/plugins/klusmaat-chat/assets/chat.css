@@ -41,3 +41,10 @@
 @media (prefers-reduced-motion: reduce) { .km-chat { transition: none !important; } }
 @media print { .km-chat { display: none; } }
 @media (max-width: 640px) { .km-chat-wijk .km-chat-knop[aria-expanded=false]:not(:has(.km-chat-teller:not([hidden]))) { visibility: hidden; } }
+
+/* Op een telefoon kleiner, zodat de knop minder tekst bedekt. */
+@media (max-width: 640px) {
+  .km-chat { right: 12px; bottom: 12px; }
+  .km-chat .km-chat-knop { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .km-chat-venster { max-width: calc(100vw - 24px); }
+}

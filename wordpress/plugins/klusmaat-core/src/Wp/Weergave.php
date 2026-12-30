@@ -129,6 +129,23 @@ final class Weergave
         return $d->format('j') . ' ' . $maanden[(int) $d->format('n')] . ' ' . $d->format('Y, H:i');
     }
 
+    /** Kort, om snel te kunnen lezen: "vandaag 14:05", "gisteren 09:30" of "28 december". */
+    public static function kort(string $utc): string
+    {
+        $ts = strtotime($utc . ' UTC');
+        if (!$ts) {
+            return '-';
+        }
+        $zone = new \DateTimeZone('Europe/Amsterdam');
+        $dag = static fn (int $t): string => (new \DateTimeImmutable('@' . $t))->setTimezone($zone)->format('Y-m-d');
+        [$datum, $tijd] = explode(', ', self::tijdstip($ts));
+        return match ($dag($ts)) {
+            $dag(time()) => 'vandaag ' . $tijd,
+            (new \DateTimeImmutable('yesterday', $zone))->format('Y-m-d') => 'gisteren ' . $tijd,
+            default => str_replace(' ' . (new \DateTimeImmutable('now', $zone))->format('Y'), '', $datum),
+        };
+    }
+
     public static function moment(string $sleutel): string
     {
         return self::MOMENTEN[$sleutel] ?? '-';

@@ -19,6 +19,10 @@ final class Verzender
     public static function stuur(string $type, string $naar, array $ctx, array $opt = []): bool
     {
         $onderwerp = $type;
+        // Een proefadres bestaat niet, en tijdens een proef gaat er ook niets naar het beheer.
+        if (str_ends_with($naar, \Klusmaat\Core\Wp\Proef::DOMEIN) || \Klusmaat\Core\Wp\Proef::actief()) {
+            return true;
+        }
         try {
             $t = Instellingen::type($type);
             if ($t === [] || (!$t['aan'] && empty($opt['forceer']))) {

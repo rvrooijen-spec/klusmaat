@@ -184,10 +184,10 @@ final class Pagina
         if (!self::actief()) {
             return;
         }
-        echo '<style id="km-lokaal">.km-lokaal{max-width:var(--km-breedte-smal,860px);margin:0 auto;padding:24px 16px 56px;color:var(--km-inkt,#161B26)}'
+        echo '<style id="km-lokaal">.km-lokaal{max-width:var(--km-breedte-smal,860px);margin:0 auto;padding:24px 0 24px;color:var(--km-inkt,#161B26)}'
             . '.km-lokaal h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:.4em 0 .5em;text-wrap:balance}.km-lokaal h2{font-size:1.5rem;margin:1.8em 0 .6em}'
-            . '.km-lokaal .kl-kruimel{font-size:.9rem;color:var(--km-potlood,#4B5260)}.km-lokaal .kl-kruimel a{color:inherit}.km-lokaal .kl-lead{font-size:1.2rem;max-width:42em}'
-            . '.km-lokaal .kl-lijst{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.km-lokaal .kl-lijst a{display:block;padding:8px 14px;border:2px solid var(--km-inkt,#161B26);text-decoration:none;color:inherit;background:var(--km-papier,#FCFCF9)}'
+            . '.km-lokaal .kl-kruimel{font-size:.9rem;color:var(--km-potlood,#4B5260)}.km-lokaal .kl-kruimel a{color:inherit;display:inline-block;padding:6px 0}.km-lokaal .kl-lead{font-size:1.2rem;max-width:42em}'
+            . '.km-lokaal .kl-lijst{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.km-lokaal .kl-lijst a{display:flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--km-inkt,#161B26);text-decoration:none;color:inherit;background:var(--km-papier,#FCFCF9)}'
             . '.km-lokaal .kl-lijst a:hover,.km-lokaal .kl-lijst a:focus-visible{background:var(--km-markeer,#F5DC00)}.km-lokaal .kl-cta{margin:1.6em 0}.km-lokaal .kl-blok{background:var(--km-doorslag-geel,#F4E8A0);padding:16px 20px;margin:1.6em 0}'
             . '.km-lokaal ol{padding-left:1.2em}.km-lokaal p{max-width:42em}</style>' . "\n";
     }
@@ -234,11 +234,12 @@ final class Pagina
         $h .= $pl ? '<a href="' . esc_url(self::url($b)) . '">' . esc_html($naam) . '</a> &rsaquo; ' . esc_html($pl['naam']) : esc_html($naam);
         $h .= '</nav><h1>' . esc_html(self::kop1($o)) . '</h1>';
         $h .= '<p class="kl-lead">' . esc_html(Gegevens::BEROEPEN[$b][2]) . '</p>';
-        $h .= self::beeld($b);
+        // De knop meteen onder de inleiding: op een telefoon stond hij pas na twee schermen.
+        $knop = '<p class="kl-cta"><a class="km-knop" href="' . esc_url(self::werkbonUrl($o)) . '">Plaats je klus op de werkbon</a></p>';
+        $h .= $knop . self::beeld($b);
 
         $eigen = $pl ? (string) ($opt['combo'][$b . '|' . $pl['slug']] ?? '') : (string) ($opt['beroep'][$b] ?? '');
         $h .= self::alinea($eigen);
-        $h .= '<p class="kl-cta"><a class="km-knop" href="' . esc_url(self::werkbonUrl($o)) . '">Plaats je klus op de werkbon</a></p>';
 
         if ($soort !== null) {
             $h .= '<h2>Welke ' . esc_html(mb_strtolower($naam)) . 'klussen kun je laten doen?</h2><ul class="kl-lijst">';
@@ -259,7 +260,7 @@ final class Pagina
             $h .= '<h2>Klussen in ' . esc_html($pl['naam']) . '</h2>' . self::alinea($over);
         }
 
-        $h .= '<h2>Zo werkt het</h2><ol><li>Vul de werkbon in met je klus, plaats en contactgegevens.</li><li>Goedgekeurde klussers uit de buurt zien je klus, zonder je gegevens.</li><li>Wie de klus oppakt, belt of appt je. Jij kiest met wie je verder gaat.</li></ol>';
+        $h .= '<h2>Zo werkt het</h2><ol><li>Vul de werkbon in met je klus, plaats en contactgegevens.</li><li>Goedgekeurde klussers uit de buurt zien je klus, zonder je gegevens.</li><li>Wie de klus oppakt, belt of appt je. Jij kiest met wie je verder gaat.</li></ol>' . $knop;
 
         $h .= self::artikelen($soort);
 

@@ -98,6 +98,10 @@ final class Gegevens
     /** Mag iedereen dit profiel zien? Alleen van goedgekeurde klussers die het zelf hebben aangezet. */
     public static function openbaar(int $uid): bool
     {
+        // De proefklusser ziet zijn eigen profiel, verder niemand.
+        if (\Klusmaat\Core\Wp\Proef::is($uid) && !\Klusmaat\Core\Wp\Proef::actief()) {
+            return false;
+        }
         $p = self::van($uid);
         return $p['zichtbaar'] === 1 && $p['naam'] !== '' && $p['over'] !== '' && !get_user_meta($uid, self::VERBORGEN, true) && Kern::kern()->klussers->status($uid) === 'goedgekeurd' && Kern::pauze($uid) === '';
     }

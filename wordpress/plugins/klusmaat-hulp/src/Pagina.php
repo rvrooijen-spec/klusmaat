@@ -231,7 +231,7 @@ final class Pagina
         static $nr = 0;
         $nr++;
         return '<form class="km-zoek" method="get" action="' . esc_url(self::url()) . '" role="search"><label for="km-zoek-' . $nr . '">Waar heb je hulp bij?</label>'
-            . '<div><input id="km-zoek-' . $nr . '" name="zoek" type="search" maxlength="120" required placeholder="Bijvoorbeeld: mijn kraan lekt" enterkeyhint="search"><button type="submit">Zoek</button></div></form>';
+            . '<div><input id="km-zoek-' . $nr . '" name="zoek" type="search" maxlength="120" required placeholder="Bijv. kraan lekt" enterkeyhint="search"><button type="submit">Zoek</button></div></form>';
     }
 
     private static function lijst(array $items): string
@@ -328,8 +328,8 @@ final class Pagina
         echo '<style id="km-hulp">.km-zoek{margin:1em 0}.km-zoek label{display:block;font-weight:700;margin-bottom:6px}.km-zoek div{display:flex;max-width:560px}'
             . '.km-zoek input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:8px 12px;border:2px solid var(--km-inkt,#161B26);border-radius:0;background:var(--km-papier,#FCFCF9);color:var(--km-balpen,#2547B5);font:700 18px var(--km-font-pen,Kalam,cursive)}'
             . '.km-zoek button{min-height:48px;padding:0 20px;border:2px solid var(--km-inkt,#161B26);border-radius:0;background:var(--km-inkt,#161B26);color:#fff;font:inherit;font-weight:700;cursor:pointer}'
-            . '.km-hulp{max-width:var(--km-breedte-smal,860px);margin:0 auto;padding:24px 16px 56px;color:var(--km-inkt,#161B26)}.km-hulp h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:.4em 0 .4em;text-wrap:balance}'
-            . '.km-hulp h2{font-size:1.4rem;margin:1.6em 0 .5em}.km-hulp p,.km-hulp li{max-width:42em}.km-hulp .kh-lead{font-size:1.2rem}.km-hulp .kh-kruimel{font-size:.9rem;color:var(--km-potlood,#4B5260)}.km-hulp .kh-kruimel a{color:inherit}'
+            . '.km-hulp{max-width:var(--km-breedte-smal,860px);margin:0 auto;padding:24px 0 24px;color:var(--km-inkt,#161B26)}.km-hulp h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:.4em 0 .4em;text-wrap:balance}'
+            . '.km-hulp h2{font-size:1.4rem;margin:1.6em 0 .5em}.km-hulp p,.km-hulp li{max-width:42em}.km-hulp .kh-lead{font-size:1.2rem}.km-hulp .kh-kruimel{font-size:.9rem;color:var(--km-potlood,#4B5260)}.km-hulp .kh-kruimel a{color:inherit;display:inline-block;padding:6px 0}'
             . '.km-hulp .kh-nu{border:2px solid var(--km-inkt,#161B26);background:var(--km-doorslag-geel,#F4E8A0);padding:4px 20px;margin:1.2em 0}.km-hulp .kh-nu h2{margin:.8em 0 .3em}'
             . '.km-hulp .kh-blok{background:var(--km-doorslag-geel,#F4E8A0);padding:4px 20px;margin:1.2em 0}'
             . '.km-hulp .kh-lijst{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.km-hulp .kh-lijst a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--km-inkt,#161B26);background:var(--km-papier,#FCFCF9);text-decoration:none;color:inherit}'

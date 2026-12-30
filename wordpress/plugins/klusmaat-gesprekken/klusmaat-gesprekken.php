@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Klusmaat Gesprekken
  * Description: Berichten tussen een klant en een klusser die zijn klus heeft opgepakt. De klant heeft geen account nodig: zijn link is genoeg.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Update URI: https://github.com/rvrooijen-spec/klusmaat
  * Author: Klusmaat
  * Requires PHP: 8.1

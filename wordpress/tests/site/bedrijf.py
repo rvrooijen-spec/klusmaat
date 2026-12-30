@@ -2,7 +2,7 @@
 Gebruik: python3 bedrijf.py <map met wp> [http://localhost:8099] [map voor afdrukken]"""
 import time
 from playwright.sync_api import sync_playwright
-from _hulp import ok, php, klusser, klus, login, bedrijf_invullen, einde, B, D
+from _hulp import ok, php, klusser, klus, login, bedrijf_invullen, open_stappen, stuur_aanmelding, einde, B, D
 
 T = lambda q: q.inner_text("body")
 K = "Klusmaat\\Core\\Wp\\"
@@ -16,9 +16,9 @@ with sync_playwright() as p:
     print("Aanmelden")
     q = b.new_context(viewport=scherm).new_page(); q.on("pageerror", lambda e: js.append(str(e))); q.goto(B + "/klusser-worden/")
     if D: q.screenshot(path=D + "/bedrijf-aanmelden.png", full_page=True)
-    ok("past op een telefoon", q.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    ok("past op een telefoon", q.evaluate("document.documentElement.scrollWidth<=innerWidth")); open_stappen(q)
     def stuur():
-        q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.wait_for_timeout(3300); q.click("button:text-is('Aanmelden')"); q.wait_for_load_state()
+        q.fill("[name=wachtwoord]", "een-lang-wachtwoord"); q.wait_for_timeout(3300); stuur_aanmelding(q)
     q.fill("[name=naam]", "Bea Bedrijf"); q.fill("[name=email]", mail); q.fill("[name=telefoon]", "0612121212"); q.locator("[name='plaatsen[]']").first.check(); q.locator("[name='soorten[]']").first.check(); q.check("[name=akkoord]"); stuur()
     f = q.locator(".km-fout").all_inner_texts(); ok("alles is verplicht", len(f) == 11, (len(f), f))
     bedrijf_invullen(q, kvk="1234", sinds="1812"); stuur(); f = q.locator(".km-fout").all_inner_texts(); ok("fout KVK en jaar geweigerd, rest blijft staan", len(f) == 2 and "8 cijfers" in f[0] + f[1] and q.input_value("[name=adres]") == "Klusstraat 12" and q.is_checked("[name=offerte][value=ja]"), f)

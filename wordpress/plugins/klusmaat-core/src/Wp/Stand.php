@@ -22,6 +22,9 @@ final class Stand
 
     public static function verwerk(): void
     {
+        if (($_POST['km_actie'] ?? '') === 'klus_terug' && Plugin::isPagina('dashboard') && is_user_logged_in()) {
+            self::teruggeven();
+        }
         if (($_POST['km_actie'] ?? '') !== 'klus_stand' || !Plugin::isPagina('dashboard') || !is_user_logged_in()) {
             return;
         }
@@ -44,9 +47,34 @@ final class Stand
         exit;
     }
 
+    private static function teruggeven(): never
+    {
+        $p = wp_unslash($_POST); // phpcs:ignore WordPress.Security.NonceVerification -- hieronder
+        $id = absint($p['klus_id'] ?? 0);
+        $m = 'fout';
+        if (wp_verify_nonce((string) ($p['km_nonce'] ?? ''), 'km_terug_' . $id)) {
+            try {
+                Plugin::kern()->oppakken->teruggeven($id, get_current_user_id());
+                do_action('klusmaat_klus_teruggegeven', $id, get_current_user_id());
+                $m = 'terug';
+            } catch (KlusmaatFout) {
+                $m = 'fout';
+            }
+        }
+        wp_safe_redirect(Plugin::url('dashboard', ['stand' => $m]) . '#km-mijn', 303);
+        exit;
+    }
+
+    /** Alleen zolang de klus open staat en er geen credits voor zijn betaald. @param array<string,mixed> $k */
+    private static function terugknop(array $k): string
+    {
+        $id = (int) $k['id'];
+        return $k['status'] !== 'open' || (int) ($k['kosten'] ?? 0) !== 0 ? '' : '<details class="km-vast km-terugklus"><summary>Doe je deze klus toch niet?</summary><p>Geef hem terug. Je plek komt vrij voor een ander en je ziet de gegevens van de klant niet meer. Je kunt deze klus daarna niet nog een keer oppakken.</p><form method="post" action="' . esc_url(Plugin::url('dashboard')) . '">' . Weergave::verborgen('klus_terug', 'km_terug_' . $id) . '<input type="hidden" name="klus_id" value="' . $id . '"><button class="km-knop km-knop-rand" type="submit">Geef de klus terug</button></form></details>';
+    }
+
     public static function melding(): string
     {
-        $m = ['ok' => ['Bijgewerkt.', 'goed'], 'afgerond' => ['Bijgewerkt. De klus staat nu onderaan bij Afgerond.', 'goed'], 'fout' => ['Bijwerken lukte niet. Probeer het opnieuw.', 'fout']][(string) ($_GET['stand'] ?? '')] ?? null; // phpcs:ignore WordPress.Security.NonceVerification -- alleen een vaste tekst
+        $m = ['ok' => ['Bijgewerkt.', 'goed'], 'afgerond' => ['Bijgewerkt. De klus staat nu onderaan bij Afgerond.', 'goed'], 'terug' => ['Je hebt de klus teruggegeven. De klant ziet dat op zijn pagina.', 'goed'], 'fout' => ['Bijwerken lukte niet. Probeer het opnieuw.', 'fout']][(string) ($_GET['stand'] ?? '')] ?? null; // phpcs:ignore WordPress.Security.NonceVerification -- alleen een vaste tekst
         return $m === null ? '' : Weergave::melding(...$m);
     }
 
@@ -71,7 +99,7 @@ final class Stand
             $h .= '<option value="' . esc_attr($w) . '"' . selected($k['stand'], $w, false) . '>' . esc_html($n) . '</option>';
         }
         return $h . '</select><span class="km-stand-datum"><label class="km-label" for="km-datum-' . $id . '">Dag van de afspraak</label><input class="km-veld" id="km-datum-' . $id . '" name="datum" type="date" value="' . esc_attr((string) $k['afspraak_op']) . '"></span><button class="km-knop" type="submit">Bijwerken</button></div>'
-            . '<p class="km-hulp-klein">De klant ziet het als je een afspraak hebt gemaakt of klaar bent.</p></form><script>(function(){var s=document.getElementById("km-stand-' . $id . '"),d=s.form.querySelector(".km-stand-datum");function z(){d.hidden=s.value!=="afspraak"}s.addEventListener("change",z);z()})();</script>';
+            . '<p class="km-hulp-klein">De klant ziet het als je een afspraak hebt gemaakt of klaar bent.</p></form><script>(function(){var s=document.getElementById("km-stand-' . $id . '"),d=s.form.querySelector(".km-stand-datum");function z(){d.hidden=s.value!=="afspraak"}s.addEventListener("change",z);z()})();</script>' . self::terugknop($k);
     }
 
     /** @param list<array<string,mixed>> $lijst */

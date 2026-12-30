@@ -40,7 +40,7 @@ final class Pagina
                 wp_enqueue_script('klusmaat-gesprek', plugins_url('assets/gesprek.js', KLUSMAAT_GESPREKKEN_BESTAND), [], $v['js'], ['in_footer' => true, 'strategy' => 'defer']);
             }
         }, 20);
-        add_filter('klusmaat_klant_ziet_klusser', [self::class, 'bijKlant'], 20, 3);
+        add_filter('klusmaat_klant_ziet_klusser', [self::class, 'bijKlant'], 8, 3);
         add_filter('klusmaat_klus_details', [self::class, 'bijKlusser'], 30, 3);
         add_filter('klusmaat_dashboard_boven', [self::class, 'opDashboard'], 5, 2);
     }

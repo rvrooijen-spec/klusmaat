@@ -83,7 +83,7 @@ textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--km-inkt
 a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); background: transparent; color: var(--km-inkt); }
 
 /* Secties */
-.km-sectie { padding-block: 80px; }
+.km-sectie { padding-block: 64px; }
 .km-sectie-papier { background: var(--km-papier); }
 .km-sectiekop { margin: 0 0 40px; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; font-weight: 850; letter-spacing: -1px; max-width: 720px; }
 
@@ -327,7 +327,7 @@ a.km-knop-rand, button.km-knop-rand { border: 2px solid var(--km-inkt); backgrou
 @media (max-width: 900px) { .km-tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .km-tegel:last-child:nth-child(odd) { grid-column: 1 / -1; } .km-tegel:last-child:nth-child(odd) figure { aspect-ratio: 16 / 9; } }
 @media (max-width: 640px) { .km-hero-beeld { height: 62vw; } .km-hero-onder .km-stapel { margin-top: -32px; } .km-hero-hulp { padding-top: 8px; } }
 /* Foto bovenaan een vakgebied- of plaatspagina */
-.km-lokaal .kl-beeld { margin: 0 calc(-1 * var(--km-ruimte-5)) 24px; aspect-ratio: 16 / 7; background: var(--km-rijlijn); overflow: hidden; }
+.km-lokaal .kl-beeld { margin: 0 0 24px; aspect-ratio: 16 / 7; background: var(--km-rijlijn); overflow: hidden; }
 .km-lokaal .kl-beeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 640px) { .km-lokaal .kl-beeld { aspect-ratio: 4 / 3; } }
 @media (prefers-reduced-motion: no-preference) { .km-tegel-strook { transition: background-color .12s; } }
@@ -460,7 +460,7 @@ body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8p
   .home .km-hero-onder { gap: 8px; }
   .home .km-hero-hulp { flex: 1 1 auto; gap: 4px; }
   /* De vakken staan al op de werkbon bovenaan. */
-  .home .km-sectie:has(.km-tegels), .home .km-duo-beeld, .home .km-straatband, .home .km-delen-blad { display: none; }
+  .home .km-sectie:has(.km-tegels), .home .km-seizoen, .home .km-straatband { display: none; }
   .home .km-plaatsstrook { margin-top: 0; margin-bottom: 0; }
   .home .km-stap { padding-block: 14px 18px; }
   .home .km-stap .km-cijfer { font-size: 40px; margin: 0; }
@@ -501,3 +501,54 @@ body.page:not(.klusmaat-pagina) .wp-block-post-content li { margin-block-end: 8p
 .km-bon-terug:hover { text-decoration: underline; }
 .km-stapel[aria-busy="true"] .km-rijen { opacity: .5; }
 @media (max-width: 640px) { .km-bon-plek { flex-basis: 100%; margin-top: -32px; } }
+
+/* ---------- Na de beoordeling van 30 december 2026 ---------- */
+/* Lange woorden breken af in plaats van de pagina breder te maken, ook als de tekst sterk vergroot is. */
+body { overflow-wrap: break-word; }
+.km-pijl { flex: 0 0 auto; font-size: 28px; line-height: 1; color: var(--km-inkt); }
+
+/* Knoppen op Mijn klus: per klusser een kaart, met contact en kiezen bovenaan */
+.km-klusserkaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; align-items: start; }
+.km-klusserkaarten > li { background: var(--km-papier); border: 0; padding: 20px 22px; box-shadow: 0 1px 0 rgba(22, 27, 38, 0.35); }
+.km-klusserkaarten > li > br { display: none; }
+.km-klusserkaarten h3 { margin: 0; font-family: var(--km-font-pen); font-size: 26px; line-height: 1.2; color: var(--km-balpen); }
+.km-klusserkaarten .km-direct { margin: 6px 0 0; }
+.km-klusserkaarten > li > form { width: 100%; }
+.km-klusserkaarten .km-knop-kies { width: 100%; text-align: center; background: var(--km-markeer); color: var(--km-inkt); border: 2px solid var(--km-inkt); }
+.km-klusserkaarten .km-gegevens { border-top: 1px solid var(--km-rijlijn); padding-top: 12px; margin-top: 4px; }
+
+/* Mijn klussen: meteen naar het juiste deel */
+.km-springlijst { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-pagina .km-springlijst a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--km-inkt); color: var(--km-inkt); font-weight: 600; font-size: 16px; text-decoration: none; }
+.km-pagina .km-springlijst a:hover, .km-pagina .km-springlijst a:focus-visible { background: var(--km-markeer); }
+.km-terugklus p { margin: 0 0 12px; font-size: 16px; }
+
+/* Aanmelden in drie stappen. Zonder JavaScript staat alles onder elkaar. */
+.km-stapdeel { display: flex; flex-direction: column; gap: 22px; }
+.km-stapdeel[hidden] { display: none; }
+.km-stapform { scroll-margin-top: 16px; }
+.km-stapform:not(:has([data-km-stap][hidden])) :is([data-km-verder], [data-km-vorige]) { display: none; }
+
+main .km-delen-vak { padding-top: 24px; }
+
+/* Voet: links groot genoeg om te raken, minder lege ruimte */
+.km-voet-links a { display: inline-block; padding: 8px 0; }
+.km-hulp-klein a { padding-block: 6px; }
+.km-voet-links { gap: 0 20px; }
+.km-hero-hulp .km-hulp a { display: inline-block; padding: 8px 0; }
+
+@media (max-width: 640px) {
+  /* Inloggen of uitloggen naast het logo, de rest op één regel eronder. */
+  .km-kop { position: relative; gap: 8px; padding-block: 14px 8px; }
+  .km-kop .wp-block-navigation, .km-kop .wp-block-navigation__container { position: static; }
+  .km-kop .wp-block-navigation__container { gap: 4px 16px; }
+  .km-kop .wp-block-navigation a { padding-block: 10px; }
+  .km-kop .wp-block-navigation .km-knop-rand { position: absolute; top: 12px; right: 24px; }
+  .km-kop .wp-block-navigation .km-knop-rand a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; }
+  .klusmaat-pagina main.km-smal, body.page:not(.klusmaat-pagina) main.km-smal { padding-block: 12px 40px; }
+  .km-artikelpagina { padding-block: 12px 40px; }
+  .home .km-knop { min-height: 52px; }
+  /* Een tekening met tekst hoort helemaal in beeld. */
+  .km-rij-beeld img { aspect-ratio: 3 / 2; object-fit: contain; }
+}
+@media (max-width: 360px) { .km-kop .wp-block-navigation__container { column-gap: 12px; } .km-menu { font-size: 14px; } }

@@ -15,9 +15,13 @@ final class Zoek
     }
 
     /** Past het woord uit de zoekzin bij een getypt woord? Korte woorden exact, lange ook als deel van een samenstelling. */
-    private static function woordPast(string $zoek, array $getypt): bool
+    private static function woordPast(string $zoek, array $getypt, bool $ruim = false): bool
     {
         foreach ($getypt as $g) {
+            // Eén tikfout mag in een woord van minstens zes letters. Alleen als er zonder tikfout niets is gevonden.
+            if ($ruim && strlen($zoek) >= 6 && strlen($g) >= 6 && levenshtein($zoek, $g) === 1) {
+                return true;
+            }
             if ($g === $zoek || (strlen($zoek) >= 4 && str_starts_with($g, $zoek)) || (strlen($zoek) >= 5 && str_contains($g, $zoek))) {
                 return true;
             }
@@ -25,11 +29,11 @@ final class Zoek
         return false;
     }
 
-    private static function score(string $zin, array $getypt): int
+    private static function score(string $zin, array $getypt, bool $ruim = false): int
     {
         $delen = array_values(array_diff(explode(' ', self::normaal($zin)), ['de', 'het', 'een', 'in', 'op', 'aan', 'uit']));
         foreach ($delen as $d) {
-            if (!self::woordPast($d, $getypt)) {
+            if (!self::woordPast($d, $getypt, $ruim)) {
                 return 0;
             }
         }
@@ -47,6 +51,12 @@ final class Zoek
         if ($getypt === []) {
             return null;
         }
+        return self::beste($getypt, $extra, false) ?? self::beste($getypt, $extra, true);
+    }
+
+    /** @param array<string,list<string>> $extra @return array{vraag:string,variant:string}|null */
+    private static function beste(array $getypt, array $extra, bool $ruim): ?array
+    {
         $beste = null;
         $punten = 0;
         foreach (Vragen::LIJST as $slug => $v) {
@@ -54,11 +64,11 @@ final class Zoek
             $variant = '';
             $variantPunten = 0;
             foreach (array_merge($v['woorden'], $extra[$slug] ?? []) as $zin) {
-                $hier = max($hier, self::score($zin, $getypt));
+                $hier = max($hier, self::score($zin, $getypt, $ruim));
             }
             foreach ($v['varianten'] as $naam => [$zinnen]) {
                 foreach ($zinnen as $zin) {
-                    $s = self::score($zin, $getypt);
+                    $s = self::score($zin, $getypt, $ruim);
                     if ($s > $variantPunten) {
                         [$variantPunten, $variant] = [$s, $naam];
                     }

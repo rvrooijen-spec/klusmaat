@@ -49,7 +49,8 @@ final class Knoppen
         $vol = $kop !== '';
         $h = '<div class="km-delen' . ($vol ? '' : ' km-delen-kort') . '" data-km-delen data-url="' . esc_url($url) . '" data-tekst="' . esc_attr($tekst) . '">';
         if ($vol) {
-            $h .= '<h2 class="km-delen-kop">' . esc_html($kop) . '</h2>';
+            // Dicht als je er langs scrolt. Het hele deelblad vulde op een telefoon bijna een scherm.
+            $h .= '<h2 class="km-delen-kop">' . esc_html($kop) . '</h2><details class="km-delen-uit"><summary class="km-deel">Deel deze pagina</summary>';
             if ($uitleg !== '') {
                 $h .= '<p>' . esc_html($uitleg) . '</p>';
             }
@@ -82,7 +83,7 @@ final class Knoppen
         $h .= '<li hidden><button type="button" class="km-deel" data-km-kopie>Kopieer link</button></li>';
         // Het deelmenu van de telefoon (Instagram, Messenger, Signal en de rest), met het plaatje erbij als dat kan.
         $h .= '<li hidden><button type="button" class="km-deel" data-km-meer>Meer</button></li>';
-        return $h . '</ul><p class="km-delen-melding" role="status" aria-live="polite"></p></div>';
+        return $h . '</ul><p class="km-delen-melding" role="status" aria-live="polite"></p>' . ($vol ? '</details>' : '') . '</div>';
     }
 
     /** @return array<string,string> Knoptekst => bericht. Past bij de pagina die je deelt. */
@@ -112,7 +113,7 @@ final class Knoppen
         if (is_singular('klusmaat_artikel')) {
             $url = (string) get_permalink();
             $titel = wp_strip_all_tags(get_the_title());
-            return self::blok($url, $titel) . $inhoud . self::blok($url, $titel, 'Handig voor een ander?', 'Stuur dit artikel door.');
+            return $inhoud . self::blok($url, $titel, 'Handig voor een ander?', 'Stuur dit artikel door.');
         }
         $beroep = (string) get_query_var('km_lp');
         if ($beroep !== '' && !is_404() && class_exists(\Klusmaat\Lokaal\Pagina::class)) {
@@ -138,14 +139,14 @@ final class Knoppen
 
     public static function stijl(): void
     {
-        echo '<style id="km-delen">.km-delen-vak{max-width:860px;margin:0 auto 48px;padding:0 16px}.km-delen{border-top:2px solid var(--km-inkt,#161B26);padding-top:16px;margin-top:8px}'
+        echo '<style id="km-delen">.km-delen-vak{max-width:860px;margin:0 auto 24px;padding:0}.km-delen-uit>summary{list-style:none;width:max-content}.km-delen-uit>summary::-webkit-details-marker{display:none}.km-delen-uit[open]>summary{margin-bottom:16px}.km-delen{border-top:2px solid var(--km-inkt,#161B26);padding-top:16px;margin-top:8px}'
             . '.km-delen-kort{border:0;padding:0;margin:0 0 20px}.km-delen-kop{font-size:1.4rem;margin:0 0 8px}.km-delen p{margin:0 0 12px}'
             . '.km-delen-lijst{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.km-delen-lijst li{margin:0}'
             . '.km-deel{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--km-inkt,#161B26);border-radius:0;background:var(--km-papier,#FCFCF9);color:var(--km-inkt,#161B26)!important;font:600 15px/1 var(--wp--preset--font-family--archivo,Archivo,sans-serif);text-decoration:none;cursor:pointer}'
             . '.km-delen-blad{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;margin:0 0 12px}.km-delen-kaart{margin:0;border:2px solid var(--km-inkt,#161B26);background:var(--km-papier,#FCFCF9);align-self:start}'
-            . '.km-delen-kaart img{display:block;width:100%;height:auto}.km-delen-kaart figcaption{padding:8px 10px;font-size:13px}.km-delen-bericht label{display:block;font-size:14px;margin-bottom:4px}'
+            . '.km-delen-kaart img{display:block;width:100%;height:auto}.km-delen-kaart figcaption{padding:8px 10px;font-size:14px}.km-delen-kaart figcaption a{display:inline-block;padding:6px 0}.km-delen-bericht label{display:block;font-size:14px;margin-bottom:4px}'
             . '.km-delen-bericht textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:2px solid var(--km-veldlijn,#767B70);border-radius:0;background:var(--km-papier,#FCFCF9);color:var(--km-balpen,#2547B5);font:700 20px/1.35 var(--km-font-pen,Kalam,cursive);resize:vertical}'
-            . '.km-delen-tips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.km-delen-tips[hidden]{display:none}.km-delen-tips button{min-height:36px;padding:0 10px;border:1px solid var(--km-inkt,#161B26);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}'
+            . '.km-delen-tips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.km-delen-tips[hidden]{display:none}.km-delen-tips button{min-height:44px;padding:0 10px;border:1px solid var(--km-inkt,#161B26);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}'
             . '.km-delen-tips button[aria-pressed=true]{background:var(--km-inkt,#161B26);color:#fff}.km-delen-melding{min-height:1.4em;margin:8px 0 0!important;font-size:14px;color:var(--km-goed,#1F6B3A)}'
             . '@media(max-width:640px){.km-delen-blad{grid-template-columns:minmax(0,1fr)}}'
             . '.km-deel:hover,.km-deel:focus-visible{background:var(--km-markeer,#F5DC00)}.km-deel-whatsapp{background:var(--km-inkt,#161B26);color:#fff!important}.km-deel-whatsapp:hover,.km-deel-whatsapp:focus-visible{color:var(--km-inkt,#161B26)!important}</style>' . "\n";
@@ -180,12 +181,12 @@ final class Knoppen
         if (tips) { tips.hidden = false; }
         if (!navigator.share) { return; }
         blok.querySelector('[data-km-meer]').parentNode.hidden = false;
-        // Het plaatje alvast ophalen: delen moet direct na de tik gebeuren.
-        var img = blok.querySelector('[data-km-beeld]');
+        // Het plaatje alvast ophalen zodra het deelblad opengaat: delen moet direct na de tik gebeuren.
+        var img = blok.querySelector('[data-km-beeld]'), uit = blok.querySelector('.km-delen-uit');
         if (img && navigator.canShare) {
-            fetch(img.src).then(function (r) { return r.blob(); }).then(function (b) {
+            (uit || blok).addEventListener(uit ? 'toggle' : 'pointerover', function () { fetch(img.src).then(function (r) { return r.blob(); }).then(function (b) {
                 bestanden[img.src] = new File([b], 'klusmaat.jpg', { type: 'image/jpeg' });
-            }).catch(function () {});
+            }).catch(function () {}); }, { once: true });
         }
     });
     document.addEventListener('click', function (e) {

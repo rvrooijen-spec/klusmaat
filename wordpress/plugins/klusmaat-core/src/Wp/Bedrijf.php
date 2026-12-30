@@ -230,11 +230,11 @@ final class Bedrijf
     {
         $v = self::van($uid);
         $lijst = self::lijst($uid);
-$u = Wijziging::huidig($uid);
-        $rijen = ['Bedrijf' => $v['bedrijf'], 'KVK-nummer' => $v['kvk'], 'Adres' => trim($v['adres'] . ', ' . $v['postcode'] . ' ' . $v['woonplaats'], ', '), 'E-mail' => $u['email'], 'Telefoon' => $u['telefoon']];
+        $u = Wijziging::huidig($uid);
+        $rijen = ['Bedrijf' => $v['bedrijf'] === $u['naam'] ? '' : $v['bedrijf'], 'KVK-nummer' => $v['kvk'], 'Adres' => trim($v['adres'] . ', ' . $v['postcode'] . ' ' . $v['woonplaats'], ', '), 'E-mail' => $u['email'], 'Telefoon' => $u['telefoon']];
         $dl = '';
         foreach (array_filter($rijen) as $kop => $w) {
-            $dl .= '<dt>' . $kop . '</dt><dd>' . ($kop === 'E-mail' ? '<a href="mailto:' . esc_attr($w) . '">' . esc_html($w) . '</a>' : esc_html($w)) . '</dd>';
+            $dl .= '<dt>' . $kop . '</dt><dd>' . ($kop === 'E-mail' ? '<a href="mailto:' . esc_attr($w) . '">' . esc_html($w) . '</a>' : ($kop === 'Telefoon' ? '<a href="' . esc_url('tel:+' . \Klusmaat\Core\Telefoon::internationaal($w), ['tel']) . '">' . esc_html($w) . '</a>' : esc_html($w))) . '</dd>';
         }
         return ($v['bedrijf'] === '' ? '' : '<dl class="km-gegevens km-wie">' . $dl . '</dl>') . ($lijst === '' ? '' : '<details class="km-vast"><summary>Wat deze klusser zelf aangeeft</summary>' . $lijst . '</details>');
     }
