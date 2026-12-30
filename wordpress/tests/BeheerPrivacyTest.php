@@ -111,5 +111,12 @@ final class BeheerPrivacyTest extends TestCase
         $this->kern->klussers->aanmelden(51);
         $this->assertSame(1, count($this->kern->klussers->overzicht('nieuw')));
         $this->assertSame(2, count($this->kern->klussers->overzicht()));
+        $this->kern->klussers->verwijderd(51, 99);
+        $this->kern->klussers->verwijderd(51, 99);
+        $this->kern->klussers->verwijderd(7777);
+        $this->assertSame(0, count($this->kern->klussers->overzicht('nieuw')));
+        $this->assertSame(1, count($this->kern->klussers->overzicht()));
+        $this->assertSame('verwijderd', $this->kern->klussers->status(51));
+        $this->assertSame([], $this->kern->controle->uitvoeren());
     }
 }

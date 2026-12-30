@@ -38,10 +38,10 @@ final class Klussers
      */
     public function overzicht(?string $status = null): array
     {
-        $waar = $status !== null ? ' WHERE status = ?' : '';
+        $waar = ' WHERE status ' . ($status !== null ? '= ?' : '<> ?');
         return $this->db->fetchAll(
             'SELECT user_id, status, saldo, aangemaakt_op FROM ' . $this->db->tabel('klussers') . $waar . ' ORDER BY user_id DESC',
-            $status !== null ? [$status] : []
+            [$status ?? 'verwijderd']
         );
     }
 
@@ -84,6 +84,17 @@ final class Klussers
     public function blokkeren(int $userId, int $beheerderId, string $reden): void
     {
         $this->zet($userId, 'geblokkeerd', $beheerderId, 'klusser_geblokkeerd', $reden);
+    }
+
+    /**
+     * Het account van de klusser is weg. De regel blijft staan, want boekingen, klussen en het logboek verwijzen ernaar.
+     * Hij telt nergens meer mee en komt niet meer in de lijst.
+     */
+    public function verwijderd(int $userId, int $actorId = 0): void
+    {
+        if (!in_array($this->status($userId), [null, 'verwijderd'], true)) {
+            $this->zet($userId, 'verwijderd', $actorId, 'klusser_verwijderd', '');
+        }
     }
 
     private function zet(int $userId, string $status, int $beheerderId, string $actie, string $reden): void

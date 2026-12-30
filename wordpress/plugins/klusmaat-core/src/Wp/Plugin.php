@@ -9,7 +9,7 @@ use Klusmaat\Core\Schema;
 /** Verbindt de kern met WordPress: haken, taxonomieën, pagina's, rollen en de dagelijkse controle. */
 final class Plugin
 {
-    public const VERSIE = '0.4.11';
+    public const VERSIE = '0.4.12';
     public const ROL_KLUSSER = 'klusser';
     public const BEHEER = 'klusmaat_beheer';
 
@@ -41,6 +41,8 @@ final class Plugin
         add_filter('body_class', [self::class, 'lichaamsklasse']);
         add_filter('language_attributes', [self::class, 'taal']);
         add_action('admin_init', [self::class, 'houKlussersUitBeheer']);
+        // Is het account van een klusser weg, dan telt hij nergens meer mee.
+        add_action('deleted_user', static fn ($id) => self::kern()->klussers->verwijderd((int) $id, get_current_user_id()));
         add_action('klusmaat_dagelijks', [self::class, 'dagelijks']);
         add_action('wp_enqueue_scripts', [self::class, 'scripts']);
         // Het thema en andere plugins tonen in hun teksten hoeveel klussers een klus mogen oppakken.

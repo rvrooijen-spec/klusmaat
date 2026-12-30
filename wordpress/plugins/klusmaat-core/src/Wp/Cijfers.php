@@ -11,6 +11,23 @@ final class Cijfers
         add_action('admin_menu', static function (): void {
             add_submenu_page('klusmaat', 'Cijfers', 'Cijfers', Plugin::BEHEER, 'klusmaat-cijfers', [self::class, 'scherm']);
         }, 6);
+        add_action('admin_post_klusmaat_cijfers_vanaf', [self::class, 'telOpnieuw']);
+    }
+
+    /** Testklussen van voor de start tellen niet mee: de beheerder begint op de dag zelf opnieuw met tellen. */
+    public static function telOpnieuw(): void
+    {
+        if (!current_user_can(Plugin::BEHEER)) {
+            wp_die('Je hebt hier geen toegang toe.', '', ['response' => 403]);
+        }
+        check_admin_referer('klusmaat_cijfers_vanaf');
+        if (empty($_POST['alles'])) {
+            update_option('klusmaat_cijfers_vanaf', gmdate('Y-m-d H:i:s'), false);
+        } else {
+            delete_option('klusmaat_cijfers_vanaf');
+        }
+        wp_safe_redirect(admin_url('admin.php?page=klusmaat-cijfers'));
+        exit;
     }
 
     /** @return array{klussen:list<array<string,mixed>>,klussers:array<int,array<int,int>>} per plaats en soort */
@@ -19,7 +36,7 @@ final class Cijfers
         global $wpdb;
         $a = $wpdb->prefix . 'klusmaat_aanvragen';
         $o = $wpdb->prefix . 'klusmaat_ontgrendelingen';
-        $rijen = (array) $wpdb->get_results($wpdb->prepare("SELECT a.id, a.plaats_id, a.klustype_id, a.opgepakt_aantal, a.gekozen_id, a.status, TIMESTAMPDIFF(MINUTE, a.aangemaakt_op, (SELECT MIN(o.aangemaakt_op) FROM {$o} o WHERE o.aanvraag_id = a.id)) AS wacht, (SELECT COUNT(*) FROM {$o} o WHERE o.aanvraag_id = a.id AND o.stand = 'klaar') AS klaar FROM {$a} a WHERE a.aangemaakt_op >= %s", gmdate('Y-m-d H:i:s', time() - $dagen * DAY_IN_SECONDS)), ARRAY_A);
+        $rijen = (array) $wpdb->get_results($wpdb->prepare("SELECT a.id, a.plaats_id, a.klustype_id, a.opgepakt_aantal, a.gekozen_id, a.status, TIMESTAMPDIFF(MINUTE, a.aangemaakt_op, (SELECT MIN(o.aangemaakt_op) FROM {$o} o WHERE o.aanvraag_id = a.id)) AS wacht, (SELECT COUNT(*) FROM {$o} o WHERE o.aanvraag_id = a.id AND o.stand = 'klaar') AS klaar FROM {$a} a WHERE a.aangemaakt_op >= %s", max((string) get_option('klusmaat_cijfers_vanaf', ''), gmdate('Y-m-d H:i:s', time() - $dagen * DAY_IN_SECONDS))), ARRAY_A);
         $soort = [];
         foreach ($rijen as &$r) {
             $t = (int) $r['klustype_id'];
@@ -112,6 +129,8 @@ final class Cijfers
             }
             echo '</tr>';
         }
-        echo '</tbody></table></div>';
+        $vanaf = (string) get_option('klusmaat_cijfers_vanaf', '');
+        echo '</tbody></table><h2>Opnieuw beginnen met tellen</h2><p>' . ($vanaf !== '' ? 'Klussen van voor ' . esc_html(Weergave::datum($vanaf)) . ' tellen niet mee.' : 'Doe dit op de dag dat de site open gaat. Testklussen van daarvoor tellen dan niet mee. Er wordt niets gewist.') . '</p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="klusmaat_cijfers_vanaf">' . wp_nonce_field('klusmaat_cijfers_vanaf', '_wpnonce', true, false)
+            . '<button class="button">Tel vanaf nu</button>' . ($vanaf !== '' ? ' <button class="button" name="alles" value="1">Tel alles weer mee</button>' : '') . '</form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
     }
 }

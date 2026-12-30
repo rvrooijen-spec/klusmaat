@@ -77,6 +77,9 @@ try:
     print("Cijfers"); a = login(b.new_context(viewport={"width": 1280, "height": 900}), "beheer", "beheer"); a.goto(B + "/wp-admin/admin.php?page=klusmaat-cijfers&dagen=365"); shot(a, "cijfers"); T = a.inner_text(".wrap"); ok("cijfers per plaats, vak en gat", all(w in T for w in ("Per plaats", "Per vak", "Waar klussers ontbreken", "Wouw")))
     rij = a.locator("table >> nth=0").locator("tr", has_text="Wouw").locator("td"); n = int(php("echo $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM '.$wpdb->prefix.'klusmaat_aanvragen WHERE plaats_id=%d', get_term_by('name','Wouw','klusmaat_plaats')->term_id));")); ok("aantal klopt met de database", int(rij.nth(1).inner_text()) == n, rij.all_inner_texts())
     e = b.new_context(**tel); e2 = login(e, "beheer", "beheer"); e2.goto(B + "/wp-admin/admin.php?page=klusmaat-cijfers"); ok("cijfers passen op een telefoon", e2.evaluate("document.documentElement.scrollWidth") <= 392)
+    a.goto(B + "/wp-admin/admin.php?page=klusmaat-cijfers"); a.click("text=Tel vanaf nu"); a.wait_for_load_state(); T = a.inner_text(".wrap"); ok("opnieuw tellen: oude klussen tellen niet mee", a.inner_text(".km-teller >> nth=0").startswith("0") and "tellen niet mee" in T, T[:200])
+    a.click("text=Tel alles weer mee"); a.wait_for_load_state(); ok("terug te draaien", not a.inner_text(".km-teller >> nth=0").startswith("0"))
+    w = klusser("kiesweg", "Willem Weg"); telt = lambda: int(php("echo count(Klusmaat\\Core\\Wp\\Plugin::kern()->klussers->overzicht('goedgekeurd'));")); voor = telt(); php(f"require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user({w});"); a.goto(B + "/wp-admin/admin.php?page=klusmaat-klussers"); ok("verwijderde klusser telt niet meer mee en staat niet in de lijst", telt() == voor - 1 and f"Onbekend ({w})" not in a.inner_text(".wrap"))
     b.close()
 finally:
     os.remove(MU)

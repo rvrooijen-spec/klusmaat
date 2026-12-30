@@ -15,6 +15,7 @@ final class Livegang
         'lokaal' => ['Teksten per plaats nagelezen', 'Kloppen de wijken en details? Zie Klusmaat > Lokale pagina\'s.'],
         'hosting' => ['Afspraken met de hosting', 'Is er een dagelijkse reservekopie, en heb je een verwerkersovereenkomst?'],
         'proef' => ['Zelf een klus geplaatst en opgepakt op je telefoon', 'Doe het een keer als klant en een keer als klusser.'],
+        'tellen' => ['Opnieuw beginnen met tellen', 'Druk op de dag zelf op Tel vanaf nu bij Klusmaat > Cijfers. Testklussen tellen dan niet mee.'],
     ];
 
     public static function haken(): void
